@@ -44,7 +44,7 @@ export function LowRunPointsCard({ percentage, nextResetAt, currentPoints }: Low
       ) : (
         <>
           <p className="font-bold text-red-400 text-sm">
-            Suas calorias do dia acabaram
+            Seus RunPoints do dia acabaram
           </p>
         </>
       )}
