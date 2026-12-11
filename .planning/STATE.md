@@ -105,9 +105,10 @@ Recent decisions affecting current work:
 | 261211-kvn | 2026-12-11 | RunPoints explainer na landing (seção Planos) + fix copy "calorias" leftover no LowRunPointsCard | `7ff2c95`, `293c7c7` | |
 | 261211-lc6 | 2026-12-11 | Esconder auth Google + integração Google Health (flag `GOOGLE_INTEGRATION_ENABLED`) + ajuste de copy na landing | `a3c1e8e`, `956aaf4` | Verified |
 | 261211-o0n | 2026-12-11 | Redesign da seção "Integrações" (card cheio da Strava + "em breve") e nova seção FAQ na landing | `e48e2ad`, `9e445c4` | |
+| 261211-o8d | 2026-12-11 | Fix de 2 respostas da FAQ com claims incorretos (compartilhamento de dados, suporte via WhatsApp) | `92e3407` | |
 
 ## Session Continuity
 
-Last session: 2026-12-11T20:17:35.000Z
-Stopped at: Quick task 261211-o0n complete (landing redesign); found FAQ content accuracy issues during review — follow-up fix pending
+Last session: 2026-12-11T20:26:51.000Z
+Stopped at: Quick task 261211-o8d complete (FAQ accuracy fixes merged)
 Resume file: None
