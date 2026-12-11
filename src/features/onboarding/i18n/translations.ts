@@ -77,7 +77,9 @@ export const translations = {
     },
     success: {
       title: 'Perfil salvo!',
-      subtitle: 'Preparando seu coach de IA...',
+      subtitle: 'Seu coach de IA esta pronto. Onde voce quer continuar?',
+      whatsappHint: 'Fala com o coach agora mesmo no WhatsApp',
+      webCta: 'Continuar no navegador',
     },
   },
   en: {
@@ -158,7 +160,9 @@ export const translations = {
     },
     success: {
       title: 'Profile saved!',
-      subtitle: 'Preparing your AI coach...',
+      subtitle: 'Your AI coach is ready. Where do you want to continue?',
+      whatsappHint: 'Talk to your coach right now on WhatsApp',
+      webCta: 'Continue in the browser',
     },
   },
 }
