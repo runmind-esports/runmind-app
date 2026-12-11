@@ -104,9 +104,10 @@ Recent decisions affecting current work:
 | 260619-fv3 | 2026-06-19 | Landing PWA install (manifest + SW + Instalar app button + iOS modal) | `ec431a9`, `8cf7da1`, `fa61dae` | |
 | 261211-kvn | 2026-12-11 | RunPoints explainer na landing (seção Planos) + fix copy "calorias" leftover no LowRunPointsCard | `7ff2c95`, `293c7c7` | |
 | 261211-lc6 | 2026-12-11 | Esconder auth Google + integração Google Health (flag `GOOGLE_INTEGRATION_ENABLED`) + ajuste de copy na landing | `a3c1e8e`, `956aaf4` | Verified |
+| 261211-o0n | 2026-12-11 | Redesign da seção "Integrações" (card cheio da Strava + "em breve") e nova seção FAQ na landing | `e48e2ad`, `9e445c4` | |
 
 ## Session Continuity
 
-Last session: 2026-12-11T18:21:48.000Z
-Stopped at: Quick task 261211-lc6 complete (Google auth + Google Health escondidos atrás de feature flag, landing ajustada, verificado 6/6)
+Last session: 2026-12-11T20:17:35.000Z
+Stopped at: Quick task 261211-o0n complete (landing redesign); found FAQ content accuracy issues during review — follow-up fix pending
 Resume file: None
