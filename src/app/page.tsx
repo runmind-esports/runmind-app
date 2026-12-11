@@ -267,7 +267,7 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
     question: 'Meus dados de treino ficam seguros?',
     answer: (
       <>
-        Sim. Seus dados são usados exclusivamente para gerar recomendações de treino personalizadas e nunca são compartilhados com terceiros. Veja todos os detalhes na nossa{' '}
+        Sim. Não vendemos seus dados. Compartilhamos apenas com processadores essenciais para o serviço funcionar (hospedagem, banco de dados, IA, envio de mensagens), todos sob contrato de proteção de dados — nunca para fins de publicidade. Veja a lista completa na nossa{' '}
         <Link href="/privacy" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
           política de privacidade
         </Link>
@@ -301,7 +301,7 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   },
   {
     question: 'Como entro em contato se tiver um problema?',
-    answer: 'Você pode conversar diretamente com a IA pelo chat dentro do app a qualquer momento. Para questões que exigem suporte humano, oferecemos atendimento via WhatsApp.'
+    answer: 'Você pode conversar diretamente com a IA pelo chat dentro do app ou pelo WhatsApp a qualquer momento. Para outras questões, escreva para contato@runmind.com.br.'
   }
 ]
 
