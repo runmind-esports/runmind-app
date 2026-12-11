@@ -110,40 +110,6 @@ function FeatureCard({
   )
 }
 
-// Integration Card
-function IntegrationCard({
-  name,
-  description,
-  tags,
-  bgColor,
-  icon
-}: {
-  name: string
-  description: string
-  tags: string[]
-  bgColor: string
-  icon: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start bg-white rounded-2xl p-5 sm:p-7 lg:p-9 border-[1.5px] border-[rgba(20,22,46,0.08)] transition-all hover:border-[rgba(0,240,72,0.4)] hover:shadow-[0_8px_32px_rgba(0,240,72,0.08)]">
-      <div className={`w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-xl flex items-center justify-center flex-shrink-0`} style={{ background: bgColor }}>
-        {icon}
-      </div>
-      <div>
-        <h3 className="font-display font-bold text-base sm:text-[17px] text-[#14162E] mb-2">{name}</h3>
-        <p className="text-[13px] sm:text-[13.5px] font-light leading-relaxed text-[#6B7088]">{description}</p>
-        <div className="flex flex-wrap gap-1.5 mt-3.5">
-          {tags.map((tag) => (
-            <span key={tag} className="px-2 sm:px-2.5 py-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] uppercase text-[#6B7088]">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // Pricing Card
 function PricingCard({
   badge,
@@ -256,6 +222,89 @@ function TestimonialCard({
   )
 }
 
+// FAQ Item (accordion)
+function FAQItem({
+  question,
+  answer
+}: {
+  question: string
+  answer: React.ReactNode
+}) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] overflow-hidden transition-all hover:border-[rgba(0,240,72,0.3)]">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between gap-4 text-left px-5 sm:px-7 py-5 sm:py-6"
+      >
+        <span className="font-display font-semibold text-[14.5px] sm:text-base text-[#14162E]">{question}</span>
+        <span className={`flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] flex items-center justify-center text-[#14162E] text-base font-light transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`}>
+          +
+        </span>
+      </button>
+      <div className={`grid transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="overflow-hidden">
+          <p className="px-5 sm:px-7 pb-5 sm:pb-6 text-[13px] sm:text-[13.5px] font-light leading-relaxed text-[#6B7088]">
+            {answer}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const faqs: { question: string; answer: React.ReactNode }[] = [
+  {
+    question: 'Como funciona o plano de treino personalizado?',
+    answer: 'A IA analisa seus dados do Strava (histórico de corridas, pace, frequência cardíaca) e cria um plano semanal adaptado ao seu nível e objetivo. A cada treino concluído, o plano é ajustado automaticamente com base na sua evolução real.'
+  },
+  {
+    question: 'Preciso ter o Strava conectado para usar o Runmind?',
+    answer: 'Sim, a conexão com o Strava é o que permite à IA acessar seus dados reais de treino. Sem essa integração, não é possível gerar planos personalizados nem fazer o acompanhamento automático da sua evolução.'
+  },
+  {
+    question: 'Meus dados de treino ficam seguros?',
+    answer: (
+      <>
+        Sim. Seus dados são usados exclusivamente para gerar recomendações de treino personalizadas e nunca são compartilhados com terceiros. Veja todos os detalhes na nossa{' '}
+        <Link href="/privacy" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
+          política de privacidade
+        </Link>
+        .
+      </>
+    )
+  },
+  {
+    question: 'O que são RunPoints?',
+    answer: (
+      <>
+        RunPoints são seu crédito diário de interações com a IA — cada pergunta ou treino gerado consome RunPoints, que resetam todo dia. Veja os detalhes de cada plano na seção{' '}
+        <a href="#plans" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
+          Planos
+        </a>
+        .
+      </>
+    )
+  },
+  {
+    question: 'Posso usar o Runmind sem pagar nada?',
+    answer: 'Sim, o plano gratuito dá acesso ao chat com IA, criação de planos de treino e integração com Strava, com um limite diário de RunPoints. Você pode fazer upgrade a qualquer momento para ter mais interações por dia.'
+  },
+  {
+    question: 'O Runmind substitui um treinador humano?',
+    answer: 'O Runmind foi criado para ser um coach de corrida com IA disponível 24/7, acessível e orientado por dados. Para a maioria dos corredores amadores, ele entrega o nível de personalização que normalmente só um treinador humano caro ofereceria.'
+  },
+  {
+    question: 'Funciona para iniciantes ou só para corredores experientes?',
+    answer: 'Funciona para os dois. A IA adapta o plano ao seu nível atual, seja você iniciante correndo os primeiros quilômetros ou um corredor experiente buscando um PR em meia maratona ou maratona.'
+  },
+  {
+    question: 'Como entro em contato se tiver um problema?',
+    answer: 'Você pode conversar diretamente com a IA pelo chat dentro do app a qualquer momento. Para questões que exigem suporte humano, oferecemos atendimento via WhatsApp.'
+  }
+]
+
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
@@ -294,6 +343,7 @@ export default function LandingPage() {
           <li><a href="#how" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Como funciona</a></li>
           <li><a href="#integrations" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Integrações</a></li>
           <li><a href="#plans" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Planos</a></li>
+          <li><a href="#faq" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Dúvidas</a></li>
         </ul>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -716,14 +766,44 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="max-w-md">
-            <IntegrationCard
-              name="Strava"
-              description="Importe atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real."
-              tags={['Atividades', 'Pace', 'Frequência cardíaca', 'Histórico']}
-              bgColor="#FC4C02"
-              icon={<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-            />
+          <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,240,72,0.4)] hover:shadow-[0_8px_32px_rgba(0,240,72,0.08)]">
+            <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6 mb-6 sm:mb-8">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#FC4C02' }}>
+                <svg width="32" height="32" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 mb-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
+                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#00F048]">Integração ativa</span>
+                </div>
+                <h3 className="font-display font-bold text-xl sm:text-2xl text-[#14162E] mb-2">Strava</h3>
+                <p className="text-[13px] sm:text-[14px] font-light leading-relaxed text-[#6B7088] max-w-[560px]">
+                  Importe atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-px bg-[rgba(20,22,46,0.08)] rounded-xl overflow-hidden border border-[rgba(20,22,46,0.08)]">
+              {[
+                { label: 'Pace', value: 'Em tempo real' },
+                { label: 'Frequência cardíaca', value: 'Monitorada' },
+                { label: 'Histórico completo', value: 'Sincronizado' }
+              ].map((stat) => (
+                <div key={stat.label} className="bg-white p-3 sm:p-4 text-center">
+                  <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase text-[#A8ADBE] mb-1">{stat.label}</div>
+                  <div className="text-[12px] sm:text-[13px] font-semibold text-[#14162E]">{stat.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-[rgba(20,22,46,0.14)] p-5 sm:p-6">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] flex items-center justify-center flex-shrink-0 text-[#A8ADBE] text-lg font-light">
+              +
+            </div>
+            <p className="text-[13px] sm:text-[13.5px] font-medium text-[#6B7088]">
+              Garmin e Apple Health — chegando em breve
+            </p>
           </div>
         </div>
       </section>
@@ -846,6 +926,27 @@ export default function LandingPage() {
               gradientFrom="#14162E"
               gradientTo="#252952"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="py-16 sm:py-20 lg:py-24 bg-white">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="text-center mb-10 sm:mb-14">
+            <div className="flex items-center gap-2 justify-center mb-3 sm:mb-4">
+              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Dúvidas</span>
+            </div>
+            <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1]">
+              Perguntas frequentes
+            </h2>
+          </div>
+
+          <div className="max-w-[760px] mx-auto flex flex-col gap-3">
+            {faqs.map((faq) => (
+              <FAQItem key={faq.question} question={faq.question} answer={faq.answer} />
+            ))}
           </div>
         </div>
       </section>
