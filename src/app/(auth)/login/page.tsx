@@ -7,6 +7,7 @@ import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { SocialLoginButton } from '@/features/auth/components/SocialLoginButton'
 import { LoginDivider } from '@/features/auth/components/LoginDivider'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { GOOGLE_INTEGRATION_ENABLED } from '@/shared/config/featureFlags'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -35,7 +36,7 @@ export default function LoginPage() {
       variant="login"
       badge="Coach IA ativo"
       title={<>Seu coach<br/>de corrida<br/>com <span className="text-[#00F048]">IA</span>.</>}
-      description="Conecte seu Strava ou Google, e em 2 minutos você tem seu plano de treino personalizado."
+      description="Conecte seu Strava e em 2 minutos você tem seu plano de treino personalizado."
       steps={[
         'Conecte sua conta',
         'Converse com o Coach IA',
@@ -63,13 +64,17 @@ export default function LoginPage() {
         </div>
       )}
 
-      <SocialLoginButton
-        provider="google"
-        onClick={loginWithGoogle}
-        isLoading={isConnectingGoogle}
-      />
+      {GOOGLE_INTEGRATION_ENABLED && (
+        <>
+          <SocialLoginButton
+            provider="google"
+            onClick={loginWithGoogle}
+            isLoading={isConnectingGoogle}
+          />
 
-      <LoginDivider />
+          <LoginDivider />
+        </>
+      )}
 
       <SocialLoginButton
         provider="strava"
