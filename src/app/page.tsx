@@ -110,40 +110,6 @@ function FeatureCard({
   )
 }
 
-// Integration Card
-function IntegrationCard({
-  name,
-  description,
-  tags,
-  bgColor,
-  icon
-}: {
-  name: string
-  description: string
-  tags: string[]
-  bgColor: string
-  icon: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start bg-white rounded-2xl p-5 sm:p-7 lg:p-9 border-[1.5px] border-[rgba(20,22,46,0.08)] transition-all hover:border-[rgba(0,240,72,0.4)] hover:shadow-[0_8px_32px_rgba(0,240,72,0.08)]">
-      <div className={`w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-xl flex items-center justify-center flex-shrink-0`} style={{ background: bgColor }}>
-        {icon}
-      </div>
-      <div>
-        <h3 className="font-display font-bold text-base sm:text-[17px] text-[#14162E] mb-2">{name}</h3>
-        <p className="text-[13px] sm:text-[13.5px] font-light leading-relaxed text-[#6B7088]">{description}</p>
-        <div className="flex flex-wrap gap-1.5 mt-3.5">
-          {tags.map((tag) => (
-            <span key={tag} className="px-2 sm:px-2.5 py-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] uppercase text-[#6B7088]">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // Pricing Card
 function PricingCard({
   badge,
@@ -716,14 +682,44 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="max-w-md">
-            <IntegrationCard
-              name="Strava"
-              description="Importe atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real."
-              tags={['Atividades', 'Pace', 'Frequência cardíaca', 'Histórico']}
-              bgColor="#FC4C02"
-              icon={<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-            />
+          <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,240,72,0.4)] hover:shadow-[0_8px_32px_rgba(0,240,72,0.08)]">
+            <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6 mb-6 sm:mb-8">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#FC4C02' }}>
+                <svg width="32" height="32" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 mb-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
+                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#00F048]">Integração ativa</span>
+                </div>
+                <h3 className="font-display font-bold text-xl sm:text-2xl text-[#14162E] mb-2">Strava</h3>
+                <p className="text-[13px] sm:text-[14px] font-light leading-relaxed text-[#6B7088] max-w-[560px]">
+                  Importe atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-px bg-[rgba(20,22,46,0.08)] rounded-xl overflow-hidden border border-[rgba(20,22,46,0.08)]">
+              {[
+                { label: 'Pace', value: 'Em tempo real' },
+                { label: 'Frequência cardíaca', value: 'Monitorada' },
+                { label: 'Histórico completo', value: 'Sincronizado' }
+              ].map((stat) => (
+                <div key={stat.label} className="bg-white p-3 sm:p-4 text-center">
+                  <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase text-[#A8ADBE] mb-1">{stat.label}</div>
+                  <div className="text-[12px] sm:text-[13px] font-semibold text-[#14162E]">{stat.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-[rgba(20,22,46,0.14)] p-5 sm:p-6">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] flex items-center justify-center flex-shrink-0 text-[#A8ADBE] text-lg font-light">
+              +
+            </div>
+            <p className="text-[13px] sm:text-[13.5px] font-medium text-[#6B7088]">
+              Garmin e Apple Health — chegando em breve
+            </p>
           </div>
         </div>
       </section>
