@@ -222,6 +222,89 @@ function TestimonialCard({
   )
 }
 
+// FAQ Item (accordion)
+function FAQItem({
+  question,
+  answer
+}: {
+  question: string
+  answer: React.ReactNode
+}) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] overflow-hidden transition-all hover:border-[rgba(0,240,72,0.3)]">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between gap-4 text-left px-5 sm:px-7 py-5 sm:py-6"
+      >
+        <span className="font-display font-semibold text-[14.5px] sm:text-base text-[#14162E]">{question}</span>
+        <span className={`flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] flex items-center justify-center text-[#14162E] text-base font-light transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`}>
+          +
+        </span>
+      </button>
+      <div className={`grid transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="overflow-hidden">
+          <p className="px-5 sm:px-7 pb-5 sm:pb-6 text-[13px] sm:text-[13.5px] font-light leading-relaxed text-[#6B7088]">
+            {answer}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const faqs: { question: string; answer: React.ReactNode }[] = [
+  {
+    question: 'Como funciona o plano de treino personalizado?',
+    answer: 'A IA analisa seus dados do Strava (histórico de corridas, pace, frequência cardíaca) e cria um plano semanal adaptado ao seu nível e objetivo. A cada treino concluído, o plano é ajustado automaticamente com base na sua evolução real.'
+  },
+  {
+    question: 'Preciso ter o Strava conectado para usar o Runmind?',
+    answer: 'Sim, a conexão com o Strava é o que permite à IA acessar seus dados reais de treino. Sem essa integração, não é possível gerar planos personalizados nem fazer o acompanhamento automático da sua evolução.'
+  },
+  {
+    question: 'Meus dados de treino ficam seguros?',
+    answer: (
+      <>
+        Sim. Seus dados são usados exclusivamente para gerar recomendações de treino personalizadas e nunca são compartilhados com terceiros. Veja todos os detalhes na nossa{' '}
+        <Link href="/privacy" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
+          política de privacidade
+        </Link>
+        .
+      </>
+    )
+  },
+  {
+    question: 'O que são RunPoints?',
+    answer: (
+      <>
+        RunPoints são seu crédito diário de interações com a IA — cada pergunta ou treino gerado consome RunPoints, que resetam todo dia. Veja os detalhes de cada plano na seção{' '}
+        <a href="#plans" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
+          Planos
+        </a>
+        .
+      </>
+    )
+  },
+  {
+    question: 'Posso usar o Runmind sem pagar nada?',
+    answer: 'Sim, o plano gratuito dá acesso ao chat com IA, criação de planos de treino e integração com Strava, com um limite diário de RunPoints. Você pode fazer upgrade a qualquer momento para ter mais interações por dia.'
+  },
+  {
+    question: 'O Runmind substitui um treinador humano?',
+    answer: 'O Runmind foi criado para ser um coach de corrida com IA disponível 24/7, acessível e orientado por dados. Para a maioria dos corredores amadores, ele entrega o nível de personalização que normalmente só um treinador humano caro ofereceria.'
+  },
+  {
+    question: 'Funciona para iniciantes ou só para corredores experientes?',
+    answer: 'Funciona para os dois. A IA adapta o plano ao seu nível atual, seja você iniciante correndo os primeiros quilômetros ou um corredor experiente buscando um PR em meia maratona ou maratona.'
+  },
+  {
+    question: 'Como entro em contato se tiver um problema?',
+    answer: 'Você pode conversar diretamente com a IA pelo chat dentro do app a qualquer momento. Para questões que exigem suporte humano, oferecemos atendimento via WhatsApp.'
+  }
+]
+
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
@@ -260,6 +343,7 @@ export default function LandingPage() {
           <li><a href="#how" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Como funciona</a></li>
           <li><a href="#integrations" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Integrações</a></li>
           <li><a href="#plans" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Planos</a></li>
+          <li><a href="#faq" className="text-[13.5px] font-medium text-[#6B7088] hover:text-[#14162E] transition-colors">Dúvidas</a></li>
         </ul>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -842,6 +926,27 @@ export default function LandingPage() {
               gradientFrom="#14162E"
               gradientTo="#252952"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="py-16 sm:py-20 lg:py-24 bg-white">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="text-center mb-10 sm:mb-14">
+            <div className="flex items-center gap-2 justify-center mb-3 sm:mb-4">
+              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Dúvidas</span>
+            </div>
+            <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1]">
+              Perguntas frequentes
+            </h2>
+          </div>
+
+          <div className="max-w-[760px] mx-auto flex flex-col gap-3">
+            {faqs.map((faq) => (
+              <FAQItem key={faq.question} question={faq.question} answer={faq.answer} />
+            ))}
           </div>
         </div>
       </section>
