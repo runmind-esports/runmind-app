@@ -3,6 +3,7 @@
 import { useStrava } from '@/features/strava/hooks/useStrava'
 import { useGoogleHealth } from '@/features/google-health/hooks/useGoogleHealth'
 import { IntegrationCard } from './IntegrationCard'
+import { GOOGLE_INTEGRATION_ENABLED } from '@/shared/config/featureFlags'
 
 // Google Fit icon (official colors from Wikimedia Commons)
 function GoogleHealthIcon() {
@@ -76,16 +77,18 @@ export function IntegrationsSection() {
           onDisconnect={disconnectStrava}
         />
 
-        <IntegrationCard
-          name="Google Health"
-          description="Dados de saúde, sono, frequência cardíaca e atividades"
-          icon={<GoogleHealthIcon />}
-          color="#F0F0F3"
-          isConnected={isGoogleConnected}
-          isLoading={isGoogleLoading || isGoogleDisconnecting || isGoogleConnecting}
-          onConnect={connectGoogle}
-          onDisconnect={disconnectGoogle}
-        />
+        {GOOGLE_INTEGRATION_ENABLED && (
+          <IntegrationCard
+            name="Google Health"
+            description="Dados de saúde, sono, frequência cardíaca e atividades"
+            icon={<GoogleHealthIcon />}
+            color="#F0F0F3"
+            isConnected={isGoogleConnected}
+            isLoading={isGoogleLoading || isGoogleDisconnecting || isGoogleConnecting}
+            onConnect={connectGoogle}
+            onDisconnect={disconnectGoogle}
+          />
+        )}
 
       </div>
     </div>

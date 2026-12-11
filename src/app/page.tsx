@@ -275,7 +275,7 @@ export default function LandingPage() {
   }, [])
 
   const tickerItems = [
-    'Chat com IA', 'Integração Strava', 'Google Health', 'Planos de Treino',
+    'Chat com IA', 'Integração Strava', 'Planos de Treino',
     'Dashboard Pessoal', 'Eventos de Corrida', 'Análise de Performance', 'Recomendações Inteligentes'
   ]
 
@@ -344,7 +344,7 @@ export default function LandingPage() {
 
               {/* Subtitle */}
               <p className="text-[15px] sm:text-[17px] font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088] max-w-[480px] mb-7 sm:mb-10">
-                Conecte Strava e Google Health uma vez. Depois é só perguntar: <em className="not-italic text-[#14162E] font-medium">&ldquo;que treino faço hoje?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;confere meus passos da semana&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;cria um plano pra meia maratona&rdquo;</em>. A IA responde com seus dados reais.
+                Conecte Strava uma vez. Depois é só perguntar: <em className="not-italic text-[#14162E] font-medium">&ldquo;que treino faço hoje?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;confere meus passos da semana&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;cria um plano pra meia maratona&rdquo;</em>. A IA responde com seus dados reais.
               </p>
 
               {/* CTA Buttons */}
@@ -596,7 +596,7 @@ export default function LandingPage() {
                 {
                   num: 1,
                   title: 'Conecte sua plataforma',
-                  desc: 'Faça login com Strava ou Google Health. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
+                  desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
                   active: true
                 },
                 {
@@ -716,20 +716,13 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-3">
+          <div className="max-w-md">
             <IntegrationCard
               name="Strava"
               description="Importe atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real."
               tags={['Atividades', 'Pace', 'Frequência cardíaca', 'Histórico']}
               bgColor="#FC4C02"
               icon={<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-            />
-            <IntegrationCard
-              name="Google Health"
-              description="Dados avançados de biometria: HRV, carga de treino, qualidade do sono, VO2max estimado e muito mais. Métricas que deixam as recomendações da IA ainda mais precisas."
-              tags={['HRV', 'VO2max', 'Carga de treino', 'Sono']}
-              bgColor="#0E6DB4"
-              icon={<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9" stroke="white" strokeWidth="2"/><path d="M14 7 L14 14 L19 14" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
             />
           </div>
         </div>
@@ -763,7 +756,7 @@ export default function LandingPage() {
               features={[
                 { text: '20 RunPoints por dia', included: true },
                 { text: '2 anexos por dia', included: true },
-                { text: 'Integração Strava + Google Health', included: true },
+                { text: 'Integração Strava', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
               buttonText="Começar grátis"
@@ -777,7 +770,7 @@ export default function LandingPage() {
               features={[
                 { text: '100 RunPoints por dia', included: true },
                 { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava + Google Health', included: true },
+                { text: 'Integração Strava', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
               buttonText="Assinar Pro"
@@ -791,7 +784,7 @@ export default function LandingPage() {
               features={[
                 { text: '100 RunPoints por dia', included: true },
                 { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava + Google Health', included: true },
+                { text: 'Integração Strava', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
               buttonText="Assinar Pro"
@@ -806,7 +799,7 @@ export default function LandingPage() {
               features={[
                 { text: '100 RunPoints por dia', included: true },
                 { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava + Google Health', included: true },
+                { text: 'Integração Strava', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
               buttonText="Assinar Pro"
@@ -838,7 +831,7 @@ export default function LandingPage() {
               gradientTo="#00B836"
             />
             <TestimonialCard
-              text={<>&ldquo;Corri minha primeira meia maratona em 1h54 usando o plano do Runmind. A <strong className="text-white font-semibold">integração com o Google Health foi perfeita</strong> — a IA ajustava o plano toda semana com base no meu HRV e qualidade de sono.&rdquo;</>}
+              text={<>&ldquo;Corri minha primeira meia maratona em 1h54 usando o plano do Runmind. A <strong className="text-white font-semibold">IA ajustava o plano toda semana</strong> com base nos meus dados reais do Strava — nunca tive um coach tão em cima dos detalhes.&rdquo;</>}
               name="Ana Ribeiro"
               role="1ª meia maratona · 1:54:38"
               initial="A"
@@ -872,7 +865,7 @@ export default function LandingPage() {
                 do seu próximo PR.
               </h2>
               <p className="text-[14px] sm:text-[15px] font-light leading-relaxed text-white/45 max-w-[400px] mx-auto lg:mx-0">
-                Conecte seu Strava ou Google Health, conte seu objetivo para a IA e receba seu plano de treino personalizado agora mesmo.
+                Conecte seu Strava, conte seu objetivo para a IA e receba seu plano de treino personalizado agora mesmo.
               </p>
             </div>
 
@@ -993,7 +986,7 @@ export default function LandingPage() {
           <div className="pt-4 sm:pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="text-[11px] sm:text-xs font-light text-white/25 text-center sm:text-left">© 2026 Runmind. Todos os direitos reservados.</span>
             <div className="flex items-center gap-2 flex-wrap justify-center">
-              {['Strava Connected', 'Google Health Connected'].map((badge) => (
+              {['Strava Connected'].map((badge) => (
                 <div key={badge} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10 text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] uppercase text-white/30">
                   <div className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
                   {badge}
