@@ -749,6 +749,9 @@ export default function LandingPage() {
             <p className="text-[14px] sm:text-base font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088]">
               Comece grátis. Faça upgrade quando quiser mais.
             </p>
+            <p className="mt-2 text-[14px] sm:text-base font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088]">
+              RunPoints é seu crédito diário de interações com a IA — cada pergunta ou treino gerado consome RunPoints, que resetam todo dia.
+            </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-3 max-w-6xl mx-auto">
