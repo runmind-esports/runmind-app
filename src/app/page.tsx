@@ -84,10 +84,10 @@ function FeatureCard({
         <p className="text-sm leading-relaxed text-white/45 mb-5">{description}</p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 rounded-full bg-[#14162E] border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-full bg-[#00F048] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,240,72,0.35)] hover:-translate-y-0.5"
         >
           Comece seu treino de elite agora
-          <ArrowIcon />
+          <ArrowIcon color="#14162E" />
         </Link>
       </div>
     )
@@ -254,6 +254,24 @@ function FAQItem({
   )
 }
 
+const howItWorksSteps = [
+  {
+    num: 1,
+    title: 'Conecte sua plataforma',
+    desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
+  },
+  {
+    num: 2,
+    title: 'Converse com a IA',
+    desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". A IA usa seus dados reais para criar uma estratégia personalizada.',
+  },
+  {
+    num: 3,
+    title: 'Receba seu plano e treine',
+    desc: 'Plano semanal com treinos detalhados. A cada corrida completa, a IA ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
+  }
+]
+
 const faqs: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'Como funciona o plano de treino personalizado?',
@@ -305,9 +323,17 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   }
 ]
 
+const proPlansByCycle = {
+  monthly: { badge: 'Mensal', price: 'R$ 39,90', intervalLabel: '/mês', subtitle: 'Cobrado mensalmente' },
+  semestral: { badge: 'Mais popular', price: 'R$ 29,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 179,40 a cada 6 meses' },
+  yearly: { badge: 'Melhor oferta', price: 'R$ 19,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 238,80 anualmente' },
+} as const
+
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [activeStep, setActiveStep] = useState(1)
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'semestral' | 'yearly'>('semestral')
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -324,8 +350,7 @@ export default function LandingPage() {
   }, [])
 
   const tickerItems = [
-    'Chat com IA', 'Integração Strava', 'Planos de Treino',
-    'Dashboard Pessoal', 'Eventos de Corrida', 'Análise de Performance', 'Recomendações Inteligentes'
+    'Strava conectado', 'Garmin — em breve', 'Apple Health — em breve', 'Coach com IA 24/7', 'Seus dados, seu plano'
   ]
 
   return (
@@ -420,28 +445,6 @@ export default function LandingPage() {
                 Grátis pra começar · Sem cartão · Conecta em 2 minutos
               </p>
 
-              {/* Trust */}
-              <div className="flex items-center gap-3 mt-6 sm:mt-8">
-                <div className="flex">
-                  {[
-                    'linear-gradient(135deg, #00F048, #00B836)',
-                    'linear-gradient(135deg, #14162E, #252952)',
-                    'linear-gradient(135deg, #FC4C02, #E03000)',
-                    'linear-gradient(135deg, #0E6DB4, #054d80)',
-                  ].map((gradient, i) => (
-                    <div
-                      key={i}
-                      className="w-6 sm:w-7 h-6 sm:h-7 rounded-full border-2 border-white -ml-2 first:ml-0"
-                      style={{ background: gradient }}
-                    />
-                  ))}
-                </div>
-                <p className="text-[11px] sm:text-xs font-medium text-[#6B7088] leading-relaxed">
-                  <strong className="text-[#14162E]">+1.200 corredores</strong>
-                  <br />
-                  já usam o Runmind
-                </p>
-              </div>
             </div>
 
             {/* Right Content - Phone Mockup */}
@@ -586,7 +589,7 @@ export default function LandingPage() {
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 H14 C15.1 3 16 3.9 16 5 V12 C16 13.1 15.1 14 14 14 H7 L3 18 V5 C3 3.9 3.9 3 5 3Z" stroke="#14162E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 8.5 H13 M7 11 H10.5" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Suporte 24/7 Personalizado"
                 description="O cérebro que monitora seu desenvolvimento e tira dúvidas a qualquer hora. A IA usa seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
-                tag="⭐ Core feature"
+                tag="Core feature"
               />
             </div>
             <FeatureCard
@@ -642,29 +645,15 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
             {/* Steps */}
             <div className="flex flex-col">
-              {[
-                {
-                  num: 1,
-                  title: 'Conecte sua plataforma',
-                  desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
-                  active: true
-                },
-                {
-                  num: 2,
-                  title: 'Converse com a IA',
-                  desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". A IA usa seus dados reais para criar uma estratégia personalizada.',
-                  active: false
-                },
-                {
-                  num: 3,
-                  title: 'Receba seu plano e treine',
-                  desc: 'Plano semanal com treinos detalhados. A cada corrida completa, a IA ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
-                  active: false
-                }
-              ].map((step) => (
-                <div key={step.num} className="flex gap-5 py-7 border-b border-[rgba(20,22,46,0.08)] last:border-b-0 cursor-pointer hover:opacity-85 transition-opacity">
+              {howItWorksSteps.map((step) => (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => setActiveStep(step.num)}
+                  className="flex w-full gap-5 py-7 border-b border-[rgba(20,22,46,0.08)] last:border-b-0 text-left cursor-pointer hover:opacity-85 transition-opacity"
+                >
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-display font-bold text-[13px] transition-all ${
-                    step.active
+                    activeStep === step.num
                       ? 'bg-[#00F048] text-[#14162E] shadow-[0_0_0_4px_rgba(0,240,72,0.15)]'
                       : 'bg-[rgba(20,22,46,0.06)] border-[1.5px] border-[rgba(20,22,46,0.08)] text-[#A8ADBE]'
                   }`}>
@@ -674,7 +663,7 @@ export default function LandingPage() {
                     <h3 className="font-display font-semibold text-base text-[#14162E] mb-1.5">{step.title}</h3>
                     <p className="text-[13.5px] font-normal leading-relaxed text-[#6B7088]">{step.desc}</p>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
 
@@ -827,7 +816,30 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-3 max-w-6xl mx-auto">
+          <div className="flex justify-center mb-8 sm:mb-10">
+            <div className="inline-flex p-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] gap-1">
+              {([
+                { key: 'monthly', label: 'Mensal' },
+                { key: 'semestral', label: 'Semestral' },
+                { key: 'yearly', label: 'Anual' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setBillingCycle(opt.key)}
+                  className={`px-4 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-sm font-bold transition-all ${
+                    billingCycle === opt.key
+                      ? 'bg-[#14162E] text-white shadow-[0_2px_8px_rgba(20,22,46,0.15)]'
+                      : 'text-[#6B7088] hover:text-[#14162E]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5 max-w-2xl mx-auto">
             <PricingCard
               badge="Grátis"
               name="Iniciante"
@@ -842,25 +854,11 @@ export default function LandingPage() {
               buttonText="Começar grátis"
             />
             <PricingCard
-              badge="Mensal"
+              badge={proPlansByCycle[billingCycle].badge}
               name="Pro"
-              price="R$ 39,90"
-              intervalLabel="/mês"
-              subtitle="Cobrado mensalmente"
-              features={[
-                { text: '100 RunPoints por dia', included: true },
-                { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Assinar Pro"
-            />
-            <PricingCard
-              badge="Mais popular"
-              name="Pro"
-              price="R$ 29,90"
-              intervalLabel="/mês"
-              subtitle="Cobrado R$ 179,40 a cada 6 meses"
+              price={proPlansByCycle[billingCycle].price}
+              intervalLabel={proPlansByCycle[billingCycle].intervalLabel}
+              subtitle={proPlansByCycle[billingCycle].subtitle}
               features={[
                 { text: '100 RunPoints por dia', included: true },
                 { text: '10 anexos por dia', included: true },
@@ -869,20 +867,6 @@ export default function LandingPage() {
               ]}
               buttonText="Assinar Pro"
               featured
-            />
-            <PricingCard
-              badge="Melhor oferta"
-              name="Pro"
-              price="R$ 19,90"
-              intervalLabel="/mês"
-              subtitle="Cobrado R$ 238,80 anualmente"
-              features={[
-                { text: '100 RunPoints por dia', included: true },
-                { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Assinar Pro"
             />
           </div>
         </div>
@@ -996,31 +980,21 @@ export default function LandingPage() {
               <p className="text-[12px] sm:text-[13px] font-light leading-relaxed text-white/35 max-w-[260px] mb-6">
                 Treinamento de elite acessível para o corredor brasileiro. Dados reais, planos personalizados, resultados de verdade.
               </p>
-              <div className="flex gap-2.5">
-                {/* Social buttons */}
-                {['X', 'Instagram', 'Threads'].map((social) => (
-                  <a key={social} href="#" className="w-[34px] h-[34px] rounded-lg border border-white/10 flex items-center justify-center text-white/40 hover:border-white/30 hover:text-white transition-colors">
-                    {social === 'X' && (
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12.5 1.5 L8.5 6 L13 12.5 H9.5 L7 8.5 L2.5 13.5 H1 L5.5 8.5 L1 1.5 H4.5 L7 5.5 L11 1.5 Z" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    )}
-                    {social === 'Instagram' && (
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2" width="10" height="10" rx="3" stroke="currentColor" strokeWidth="1.3"/><circle cx="7" cy="7" r="2.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="10.5" cy="3.5" r="0.8" fill="currentColor"/></svg>
-                    )}
-                    {social === 'Threads' && (
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 11 C3 8.5 4.5 6 7 5 C8 4.5 9.5 4.5 10.5 5.5 C11.5 6.5 11.5 8 10.5 9 C9.5 10 8 10 7 9.5 C6 9 5.5 7.5 6 6.5 C7 4.5 9.5 3 12 2.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-                    )}
-                  </a>
-                ))}
-              </div>
             </div>
 
             {/* Produto */}
             <div>
               <h4 className="font-display font-semibold text-[13px] text-white mb-4">Produto</h4>
               <ul className="flex flex-col gap-2.5">
-                {['Funcionalidades', 'Planos e Preços', 'Integrações', 'Eventos', 'Novidades'].map((item) => (
-                  <li key={item}>
-                    <a href="#" className="text-[13px] font-light text-white/35 hover:text-white transition-colors">{item}</a>
+                {[
+                  { label: 'Funcionalidades', href: '#features' },
+                  { label: 'Como funciona', href: '#how' },
+                  { label: 'Integrações', href: '#integrations' },
+                  { label: 'Planos e Preços', href: '#plans' },
+                  { label: 'Dúvidas', href: '#faq' },
+                ].map((item) => (
+                  <li key={item.label}>
+                    <a href={item.href} className="text-[13px] font-light text-white/35 hover:text-white transition-colors">{item.label}</a>
                   </li>
                 ))}
               </ul>
