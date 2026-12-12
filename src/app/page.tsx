@@ -323,10 +323,17 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   }
 ]
 
+const proPlansByCycle = {
+  monthly: { badge: 'Mensal', price: 'R$ 39,90', intervalLabel: '/mês', subtitle: 'Cobrado mensalmente' },
+  semestral: { badge: 'Mais popular', price: 'R$ 29,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 179,40 a cada 6 meses' },
+  yearly: { badge: 'Melhor oferta', price: 'R$ 19,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 238,80 anualmente' },
+} as const
+
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const [activeStep, setActiveStep] = useState(1)
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'semestral' | 'yearly'>('semestral')
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -809,7 +816,30 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-3 max-w-6xl mx-auto">
+          <div className="flex justify-center mb-8 sm:mb-10">
+            <div className="inline-flex p-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] gap-1">
+              {([
+                { key: 'monthly', label: 'Mensal' },
+                { key: 'semestral', label: 'Semestral' },
+                { key: 'yearly', label: 'Anual' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setBillingCycle(opt.key)}
+                  className={`px-4 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-sm font-bold transition-all ${
+                    billingCycle === opt.key
+                      ? 'bg-[#14162E] text-white shadow-[0_2px_8px_rgba(20,22,46,0.15)]'
+                      : 'text-[#6B7088] hover:text-[#14162E]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5 max-w-2xl mx-auto">
             <PricingCard
               badge="Grátis"
               name="Iniciante"
@@ -824,25 +854,11 @@ export default function LandingPage() {
               buttonText="Começar grátis"
             />
             <PricingCard
-              badge="Mensal"
+              badge={proPlansByCycle[billingCycle].badge}
               name="Pro"
-              price="R$ 39,90"
-              intervalLabel="/mês"
-              subtitle="Cobrado mensalmente"
-              features={[
-                { text: '100 RunPoints por dia', included: true },
-                { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Assinar Pro"
-            />
-            <PricingCard
-              badge="Mais popular"
-              name="Pro"
-              price="R$ 29,90"
-              intervalLabel="/mês"
-              subtitle="Cobrado R$ 179,40 a cada 6 meses"
+              price={proPlansByCycle[billingCycle].price}
+              intervalLabel={proPlansByCycle[billingCycle].intervalLabel}
+              subtitle={proPlansByCycle[billingCycle].subtitle}
               features={[
                 { text: '100 RunPoints por dia', included: true },
                 { text: '10 anexos por dia', included: true },
@@ -851,20 +867,6 @@ export default function LandingPage() {
               ]}
               buttonText="Assinar Pro"
               featured
-            />
-            <PricingCard
-              badge="Melhor oferta"
-              name="Pro"
-              price="R$ 19,90"
-              intervalLabel="/mês"
-              subtitle="Cobrado R$ 238,80 anualmente"
-              features={[
-                { text: '100 RunPoints por dia', included: true },
-                { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Assinar Pro"
             />
           </div>
         </div>
