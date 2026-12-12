@@ -79,12 +79,36 @@ deploy_prod() {
     echo -e "${YELLOW}Service: $SERVICE_NAME${NC}"
     echo ""
 
-    # Build and deploy using cloudbuild.yaml
-    echo -e "${YELLOW}Building and deploying...${NC}"
+    local IMAGE_TAG="$(date +%Y%m%d-%H%M%S)"
+    local IMAGE="us-central1-docker.pkg.dev/${PROJECT_ID}/cloud-run-source-deploy/${SERVICE_NAME}:${IMAGE_TAG}"
+    local IMAGE_LATEST="us-central1-docker.pkg.dev/${PROJECT_ID}/cloud-run-source-deploy/${SERVICE_NAME}:latest"
 
-    gcloud builds submit \
+    echo -e "${YELLOW}Building image locally (Docker layer cache reused when package.json/source unchanged)...${NC}"
+    docker build --platform linux/amd64 -t "$IMAGE" -t "$IMAGE_LATEST" . || {
+        echo -e "${RED}Docker build failed.${NC}"
+        return 1
+    }
+
+    echo -e "${YELLOW}Pushing image to Artifact Registry...${NC}"
+    docker push "$IMAGE" || {
+        echo -e "${RED}Docker push failed.${NC}"
+        return 1
+    }
+    docker push "$IMAGE_LATEST" || {
+        echo -e "${RED}Docker push (latest tag) failed.${NC}"
+        return 1
+    }
+
+    echo -e "${YELLOW}Deploying to Cloud Run...${NC}"
+    gcloud run deploy "$SERVICE_NAME" \
         --project "$PROJECT_ID" \
-        --config cloudbuild.yaml
+        --region "$REGION" \
+        --image "$IMAGE" \
+        --allow-unauthenticated \
+        --quiet || {
+        echo -e "${RED}Cloud Run deploy failed.${NC}"
+        return 1
+    }
 
     echo ""
     echo -e "${GREEN}========================================${NC}"
