@@ -24,4 +24,23 @@ export const onboardingApi = {
     })
     return data
   },
+
+  /**
+   * Check whether the user has completed onboarding (has a saved runner profile).
+   * GET /api/v1/training/profile — resolves true on 200, false on 404.
+   * Any other error (network failure, 5xx) is rethrown so the caller can fail open
+   * instead of wrongly treating a transient error as "needs onboarding."
+   */
+  hasProfile: async (): Promise<boolean> => {
+    try {
+      await runmidApiClient.get('/api/v1/training/profile')
+      return true
+    } catch (error) {
+      const err = error as { response?: { status?: number } }
+      if (err?.response?.status === 404) {
+        return false
+      }
+      throw error
+    }
+  },
 }
