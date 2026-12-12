@@ -254,6 +254,24 @@ function FAQItem({
   )
 }
 
+const howItWorksSteps = [
+  {
+    num: 1,
+    title: 'Conecte sua plataforma',
+    desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
+  },
+  {
+    num: 2,
+    title: 'Converse com a IA',
+    desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". A IA usa seus dados reais para criar uma estratégia personalizada.',
+  },
+  {
+    num: 3,
+    title: 'Receba seu plano e treine',
+    desc: 'Plano semanal com treinos detalhados. A cada corrida completa, a IA ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
+  }
+]
+
 const faqs: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'Como funciona o plano de treino personalizado?',
@@ -308,6 +326,7 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [activeStep, setActiveStep] = useState(1)
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -619,29 +638,15 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
             {/* Steps */}
             <div className="flex flex-col">
-              {[
-                {
-                  num: 1,
-                  title: 'Conecte sua plataforma',
-                  desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
-                  active: true
-                },
-                {
-                  num: 2,
-                  title: 'Converse com a IA',
-                  desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". A IA usa seus dados reais para criar uma estratégia personalizada.',
-                  active: false
-                },
-                {
-                  num: 3,
-                  title: 'Receba seu plano e treine',
-                  desc: 'Plano semanal com treinos detalhados. A cada corrida completa, a IA ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
-                  active: false
-                }
-              ].map((step) => (
-                <div key={step.num} className="flex gap-5 py-7 border-b border-[rgba(20,22,46,0.08)] last:border-b-0 cursor-pointer hover:opacity-85 transition-opacity">
+              {howItWorksSteps.map((step) => (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => setActiveStep(step.num)}
+                  className="flex w-full gap-5 py-7 border-b border-[rgba(20,22,46,0.08)] last:border-b-0 text-left cursor-pointer hover:opacity-85 transition-opacity"
+                >
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-display font-bold text-[13px] transition-all ${
-                    step.active
+                    activeStep === step.num
                       ? 'bg-[#00F048] text-[#14162E] shadow-[0_0_0_4px_rgba(0,240,72,0.15)]'
                       : 'bg-[rgba(20,22,46,0.06)] border-[1.5px] border-[rgba(20,22,46,0.08)] text-[#A8ADBE]'
                   }`}>
@@ -651,7 +656,7 @@ export default function LandingPage() {
                     <h3 className="font-display font-semibold text-base text-[#14162E] mb-1.5">{step.title}</h3>
                     <p className="text-[13.5px] font-normal leading-relaxed text-[#6B7088]">{step.desc}</p>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
 
