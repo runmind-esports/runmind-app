@@ -107,10 +107,10 @@ Recent decisions affecting current work:
 | 261211-o0n | 2026-12-11 | Redesign da seção "Integrações" (card cheio da Strava + "em breve") e nova seção FAQ na landing | `e48e2ad`, `9e445c4` | |
 | 261211-o8d | 2026-12-11 | Fix de 2 respostas da FAQ com claims incorretos (compartilhamento de dados, suporte via WhatsApp) | `92e3407` | |
 | 261212-fh3 | 2026-12-12 | Landing polish (crítica Fable): CTA invisível, passos interativos de verdade, ticker honesto, prova social fabricada removida, links mortos do rodapé consertados, pricing consolidado 3→1 card + toggle | `0f68414`, `05be1c4`, `4d4348f` | Verified |
+| 261212-rdr | 2026-12-12 | Fix bug de onboarding: Chat.tsx reavalia existência do runner_profile a cada carregamento (antes só checava 1x no callback OAuth) — usuário resetado no banco ficava preso no /chat | `36aca63` | Needs human check |
 
 ## Session Continuity
 
-Last session: 2026-12-12T14:08:31.000Z
-Stopped at: Quick task 261212-fh3 complete (landing polish pass, verificado 8/8). Nota pendente fora de escopo: FeatureCard "Eventos de Corrida" pode descrever feature inexistente.
-Stopped at: Quick task 261211-o8d complete (FAQ accuracy fixes merged)
+Last session: 2026-12-12T22:42:55.000Z
+Stopped at: Quick task 261212-rdr complete, código verificado 3/3. Pendente: teste manual em produção — resetar runner_profile de um usuário real (ex: Marcos) com JWT válido e confirmar que /chat redireciona pra /onboarding.
 Resume file: None
