@@ -84,10 +84,10 @@ function FeatureCard({
         <p className="text-sm leading-relaxed text-white/45 mb-5">{description}</p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 rounded-full bg-[#14162E] border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-full bg-[#00F048] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,240,72,0.35)] hover:-translate-y-0.5"
         >
           Comece seu treino de elite agora
-          <ArrowIcon />
+          <ArrowIcon color="#14162E" />
         </Link>
       </div>
     )
@@ -324,8 +324,7 @@ export default function LandingPage() {
   }, [])
 
   const tickerItems = [
-    'Chat com IA', 'Integração Strava', 'Planos de Treino',
-    'Dashboard Pessoal', 'Eventos de Corrida', 'Análise de Performance', 'Recomendações Inteligentes'
+    'Strava conectado', 'Garmin — em breve', 'Apple Health — em breve', 'Coach com IA 24/7', 'Seus dados, seu plano'
   ]
 
   return (
@@ -420,28 +419,6 @@ export default function LandingPage() {
                 Grátis pra começar · Sem cartão · Conecta em 2 minutos
               </p>
 
-              {/* Trust */}
-              <div className="flex items-center gap-3 mt-6 sm:mt-8">
-                <div className="flex">
-                  {[
-                    'linear-gradient(135deg, #00F048, #00B836)',
-                    'linear-gradient(135deg, #14162E, #252952)',
-                    'linear-gradient(135deg, #FC4C02, #E03000)',
-                    'linear-gradient(135deg, #0E6DB4, #054d80)',
-                  ].map((gradient, i) => (
-                    <div
-                      key={i}
-                      className="w-6 sm:w-7 h-6 sm:h-7 rounded-full border-2 border-white -ml-2 first:ml-0"
-                      style={{ background: gradient }}
-                    />
-                  ))}
-                </div>
-                <p className="text-[11px] sm:text-xs font-medium text-[#6B7088] leading-relaxed">
-                  <strong className="text-[#14162E]">+1.200 corredores</strong>
-                  <br />
-                  já usam o Runmind
-                </p>
-              </div>
             </div>
 
             {/* Right Content - Phone Mockup */}
@@ -586,7 +563,7 @@ export default function LandingPage() {
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 H14 C15.1 3 16 3.9 16 5 V12 C16 13.1 15.1 14 14 14 H7 L3 18 V5 C3 3.9 3.9 3 5 3Z" stroke="#14162E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 8.5 H13 M7 11 H10.5" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Suporte 24/7 Personalizado"
                 description="O cérebro que monitora seu desenvolvimento e tira dúvidas a qualquer hora. A IA usa seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
-                tag="⭐ Core feature"
+                tag="Core feature"
               />
             </div>
             <FeatureCard
@@ -996,31 +973,21 @@ export default function LandingPage() {
               <p className="text-[12px] sm:text-[13px] font-light leading-relaxed text-white/35 max-w-[260px] mb-6">
                 Treinamento de elite acessível para o corredor brasileiro. Dados reais, planos personalizados, resultados de verdade.
               </p>
-              <div className="flex gap-2.5">
-                {/* Social buttons */}
-                {['X', 'Instagram', 'Threads'].map((social) => (
-                  <a key={social} href="#" className="w-[34px] h-[34px] rounded-lg border border-white/10 flex items-center justify-center text-white/40 hover:border-white/30 hover:text-white transition-colors">
-                    {social === 'X' && (
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12.5 1.5 L8.5 6 L13 12.5 H9.5 L7 8.5 L2.5 13.5 H1 L5.5 8.5 L1 1.5 H4.5 L7 5.5 L11 1.5 Z" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    )}
-                    {social === 'Instagram' && (
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2" width="10" height="10" rx="3" stroke="currentColor" strokeWidth="1.3"/><circle cx="7" cy="7" r="2.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="10.5" cy="3.5" r="0.8" fill="currentColor"/></svg>
-                    )}
-                    {social === 'Threads' && (
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 11 C3 8.5 4.5 6 7 5 C8 4.5 9.5 4.5 10.5 5.5 C11.5 6.5 11.5 8 10.5 9 C9.5 10 8 10 7 9.5 C6 9 5.5 7.5 6 6.5 C7 4.5 9.5 3 12 2.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-                    )}
-                  </a>
-                ))}
-              </div>
             </div>
 
             {/* Produto */}
             <div>
               <h4 className="font-display font-semibold text-[13px] text-white mb-4">Produto</h4>
               <ul className="flex flex-col gap-2.5">
-                {['Funcionalidades', 'Planos e Preços', 'Integrações', 'Eventos', 'Novidades'].map((item) => (
-                  <li key={item}>
-                    <a href="#" className="text-[13px] font-light text-white/35 hover:text-white transition-colors">{item}</a>
+                {[
+                  { label: 'Funcionalidades', href: '#features' },
+                  { label: 'Como funciona', href: '#how' },
+                  { label: 'Integrações', href: '#integrations' },
+                  { label: 'Planos e Preços', href: '#plans' },
+                  { label: 'Dúvidas', href: '#faq' },
+                ].map((item) => (
+                  <li key={item.label}>
+                    <a href={item.href} className="text-[13px] font-light text-white/35 hover:text-white transition-colors">{item.label}</a>
                   </li>
                 ))}
               </ul>
