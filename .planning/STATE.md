@@ -106,9 +106,11 @@ Recent decisions affecting current work:
 | 261211-lc6 | 2026-12-11 | Esconder auth Google + integração Google Health (flag `GOOGLE_INTEGRATION_ENABLED`) + ajuste de copy na landing | `a3c1e8e`, `956aaf4` | Verified |
 | 261211-o0n | 2026-12-11 | Redesign da seção "Integrações" (card cheio da Strava + "em breve") e nova seção FAQ na landing | `e48e2ad`, `9e445c4` | |
 | 261211-o8d | 2026-12-11 | Fix de 2 respostas da FAQ com claims incorretos (compartilhamento de dados, suporte via WhatsApp) | `92e3407` | |
+| 261212-fh3 | 2026-12-12 | Landing polish (crítica Fable): CTA invisível, passos interativos de verdade, ticker honesto, prova social fabricada removida, links mortos do rodapé consertados, pricing consolidado 3→1 card + toggle | `0f68414`, `05be1c4`, `4d4348f` | Verified |
 
 ## Session Continuity
 
-Last session: 2026-12-11T20:26:51.000Z
+Last session: 2026-12-12T14:08:31.000Z
+Stopped at: Quick task 261212-fh3 complete (landing polish pass, verificado 8/8). Nota pendente fora de escopo: FeatureCard "Eventos de Corrida" pode descrever feature inexistente.
 Stopped at: Quick task 261211-o8d complete (FAQ accuracy fixes merged)
 Resume file: None
