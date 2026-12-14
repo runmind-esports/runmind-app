@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
 status: executing
-stopped_at: Completed 21-01-PLAN.md
-last_updated: "2026-12-14T13:12:08.580Z"
+stopped_at: Completed 21-02-PLAN.md
+last_updated: "2026-12-14T13:22:08.975Z"
 last_activity: 2026-12-14
 progress:
   total_phases: 17
   completed_phases: 13
   total_plans: 27
   completed_plans: 24
-  percent: 89
+  percent: 76
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-22)
 
 **Core value:** Do cadastro a planilha personalizada em menos de 5 minutos -- onboarding que converte visitante em corredor ativo.
-**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow (1/3 plans executed)
+**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow (2/3 plans executed)
 
 ## Current Position
 
-Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **IN PROGRESS (1/3 plans)**
-Plan: 21-01 (data layer: types, whatsappDeviceApi service, useWhatsAppDevice hook, i18n translations) — shipped
-Status: Plan 21-01 complete (build + lint clean); next up is 21-02 (UI layer: UnlinkConfirmModal + 3-state WhatsAppDeviceCard)
+Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **IN PROGRESS (2/3 plans)**
+Plan: 21-02 (UI layer: UnlinkConfirmModal + 3-state WhatsAppDeviceCard + WhatsAppDeviceSection) — shipped
+Status: Phase 21 in progress -- Plan 21-02 shipped (build + lint clean); the INVALID_CODE/WRONG_PASSWORD naming gap flagged by 21-01 is now resolved (renamed to INVALID_OTP/INVALID_PASSWORD); next up is 21-03 (barrel export + settings page wiring)
 Last activity: 2026-12-14
 
-Progress: [███████████████░░░░░] 89% (24/27 plans)
+Progress: [█████████░] 89%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [███████████████░░░░░] 89% (24
 
 | Phase 17 P01 | 1min | 2 tasks | 5 files |
 | Phase 21 P01 | 12min | 3 tasks | 4 files |
+| Phase 21 P02 | 15min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -82,14 +83,16 @@ Recent decisions affecting current work:
 - [Phase 19 Plan 02]: showQR=false no settings success modal (modal max-w-sm não cabe layout side-by-side QR+botão). Desktop pega QR na PlanilhaScreen.
 - [Phase 19 Plan 02]: Smoke test (`19-02-SMOKE-TEST.md`) é checkpoint humano — operador roda 6 cenários e sinaliza approval; agent não executa.
 - [Phase 21]: [Phase 21 Plan 01] Kept whatsapp-device error-code names (INVALID_CODE/WRONG_PASSWORD) consistent with already-authored Plan 21-02 instead of runmid-api's shipped codes (INVALID_OTP/INVALID_PASSWORD) -- flagged for coordinated follow-up fix before go-live
+- [Phase 21]: Resolved the INVALID_CODE/WRONG_PASSWORD cross-plan naming gap flagged by 21-01 -- renamed WhatsAppDeviceErrorCode union to INVALID_OTP/INVALID_PASSWORD matching runmid-api's shipped sentinels, before executing 21-02's UI tasks
 
 ### Pending Todos
 
 - Phase 19 Plan 19-01 ✅ executado (3 commits: 03e6f18, 7df5ac3, a4d7a39).
 - Phase 19 Plan 19-02 ✅ executado (3 commits: 91bc97c, 4396df8, aed2c3b). Smoke test handoff pendente operador.
 - **Cross-repo gating**: runmid-api Phase 5 (`POST /api/v1/whatsapp/init-token`) ainda pendente — smoke test cenário 6 deferred until backend ships, cenários 1-5 cobrem via mock.
-- Phase 21 Plan 21-01 ✅ executado (3 commits: 627333b, 3777052, b740a1b). Build + lint limpos. Próximo: 21-02 (UI layer).
-- **Follow-up tracked**: whatsapp-device's `WhatsAppDeviceErrorCode` union keeps draft names (`INVALID_CODE`/`WRONG_PASSWORD`) instead of runmid-api's shipped sentinel codes (`INVALID_OTP`/`INVALID_PASSWORD`) — see 21-01-SUMMARY.md deviations section. Reconcile before end-to-end smoke testing against the live runmid-api Phase 6 backend.
+- Phase 21 Plan 21-01 ✅ executado (3 commits: 627333b, 3777052, b740a1b). Build + lint limpos.
+- Phase 21 Plan 21-02 ✅ executado (3 commits: 8546518 fix preliminar + 5a11306, 8b110d2). Build + lint limpos. Próximo: 21-03 (barrel export + settings page wiring).
+- **RESOLVIDO**: whatsapp-device's `WhatsAppDeviceErrorCode` union draft names (`INVALID_CODE`/`WRONG_PASSWORD`) renamed to runmid-api's shipped sentinel codes (`INVALID_OTP`/`INVALID_PASSWORD`) as a preliminary fix before 21-02 execution — see 21-02-SUMMARY.md. No longer a pending follow-up; `grep -rn "INVALID_CODE\|WRONG_PASSWORD" src/` in whatsapp-device now returns 0 matches (an unrelated `GOOGLE_HEALTH_INVALID_CODE` substring match in a different feature remains, out of scope).
 
 ### Roadmap Evolution
 
@@ -117,6 +120,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-14T13:12:08.576Z
-Stopped at: Completed 21-01-PLAN.md
+Last session: 2026-12-14T13:20:07.364Z
+Stopped at: Completed 21-02-PLAN.md
 Resume file: None
