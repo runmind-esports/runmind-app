@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
 status: executing
-stopped_at: Completed 21-02-PLAN.md
-last_updated: "2026-12-14T13:22:08.975Z"
+stopped_at: Completed 21-03-PLAN.md (Phase 21 complete)
+last_updated: "2026-12-14T13:30:00.000Z"
 last_activity: 2026-12-14
 progress:
   total_phases: 17
-  completed_phases: 13
+  completed_phases: 14
   total_plans: 27
-  completed_plans: 24
-  percent: 76
+  completed_plans: 25
+  percent: 82
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-22)
 
 **Core value:** Do cadastro a planilha personalizada em menos de 5 minutos -- onboarding que converte visitante em corredor ativo.
-**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow (2/3 plans executed)
+**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow — **COMPLETE (3/3 plans)**
 
 ## Current Position
 
-Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **IN PROGRESS (2/3 plans)**
-Plan: 21-02 (UI layer: UnlinkConfirmModal + 3-state WhatsAppDeviceCard + WhatsAppDeviceSection) — shipped
-Status: Phase 21 in progress -- Plan 21-02 shipped (build + lint clean); the INVALID_CODE/WRONG_PASSWORD naming gap flagged by 21-01 is now resolved (renamed to INVALID_OTP/INVALID_PASSWORD); next up is 21-03 (barrel export + settings page wiring)
+Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **COMPLETE (3/3 plans)**
+Plan: 21-03 (Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate) — shipped
+Status: Phase 21 complete. All 3 plans shipped: data layer (21-01), UI layer (21-02), barrel export + Settings mount (21-03). npm run build and npm run lint both pass clean. whatsapp-cta/ and onboarding/PlanilhaScreen.tsx confirmed byte-for-byte unchanged (D-21-4/D-21-6). Next: await backend (runmid-api Phase 6 device proxy, chat-agent Phase 16) before real end-to-end OTP smoke testing; frontend ships independently per Phase 19's precedent.
 Last activity: 2026-12-14
 
-Progress: [█████████░] 89%
+Progress: [█████████░] 93%
 
 ## Performance Metrics
 
@@ -54,7 +54,7 @@ Progress: [█████████░] 89%
 | 17 | 3 | - | - |
 | 18 | 2 | - | - |
 | 19 | 2 (planned) | - | - |
-| 21 | 1/3 (in progress) | 12min | 12min |
+| 21 | 3/3 (complete) | 35min | ~12min |
 
 **Recent Trend:**
 
@@ -64,6 +64,7 @@ Progress: [█████████░] 89%
 | Phase 17 P01 | 1min | 2 tasks | 5 files |
 | Phase 21 P01 | 12min | 3 tasks | 4 files |
 | Phase 21 P02 | 15min | 2 tasks | 5 files |
+| Phase 21 P03 | 8min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,7 @@ Recent decisions affecting current work:
 - [Phase 19 Plan 02]: Smoke test (`19-02-SMOKE-TEST.md`) é checkpoint humano — operador roda 6 cenários e sinaliza approval; agent não executa.
 - [Phase 21]: [Phase 21 Plan 01] Kept whatsapp-device error-code names (INVALID_CODE/WRONG_PASSWORD) consistent with already-authored Plan 21-02 instead of runmid-api's shipped codes (INVALID_OTP/INVALID_PASSWORD) -- flagged for coordinated follow-up fix before go-live
 - [Phase 21]: Resolved the INVALID_CODE/WRONG_PASSWORD cross-plan naming gap flagged by 21-01 -- renamed WhatsAppDeviceErrorCode union to INVALID_OTP/INVALID_PASSWORD matching runmid-api's shipped sentinels, before executing 21-02's UI tasks
+- [Phase 21]: Phase 21 complete -- all 3 plans shipped (data layer, UI layer, barrel export + Settings mount). WhatsAppDeviceSection mounted in Settings Integrações tab alongside IntegrationsSection. whatsapp-cta/ and onboarding/PlanilhaScreen.tsx confirmed byte-for-byte unchanged (D-21-4/D-21-6 scope boundaries held).
 
 ### Pending Todos
 
@@ -91,7 +93,8 @@ Recent decisions affecting current work:
 - Phase 19 Plan 19-02 ✅ executado (3 commits: 91bc97c, 4396df8, aed2c3b). Smoke test handoff pendente operador.
 - **Cross-repo gating**: runmid-api Phase 5 (`POST /api/v1/whatsapp/init-token`) ainda pendente — smoke test cenário 6 deferred until backend ships, cenários 1-5 cobrem via mock.
 - Phase 21 Plan 21-01 ✅ executado (3 commits: 627333b, 3777052, b740a1b). Build + lint limpos.
-- Phase 21 Plan 21-02 ✅ executado (3 commits: 8546518 fix preliminar + 5a11306, 8b110d2). Build + lint limpos. Próximo: 21-03 (barrel export + settings page wiring).
+- Phase 21 Plan 21-02 ✅ executado (3 commits: 8546518 fix preliminar + 5a11306, 8b110d2). Build + lint limpos.
+- Phase 21 Plan 21-03 ✅ executado (2 commits: aba16ff, 7d216fd). Build + lint limpos. **Phase 21 COMPLETE** — WhatsAppDeviceSection montado em Settings/Integrações. Cross-repo gating segue: runmid-api Phase 6 (device proxy) e chat-agent Phase 16 ainda não deployados em produção; smoke test E2E real do fluxo OTP fica pendente até backend subir (mesmo padrão já usado na Phase 19).
 - **RESOLVIDO**: whatsapp-device's `WhatsAppDeviceErrorCode` union draft names (`INVALID_CODE`/`WRONG_PASSWORD`) renamed to runmid-api's shipped sentinel codes (`INVALID_OTP`/`INVALID_PASSWORD`) as a preliminary fix before 21-02 execution — see 21-02-SUMMARY.md. No longer a pending follow-up; `grep -rn "INVALID_CODE\|WRONG_PASSWORD" src/` in whatsapp-device now returns 0 matches (an unrelated `GOOGLE_HEALTH_INVALID_CODE` substring match in a different feature remains, out of scope).
 
 ### Roadmap Evolution
@@ -120,6 +123,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-14T13:20:07.364Z
-Stopped at: Completed 21-02-PLAN.md
+Last session: 2026-12-14T13:30:00.000Z
+Stopped at: Completed 21-03-PLAN.md (Phase 21 complete)
 Resume file: None

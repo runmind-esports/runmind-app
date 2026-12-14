@@ -308,7 +308,7 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 13 -
 | 18. Tela de Consumo de Mana | - | 2/2 | Complete    | 2026-04-28 |
 | 19. WhatsApp Conversion CTA | - | 2/2 | Complete   | 2026-05-22 |
 | 20. Pro Plans Restructure & Settings Update | - | 0/0 | Planned | - |
-| 21. WhatsApp Device Settings & Re-link OTP Flow | - | 2/3 | In Progress|  |
+| 21. WhatsApp Device Settings & Re-link OTP Flow | - | 3/3 | Complete   | 2026-12-14 |
 
 ### Phase 18: Tela de Consumo de Mana
 
@@ -381,7 +381,7 @@ Plans:
 **Goal:** Usuário gerencia seu dispositivo WhatsApp vinculado direto nas Configurações: vê telefone + data de vínculo, desvincula com confirmação de senha, e vincula um novo número via fluxo telefone → OTP → código, sem repetir o fluxo QR/wa.me do onboarding (Phase 19).
 **Requirements**: WA-DEVICE-01, WA-DEVICE-02, WA-DEVICE-03, WA-DEVICE-04, WA-DEVICE-05, WA-DEVICE-06, WA-DEVICE-07, WA-DEVICE-08, WA-DEVICE-09
 **Depends on:** Phase 20 + runmid-api Phase 6 proxy endpoints (`06-whatsapp-device-binding-proxy-expose-user-jwt-protected-endp`, CONTEXT.md only as of planning time 2026-12-14 — this phase's frontend code ships independently of that deploy, same pattern as Phase 19)
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 **Success Criteria** (what must be TRUE):
   1. User with a linked device sees phone + linked date in Settings (WA-DEVICE-01)
@@ -401,5 +401,5 @@ Plans:
 Plans:
 - [x] 21-01-PLAN.md -- Data layer: types, whatsappDeviceApi service (runmidApiClient), useWhatsAppDevice hook, i18n translations
 - [x] 21-02-PLAN.md -- UI layer: UnlinkConfirmModal (password re-auth) + 3-state WhatsAppDeviceCard/WhatsAppDeviceSection (mirrors IntegrationCard visual style)
-- [ ] 21-03-PLAN.md -- Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate
+- [x] 21-03-PLAN.md -- Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate
 **UI hint**: yes
