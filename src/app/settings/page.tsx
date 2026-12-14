@@ -12,6 +12,7 @@ import { ConsumptionSection } from '@/features/runPoints/components/ConsumptionS
 import { useUserTier } from '@/features/subscription'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { WhatsAppCTA } from '@/features/whatsapp-cta'
+import { WhatsAppDeviceSection } from '@/features/whatsapp-device'
 
 const TABS = [
   { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
@@ -168,7 +169,12 @@ function SettingsContent() {
               <WhatsAppCTA variant="primary" showQR={true} />
             </section>
           )}
-          {activeTab === 'integrations' && <IntegrationsSection />}
+          {activeTab === 'integrations' && (
+            <div className="space-y-8">
+              <WhatsAppDeviceSection />
+              <IntegrationsSection />
+            </div>
+          )}
           {activeTab === 'plans' && <PlansSection />}
           {activeTab === 'consumption' && <ConsumptionSection />}
           {activeTab === 'install' && <InstallAppSection />}
