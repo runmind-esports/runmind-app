@@ -20,16 +20,9 @@ interface ErrorBodyShape {
  * Avoids `any`; the body shape is server-driven and not part of axios
  * types. Mirrors whatsapp-cta's useWhatsAppInitToken extractErrorCode.
  *
- * NOTE: checks against this feature's draft code names (`INVALID_CODE` /
- * `WRONG_PASSWORD`), not runmid-api's actually-shipped sentinel codes
+ * Checks against runmid-api's actually-shipped sentinel codes
  * (`INVALID_OTP` / `INVALID_PASSWORD` -- see
- * internal/whatsappdevice/domain/errors.go in runmid-api, committed
- * 2026-12-14). See the matching note in
- * ../types/whatsapp-device.types.ts for why this divergence is being
- * carried forward intentionally rather than fixed here -- Plan 21-02
- * hardcodes comparisons against these same draft names. Until
- * reconciled, a real 401 from these two endpoints falls through to
- * `null` (generic error) instead of the specific copy.
+ * internal/whatsappdevice/domain/errors.go in runmid-api).
  */
 function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
   if (!(error instanceof AxiosError)) return null
@@ -38,8 +31,8 @@ function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
   if (
     code === 'RATE_LIMITED' ||
     code === 'DEVICE_ALREADY_LINKED' ||
-    code === 'INVALID_CODE' ||
-    code === 'WRONG_PASSWORD'
+    code === 'INVALID_OTP' ||
+    code === 'INVALID_PASSWORD'
   ) {
     return code
   }

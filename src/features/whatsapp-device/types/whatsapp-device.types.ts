@@ -41,30 +41,21 @@ export interface UnlinkPayload {
  * - DEVICE_ALREADY_LINKED: 409 from POST .../send-otp OR POST
  *   .../verify-otp (user already has an active device; must unlink
  *   before re-linking, D-21-3).
- * - INVALID_CODE: 401 from POST .../verify-otp (wrong/expired/used code).
- * - WRONG_PASSWORD: 401 from DELETE (wrong re-auth password; D-P6-5 —
+ * - INVALID_OTP: 401 from POST .../verify-otp (wrong/expired/used code).
+ * - INVALID_PASSWORD: 401 from DELETE (wrong re-auth password; D-P6-5 —
  *   the backend guarantees the device is never unlinked when this fires).
  * - null: any other/network/generic error.
  *
- * KNOWN CROSS-REPO DIVERGENCE (flagged 2026-12-14, not yet reconciled):
- * runmid-api's actually-shipped sentinel codes (see
- * internal/whatsappdevice/domain/errors.go, committed as of this writing)
- * are named `INVALID_OTP` and `INVALID_PASSWORD`, NOT `INVALID_CODE` /
- * `WRONG_PASSWORD` as used here. This file intentionally keeps the
- * original draft names from 21-CONTEXT.md D-21-7 because Plan 21-02
- * (already authored) hardcodes literal comparisons against
- * `'INVALID_CODE'` / `'WRONG_PASSWORD'` — renaming here would silently
- * break those comparisons without any corresponding fix in 21-02/21-03.
- * Net effect until reconciled: a real 401 INVALID_OTP / INVALID_PASSWORD
- * response will fall through to `null` (generic error message) instead
- * of the specific error copy. Track as a required one-line fix (rename
- * these 2 literals + the matching extractErrorCode checks in this file's
- * sibling hook, plus 21-02/21-03's consumers) once runmid-api Phase 6's
- * handler.go ships and end-to-end smoke testing begins.
+ * These names now match runmid-api's actually-shipped sentinel codes
+ * (see internal/whatsappdevice/domain/errors.go). The cross-repo naming
+ * divergence flagged in 21-01-SUMMARY.md (this phase's original draft
+ * names for the OTP/password error codes) has been resolved by a
+ * coordinated rename across this type, the sibling hook's
+ * `extractErrorCode`, and Plan 21-02/21-03's consumers.
  */
 export type WhatsAppDeviceErrorCode =
   | 'RATE_LIMITED'
   | 'DEVICE_ALREADY_LINKED'
-  | 'INVALID_CODE'
-  | 'WRONG_PASSWORD'
+  | 'INVALID_OTP'
+  | 'INVALID_PASSWORD'
   | null
