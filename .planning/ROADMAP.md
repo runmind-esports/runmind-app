@@ -308,6 +308,7 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 13 -
 | 18. Tela de Consumo de Mana | - | 2/2 | Complete    | 2026-04-28 |
 | 19. WhatsApp Conversion CTA | - | 2/2 | Complete   | 2026-05-22 |
 | 20. Pro Plans Restructure & Settings Update | - | 0/0 | Planned | - |
+| 21. WhatsApp Device Settings & Re-link OTP Flow | - | 1/3 | In Progress|  |
 
 ### Phase 18: Tela de Consumo de Mana
 
@@ -371,4 +372,34 @@ Plans:
 Plans:
 - [x] 19-01-PLAN.md -- Feature module scaffold: types, whatsappCtaApi service, useWhatsAppInitToken hook (23h cache), i18n pt/en, qrcode.react dep, 3 componentes (CTAButton, QR, composite CTA), barrel export (completed 2026-05-22)
 - [x] 19-02-PLAN.md -- Integrar `<WhatsAppCTA />` em `/settings?subscription=success` (success modal, showQR=false) e em `PlanilhaScreen` (final do onboarding, theme contrast Opção B); smoke test runbook entregue (19-02-SMOKE-TEST.md) — checkpoint humano awaiting operator approval (completed 2026-05-22)
+**UI hint**: yes
+
+### Phase 21: WhatsApp Device Settings & Re-link OTP Flow
+
+**Title note:** The original phase title is a one-paragraph scope description: "in runmid-app, add a Settings section showing the user's linked WhatsApp device (phone, linked date), an 'Unlink device' action gated by a password re-auth modal, and a 'Link a new number' flow (enter phone -> send OTP -> enter 6-digit code -> verify) that creates the new binding without repeating the wa.me QR/init-token flow. Also update onboarding (if the user arrives via WhatsApp without a linked device yet) to surface the same link status. All calls go through runmid-api's new user-JWT-protected proxy endpoints (GET/POST/DELETE /api/v1/whatsapp/device*), not directly to chat-agent. UI text in pt-BR, English as secondary locale per existing i18n pattern." The onboarding-update clause is deliberately descoped this phase — see OUT of scope below.
+
+**Goal:** Usuário gerencia seu dispositivo WhatsApp vinculado direto nas Configurações: vê telefone + data de vínculo, desvincula com confirmação de senha, e vincula um novo número via fluxo telefone → OTP → código, sem repetir o fluxo QR/wa.me do onboarding (Phase 19).
+**Requirements**: WA-DEVICE-01, WA-DEVICE-02, WA-DEVICE-03, WA-DEVICE-04, WA-DEVICE-05, WA-DEVICE-06, WA-DEVICE-07, WA-DEVICE-08, WA-DEVICE-09
+**Depends on:** Phase 20 + runmid-api Phase 6 proxy endpoints (`06-whatsapp-device-binding-proxy-expose-user-jwt-protected-endp`, CONTEXT.md only as of planning time 2026-12-14 — this phase's frontend code ships independently of that deploy, same pattern as Phase 19)
+**Plans:** 1/3 plans executed
+
+**Success Criteria** (what must be TRUE):
+  1. User with a linked device sees phone + linked date in Settings (WA-DEVICE-01)
+  2. User without a linked device sees a phone input + "Enviar código" CTA in Settings (WA-DEVICE-02)
+  3. User can enter phone → receive OTP → enter 6-digit code → verify, completing a new link (WA-DEVICE-03)
+  4. Attempting to re-link while already linked shows an inline "already linked" guidance message, not a silent failure (WA-DEVICE-04)
+  5. Unlink only fires after a password-confirmation modal; wrong password shows an inline error and does not unlink (WA-DEVICE-05)
+  6. After a successful unlink or verify, the card reflects the new state immediately — cache invalidation, no stale UI (WA-DEVICE-06)
+  7. All WhatsApp device API calls go through `runmidApiClient` (not `chatApiClient`) to runmid-api's proxy endpoints (WA-DEVICE-07)
+  8. UI text defaults to pt-BR with English available via the feature's `i18n/translations.ts` (WA-DEVICE-08)
+  9. `npm run build` and `npm run lint` pass clean (WA-DEVICE-09)
+
+**IN scope:** New feature module `src/features/whatsapp-device/` (types, service via `runmidApiClient`, hook, i18n, 3-state card, password-confirm modal), mounted in Settings' "Integrações" tab alongside `IntegrationsSection` (D-21-5).
+
+**OUT of scope (deliberate divergence from this phase's title, documented in 21-CONTEXT.md D-21-6):** No onboarding-flow changes. The title mentions updating onboarding to surface link status, but D-21-6 scopes that out — Phase 19's existing `WhatsAppCTA` slot in `PlanilhaScreen` remains the only onboarding touchpoint; a dedicated onboarding gate/step is deferred to a future phase (see 21-CONTEXT.md `<deferred>`). Also out of scope: any edit to `src/features/whatsapp-cta/` (frozen, D-21-4).
+
+Plans:
+- [x] 21-01-PLAN.md -- Data layer: types, whatsappDeviceApi service (runmidApiClient), useWhatsAppDevice hook, i18n translations
+- [ ] 21-02-PLAN.md -- UI layer: UnlinkConfirmModal (password re-auth) + 3-state WhatsAppDeviceCard/WhatsAppDeviceSection (mirrors IntegrationCard visual style)
+- [ ] 21-03-PLAN.md -- Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate
 **UI hint**: yes

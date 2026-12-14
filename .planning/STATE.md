@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
 status: executing
-stopped_at: Completed 19-02-PLAN.md
-last_updated: "2026-05-22T17:35:17.963Z"
-last_activity: 2026-05-22
+stopped_at: Completed 21-01-PLAN.md
+last_updated: "2026-12-14T13:12:08.580Z"
+last_activity: 2026-12-14
 progress:
-  total_phases: 15
+  total_phases: 17
   completed_phases: 13
-  total_plans: 24
-  completed_plans: 23
-  percent: 91
+  total_plans: 27
+  completed_plans: 24
+  percent: 89
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-22)
 
 **Core value:** Do cadastro a planilha personalizada em menos de 5 minutos -- onboarding que converte visitante em corredor ativo.
-**Current focus:** Phase 19 - WhatsApp Conversion CTA (planned, ready to execute)
+**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow (1/3 plans executed)
 
 ## Current Position
 
-Phase: 19 (WhatsApp Conversion CTA) — **COMPLETE (2/2 plans)**
-Plan: 19-01 (feature module scaffold) + 19-02 (integration in 2 surfaces + smoke test runbook) — both shipped
-Status: Phase 19 ready for verification; smoke test runbook (`19-02-SMOKE-TEST.md`) awaiting operator execution
-Last activity: 2026-05-22
+Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **IN PROGRESS (1/3 plans)**
+Plan: 21-01 (data layer: types, whatsappDeviceApi service, useWhatsAppDevice hook, i18n translations) — shipped
+Status: Plan 21-01 complete (build + lint clean); next up is 21-02 (UI layer: UnlinkConfirmModal + 3-state WhatsAppDeviceCard)
+Last activity: 2026-12-14
 
-Progress: [█████████████░░░░░░░] 65% (v1.0 complete, v1.1 in progress)
+Progress: [███████████████░░░░░] 89% (24/27 plans)
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Progress: [█████████████░░░░░░░] 65% (v1
 | 17 | 3 | - | - |
 | 18 | 2 | - | - |
 | 19 | 2 (planned) | - | - |
+| 21 | 1/3 (in progress) | 12min | 12min |
 
 **Recent Trend:**
 
@@ -61,6 +62,7 @@ Progress: [█████████████░░░░░░░] 65% (v1
 - Trend: Stable
 
 | Phase 17 P01 | 1min | 2 tasks | 5 files |
+| Phase 21 P01 | 12min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -79,12 +81,15 @@ Recent decisions affecting current work:
 - [Phase 19 Plan 02]: Theme contrast Opção B — override Tailwind arbitrary variants (`[&_a]:!bg-[#14162E] [&_a]:!text-white`) no callsite da PlanilhaScreen para forçar legibilidade sobre `bg-white`. Componente WhatsAppCTA permanece frozen. Reversível em 1 linha.
 - [Phase 19 Plan 02]: showQR=false no settings success modal (modal max-w-sm não cabe layout side-by-side QR+botão). Desktop pega QR na PlanilhaScreen.
 - [Phase 19 Plan 02]: Smoke test (`19-02-SMOKE-TEST.md`) é checkpoint humano — operador roda 6 cenários e sinaliza approval; agent não executa.
+- [Phase 21]: [Phase 21 Plan 01] Kept whatsapp-device error-code names (INVALID_CODE/WRONG_PASSWORD) consistent with already-authored Plan 21-02 instead of runmid-api's shipped codes (INVALID_OTP/INVALID_PASSWORD) -- flagged for coordinated follow-up fix before go-live
 
 ### Pending Todos
 
 - Phase 19 Plan 19-01 ✅ executado (3 commits: 03e6f18, 7df5ac3, a4d7a39).
 - Phase 19 Plan 19-02 ✅ executado (3 commits: 91bc97c, 4396df8, aed2c3b). Smoke test handoff pendente operador.
 - **Cross-repo gating**: runmid-api Phase 5 (`POST /api/v1/whatsapp/init-token`) ainda pendente — smoke test cenário 6 deferred until backend ships, cenários 1-5 cobrem via mock.
+- Phase 21 Plan 21-01 ✅ executado (3 commits: 627333b, 3777052, b740a1b). Build + lint limpos. Próximo: 21-02 (UI layer).
+- **Follow-up tracked**: whatsapp-device's `WhatsAppDeviceErrorCode` union keeps draft names (`INVALID_CODE`/`WRONG_PASSWORD`) instead of runmid-api's shipped sentinel codes (`INVALID_OTP`/`INVALID_PASSWORD`) — see 21-01-SUMMARY.md deviations section. Reconcile before end-to-end smoke testing against the live runmid-api Phase 6 backend.
 
 ### Roadmap Evolution
 
@@ -112,6 +117,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-12T23:00:50.000Z
-Stopped at: Quick task 261212-rsp complete (deploy.sh trocado pra build local). Pendente: teste manual em produção da fix 261212-rdr (resetar runner_profile de um usuário real, ex: Marcos, com JWT válido e confirmar que /chat redireciona pra /onboarding).
+Last session: 2026-12-14T13:12:08.576Z
+Stopped at: Completed 21-01-PLAN.md
 Resume file: None
