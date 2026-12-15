@@ -18,17 +18,6 @@ export interface DeviceStatus {
   linkedAt: string
 }
 
-/** Body for POST /api/v1/whatsapp/device/send-otp */
-export interface SendOtpPayload {
-  phone: string
-}
-
-/** Body for POST /api/v1/whatsapp/device/verify-otp */
-export interface VerifyOtpPayload {
-  phone: string
-  code: string
-}
-
 /**
  * DELETE /api/v1/whatsapp/device takes no meaningful request body (see
  * `.planning/fixes/whatsapp-unlink-reauth-redesign.md`). The former
@@ -37,13 +26,9 @@ export interface VerifyOtpPayload {
  */
 
 /**
- * Typed error codes surfaced by the 4 whatsapp-device endpoints.
+ * Typed error codes surfaced by the whatsapp-device endpoints this
+ * frontend actually calls (GET status, DELETE unlink).
  *
- * - RATE_LIMITED: 429 from POST .../send-otp (backend OTP rate limit).
- * - DEVICE_ALREADY_LINKED: 409 from POST .../send-otp OR POST
- *   .../verify-otp (user already has an active device; must unlink
- *   before re-linking, D-21-3).
- * - INVALID_OTP: 401 from POST .../verify-otp (wrong/expired/used code).
  * - REAUTH_REQUIRED: 401 from DELETE, body
  *   `{"error":"re-authentication required","code":"REAUTH_REQUIRED"}`.
  *   Means the current JWT was not minted by a real, recent (< 5 min)
@@ -55,12 +40,11 @@ export interface VerifyOtpPayload {
  *   credential-based login at all (Google/Strava OAuth only).
  * - null: any other/network/generic error.
  *
- * These names match runmid-api's actually-shipped sentinel codes (see
- * internal/whatsappdevice/adapters/handler.go).
+ * This name matches runmid-api's actually-shipped sentinel code (see
+ * internal/whatsappdevice/adapters/handler.go). The send-otp/verify-otp
+ * sentinel codes (`RATE_LIMITED`, `DEVICE_ALREADY_LINKED`, `INVALID_OTP`)
+ * were removed along with the OTP-based linking UI -- linking now goes
+ * through whatsapp-cta's wa.me/QR flow instead. See
+ * `.planning/fixes/device-link-uses-wame-flow.md`.
  */
-export type WhatsAppDeviceErrorCode =
-  | 'RATE_LIMITED'
-  | 'DEVICE_ALREADY_LINKED'
-  | 'INVALID_OTP'
-  | 'REAUTH_REQUIRED'
-  | null
+export type WhatsAppDeviceErrorCode = 'REAUTH_REQUIRED' | null

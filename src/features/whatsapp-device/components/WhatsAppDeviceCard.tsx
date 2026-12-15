@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Check, Loader2, Smartphone } from 'lucide-react'
+import { Check, Smartphone } from 'lucide-react'
+import { WhatsAppCTA } from '@/features/whatsapp-cta'
 import { useWhatsAppDevice } from '../hooks/useWhatsAppDevice'
 import { getTranslations } from '../i18n/translations'
 import { UnlinkConfirmModal } from './UnlinkConfirmModal'
@@ -13,13 +14,6 @@ export function WhatsAppDeviceCard() {
     linkedPhone,
     linkedAt,
     isLoadingStatus,
-    pendingPhone,
-    sendOtp,
-    isSendingOtp,
-    sendOtpErrorCode,
-    verifyOtp,
-    isVerifying,
-    verifyErrorCode,
     unlink,
     isUnlinking,
     unlinkErrorCode,
@@ -28,14 +22,11 @@ export function WhatsAppDeviceCard() {
     reauthWithStrava,
     isConnectingGoogle,
     isConnectingStrava,
-    cancelOtp,
   } = useWhatsAppDevice()
   const t = getTranslations()
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const [phone, setPhone] = useState('')
-  const [code, setCode] = useState('')
   const [isUnlinkModalOpen, setIsUnlinkModalOpen] = useState(false)
 
   const wasUnlinkingRef = useRef(false)
@@ -73,7 +64,7 @@ export function WhatsAppDeviceCard() {
   }
 
   // LINKED
-  if (isLinked && !pendingPhone) {
+  if (isLinked) {
     return (
       <div className="relative p-4 rounded-2xl transition-all duration-200 bg-accent/5">
         <div className="flex items-center gap-3 mb-3">
@@ -126,95 +117,15 @@ export function WhatsAppDeviceCard() {
     )
   }
 
-  // AWAITING-CODE
-  if (pendingPhone) {
-    return (
-      <div className="relative p-4 rounded-2xl transition-all duration-200 bg-background">
-        <p className="text-[11px] text-foreground-muted leading-[1.4] mb-3">
-          {t.awaitingCodeDescription} ({pendingPhone})
-        </p>
-
-        <input
-          type="text"
-          inputMode="numeric"
-          maxLength={6}
-          pattern="[0-9]*"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder={t.placeholderCode}
-          className="w-full px-4 py-2.5 rounded-xl bg-background text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-accent placeholder:text-foreground-muted mb-3"
-        />
-
-        {verifyErrorCode === 'INVALID_OTP' && (
-          <p className="text-red-400 text-xs mb-3">{t.errorInvalidCode}</p>
-        )}
-
-        {isVerifying ? (
-          <div className="w-full flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-background-tertiary text-foreground-muted text-xs font-bold justify-center mb-3">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            Verificando...
-          </div>
-        ) : (
-          <button
-            onClick={() => verifyOtp(code)}
-            disabled={code.length !== 6}
-            className="w-full px-4 py-2.5 rounded-full bg-foreground text-background text-xs font-bold transition-all hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed mb-3"
-          >
-            {t.verifyButton}
-          </button>
-        )}
-
-        <div className="flex items-center justify-center gap-4">
-          <button
-            onClick={() => sendOtp(pendingPhone)}
-            className="text-xs text-foreground-muted underline hover:text-foreground"
-          >
-            {t.resendCode}
-          </button>
-          <button
-            onClick={() => cancelOtp()}
-            className="text-xs text-foreground-muted underline hover:text-foreground"
-          >
-            {t.changeNumber}
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  // NOT-LINKED
+  // NOT-LINKED — OTP-based linking is deferred until the production WABA
+  // clears Meta's Authentication-template volume threshold (see
+  // .planning/fixes/device-link-uses-wame-flow.md). Reuses the already-
+  // working wa.me/QR flow (Phase 19) for both first-time linking and
+  // re-linking after an unlink, same as onboarding's PlanilhaScreen and
+  // the Settings "WhatsApp" tab above.
   return (
     <div className="relative p-4 rounded-2xl transition-all duration-200 bg-background">
-      <input
-        type="tel"
-        inputMode="tel"
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
-        placeholder={t.placeholderPhone}
-        className="w-full px-4 py-2.5 rounded-xl bg-background text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-accent placeholder:text-foreground-muted mb-3"
-      />
-
-      {sendOtpErrorCode === 'RATE_LIMITED' && (
-        <p className="text-red-400 text-xs mb-3">{t.errorRateLimited}</p>
-      )}
-      {sendOtpErrorCode === 'DEVICE_ALREADY_LINKED' && (
-        <p className="text-red-400 text-xs mb-3">{t.errorDeviceAlreadyLinked}</p>
-      )}
-
-      {isSendingOtp ? (
-        <div className="w-full flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-background-tertiary text-foreground-muted text-xs font-bold justify-center">
-          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          Enviando...
-        </div>
-      ) : (
-        <button
-          onClick={() => sendOtp(phone)}
-          disabled={phone.trim().length < 8}
-          className="w-full px-4 py-2.5 rounded-full bg-foreground text-background text-xs font-bold transition-all hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {t.sendCodeButton}
-        </button>
-      )}
+      <WhatsAppCTA variant="primary" showQR className="w-full" />
     </div>
   )
 }

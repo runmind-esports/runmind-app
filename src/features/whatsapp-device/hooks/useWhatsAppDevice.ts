@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
 import { tokenStorage } from '@/shared/lib/apiClient'
@@ -31,28 +30,27 @@ interface ErrorBodyShape {
  * Avoids `any`; the body shape is server-driven and not part of axios
  * types. Mirrors whatsapp-cta's useWhatsAppInitToken extractErrorCode.
  *
- * Checks against runmid-api's actually-shipped sentinel codes
- * (`INVALID_OTP` / `REAUTH_REQUIRED` -- see
+ * Checks against runmid-api's actually-shipped sentinel code for the
+ * unlink flow (`REAUTH_REQUIRED` -- see
  * internal/whatsappdevice/domain/errors.go and
- * internal/whatsappdevice/adapters/handler.go in runmid-api).
+ * internal/whatsappdevice/adapters/handler.go in runmid-api). The OTP
+ * send/verify codes (`RATE_LIMITED`, `DEVICE_ALREADY_LINKED`,
+ * `INVALID_OTP`) were removed with the OTP-based linking UI -- see
+ * .planning/fixes/device-link-uses-wame-flow.md -- since linking now
+ * goes through whatsapp-cta's wa.me/QR flow instead.
  */
 function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
   if (!(error instanceof AxiosError)) return null
   const data = error.response?.data as ErrorBodyShape | undefined
   const code = data?.code
-  if (
-    code === 'RATE_LIMITED' ||
-    code === 'DEVICE_ALREADY_LINKED' ||
-    code === 'INVALID_OTP' ||
-    code === 'REAUTH_REQUIRED'
-  ) {
+  if (code === 'REAUTH_REQUIRED') {
     return code
   }
   return null
 }
 
 /**
- * Device status + OTP/unlink mutation state machine for the Settings
+ * Device status + unlink mutation state machine for the Settings
  * WhatsApp device card. Mirrors useStrava's simpler, non-23h-cached
  * pattern -- device status is a live value that changes on
  * unlink/relink, not a long-lived token.
@@ -77,39 +75,12 @@ export function useWhatsAppDevice() {
     enabled: isAuthenticated,
   })
 
-  // The phone number currently mid-OTP-verification (set by sendOtp,
-  // cleared on successful verify or cancelOtp).
-  const [pendingPhone, setPendingPhone] = useState<string | null>(null)
-
-  const sendOtpMutation = useMutation({
-    mutationFn: (phone: string) => whatsappDeviceApi.sendOtp(phone),
-  })
-
-  const verifyOtpMutation = useMutation({
-    mutationFn: ({ phone, code }: { phone: string; code: string }) =>
-      whatsappDeviceApi.verifyOtp(phone, code),
-    onSuccess: (data) => {
-      queryClient.setQueryData(whatsappDeviceKeys.status, data)
-      setPendingPhone(null)
-    },
-  })
-
   const unlinkMutation = useMutation({
     mutationFn: () => whatsappDeviceApi.unlink(),
     onSuccess: () => {
       queryClient.setQueryData(whatsappDeviceKeys.status, null)
     },
   })
-
-  const sendOtp = (phone: string) => {
-    setPendingPhone(phone)
-    sendOtpMutation.mutate(phone)
-  }
-
-  const verifyOtp = (code: string) => {
-    if (!pendingPhone) return
-    verifyOtpMutation.mutate({ phone: pendingPhone, code })
-  }
 
   const unlink = () => {
     unlinkMutation.mutate()
@@ -137,13 +108,6 @@ export function useWhatsAppDevice() {
     }
   }
 
-  // Clears stale error codes when the user backs out of the OTP step.
-  const cancelOtp = () => {
-    setPendingPhone(null)
-    sendOtpMutation.reset()
-    verifyOtpMutation.reset()
-  }
-
   // Clears a stale REAUTH_REQUIRED/error state when the user closes the
   // unlink modal, so reopening it later starts back at the plain confirm
   // step instead of jumping straight to the reauth step.
@@ -157,16 +121,6 @@ export function useWhatsAppDevice() {
     linkedAt: status?.linkedAt ?? null,
     isLoadingStatus,
 
-    pendingPhone,
-
-    sendOtp,
-    isSendingOtp: sendOtpMutation.isPending,
-    sendOtpErrorCode: extractErrorCode(sendOtpMutation.error),
-
-    verifyOtp,
-    isVerifying: verifyOtpMutation.isPending,
-    verifyErrorCode: extractErrorCode(verifyOtpMutation.error),
-
     unlink,
     isUnlinking: unlinkMutation.isPending,
     unlinkErrorCode: extractErrorCode(unlinkMutation.error),
@@ -176,7 +130,5 @@ export function useWhatsAppDevice() {
     reauthWithStrava: () => reauthenticate('strava'),
     isConnectingGoogle,
     isConnectingStrava,
-
-    cancelOtp,
   }
 }

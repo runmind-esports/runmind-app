@@ -4,19 +4,21 @@ import { DeviceStatus } from '../types/whatsapp-device.types'
 
 /**
  * WhatsApp device service. Wraps runmid-api's Phase 6 device-proxy
- * endpoints (/api/v1/whatsapp/device*).
+ * endpoints (/api/v1/whatsapp/device*) -- currently just GET (status) and
+ * DELETE (unlink). The send-otp/verify-otp endpoints still exist on
+ * runmid-api (dormant, unused) but this module no longer calls them --
+ * linking now goes through whatsapp-cta's wa.me/QR flow instead, since the
+ * production WABA isn't yet eligible for Meta Authentication-category
+ * templates. See `.planning/fixes/device-link-uses-wame-flow.md`.
  *
  * Exact path/payload shapes per 21-CONTEXT.md D-21-7/D-21-8, cross-checked
  * against runmid-api's shipped internal/whatsappdevice/{domain,ports}
  * (06-01-PLAN.md, committed 2026-12-14). One confirmed divergence from the
- * original draft: the GET / verify-otp response body is snake_case
- * (`user_id`, `phone`, `tenant_slug`, `linked_at`, `unlinked_at`,
- * `init_token_consumed`), not the flat `{phone, linkedAt}` shape
- * originally sketched -- this module maps the raw wire response onto the
- * clean `DeviceStatus` type so everything above this file only ever sees
- * `phone`/`linkedAt`. Re-verify against runmid-api's handler.go once it
- * ships (only domain/ports existed as of this writing, not the HTTP
- * handler) in case the response shape changes again.
+ * original draft: the GET response body is snake_case (`user_id`, `phone`,
+ * `tenant_slug`, `linked_at`, `unlinked_at`, `init_token_consumed`), not
+ * the flat `{phone, linkedAt}` shape originally sketched -- this module
+ * maps the raw wire response onto the clean `DeviceStatus` type so
+ * everything above this file only ever sees `phone`/`linkedAt`.
  *
  * Auth is handled transparently by runmidApiClient (Bearer JWT injected
  * via request interceptor, 401 -> refresh-token flow via response
@@ -24,9 +26,9 @@ import { DeviceStatus } from '../types/whatsapp-device.types'
  */
 
 /**
- * Raw wire shape returned by GET /device and POST /verify-otp. Mirrors
- * runmid-api's domain.Device JSON tags 1:1 (which itself mirrors
- * chat-agent's bindingDTO). Not exported -- internal mapping detail only.
+ * Raw wire shape returned by GET /device. Mirrors runmid-api's
+ * domain.Device JSON tags 1:1 (which itself mirrors chat-agent's
+ * bindingDTO). Not exported -- internal mapping detail only.
  */
 interface DeviceWireResponse {
   user_id: string
@@ -61,27 +63,6 @@ export const whatsappDeviceApi = {
       }
       throw error
     }
-  },
-
-  /**
-   * Request an OTP code be sent to `phone`. Does not catch errors --
-   * 429 RATE_LIMITED / 409 DEVICE_ALREADY_LINKED propagate to the caller
-   * so the hook can extract the typed error code.
-   */
-  async sendOtp(phone: string): Promise<void> {
-    await runmidApiClient.post('/api/v1/whatsapp/device/send-otp', { phone })
-  },
-
-  /**
-   * Submit the OTP code to complete linking. On success, returns the
-   * newly-linked device status.
-   */
-  async verifyOtp(phone: string, code: string): Promise<DeviceStatus> {
-    const response = await runmidApiClient.post<DeviceWireResponse>(
-      '/api/v1/whatsapp/device/verify-otp',
-      { phone, code }
-    )
-    return toDeviceStatus(response.data)
   },
 
   /**

@@ -13,9 +13,4 @@ export { whatsappDeviceApi } from './services/whatsappDeviceApi'
 export { getTranslations as getWhatsAppDeviceTranslations } from './i18n/translations'
 
 // Types
-export type {
-  DeviceStatus,
-  SendOtpPayload,
-  VerifyOtpPayload,
-  WhatsAppDeviceErrorCode,
-} from './types/whatsapp-device.types'
+export type { DeviceStatus, WhatsAppDeviceErrorCode } from './types/whatsapp-device.types'
