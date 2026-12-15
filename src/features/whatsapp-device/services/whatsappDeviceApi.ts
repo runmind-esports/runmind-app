@@ -85,13 +85,16 @@ export const whatsappDeviceApi = {
   },
 
   /**
-   * Unlink the current device, gated by password re-authentication.
-   * axios DELETE request body must go in the `data` option, not a
-   * positional argument.
+   * Unlink the current device. Gated by backend re-auth freshness, not a
+   * request body -- no credentials, no payload. Takes no arguments; sends
+   * no body. If the caller's JWT was not minted by a real, recent (< 5 min)
+   * interactive Google/Strava login, the backend returns
+   * `401 {"error":"re-authentication required","code":"REAUTH_REQUIRED"}`
+   * without unlinking anything. The hook (`useWhatsAppDevice`) handles
+   * that by sending the user through a fresh OAuth login and retrying.
+   * See `.planning/fixes/whatsapp-unlink-reauth-redesign.md`.
    */
-  async unlink(password: string): Promise<void> {
-    await runmidApiClient.delete('/api/v1/whatsapp/device', {
-      data: { password },
-    })
+  async unlink(): Promise<void> {
+    await runmidApiClient.delete('/api/v1/whatsapp/device')
   },
 }

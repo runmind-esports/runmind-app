@@ -4,12 +4,23 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
 import { tokenStorage } from '@/shared/lib/apiClient'
+import { useAuth } from '@/features/auth/hooks/useAuth'
 import { whatsappDeviceApi } from '../services/whatsappDeviceApi'
 import { DeviceStatus, WhatsAppDeviceErrorCode } from '../types/whatsapp-device.types'
 
 export const whatsappDeviceKeys = {
   status: ['whatsapp-device', 'status'] as const,
 }
+
+/**
+ * sessionStorage flag set right before redirecting the user through a
+ * fresh Google/Strava OAuth login for WhatsApp-unlink re-auth, and read
+ * back by the OAuth callback pages (`src/app/auth/google/callback`,
+ * `src/app/auth/strava/callback`) to know they should land on
+ * `/settings?retry_unlink=1` instead of the normal post-login
+ * destination. See `.planning/fixes/whatsapp-unlink-reauth-redesign.md`.
+ */
+export const WHATSAPP_PENDING_UNLINK_KEY = 'whatsapp_device_pending_unlink'
 
 interface ErrorBodyShape {
   code?: unknown
@@ -21,8 +32,9 @@ interface ErrorBodyShape {
  * types. Mirrors whatsapp-cta's useWhatsAppInitToken extractErrorCode.
  *
  * Checks against runmid-api's actually-shipped sentinel codes
- * (`INVALID_OTP` / `INVALID_PASSWORD` -- see
- * internal/whatsappdevice/domain/errors.go in runmid-api).
+ * (`INVALID_OTP` / `REAUTH_REQUIRED` -- see
+ * internal/whatsappdevice/domain/errors.go and
+ * internal/whatsappdevice/adapters/handler.go in runmid-api).
  */
 function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
   if (!(error instanceof AxiosError)) return null
@@ -32,7 +44,7 @@ function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
     code === 'RATE_LIMITED' ||
     code === 'DEVICE_ALREADY_LINKED' ||
     code === 'INVALID_OTP' ||
-    code === 'INVALID_PASSWORD'
+    code === 'REAUTH_REQUIRED'
   ) {
     return code
   }
@@ -47,6 +59,12 @@ function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
  */
 export function useWhatsAppDevice() {
   const queryClient = useQueryClient()
+  const {
+    loginWithGoogle,
+    isConnectingGoogle,
+    loginWithStrava,
+    isConnectingStrava,
+  } = useAuth()
 
   const isAuthenticated =
     typeof window !== 'undefined' && !!tokenStorage.getAccessToken()
@@ -77,7 +95,7 @@ export function useWhatsAppDevice() {
   })
 
   const unlinkMutation = useMutation({
-    mutationFn: (password: string) => whatsappDeviceApi.unlink(password),
+    mutationFn: () => whatsappDeviceApi.unlink(),
     onSuccess: () => {
       queryClient.setQueryData(whatsappDeviceKeys.status, null)
     },
@@ -93,8 +111,30 @@ export function useWhatsAppDevice() {
     verifyOtpMutation.mutate({ phone: pendingPhone, code })
   }
 
-  const unlink = (password: string) => {
-    unlinkMutation.mutate(password)
+  const unlink = () => {
+    unlinkMutation.mutate()
+  }
+
+  /**
+   * Called when the unlink confirm modal's "Continuar com Google" /
+   * "Continuar com Strava" button is clicked after a REAUTH_REQUIRED
+   * response. The provider choice is always made by the person -- RunMind
+   * has no stored "which OAuth provider does this user use" field, so we
+   * never guess (see 21-01's UnlinkConfirmModal two-step design). Marks
+   * the pending-retry flag, then does a full-page OAuth redirect; the
+   * callback page picks the flag back up and routes to
+   * `/settings?retry_unlink=1`, where the card auto-calls `unlink()`
+   * again with the freshly-minted login JWT.
+   */
+  const reauthenticate = (provider: 'google' | 'strava') => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(WHATSAPP_PENDING_UNLINK_KEY, '1')
+    }
+    if (provider === 'google') {
+      loginWithGoogle()
+    } else {
+      loginWithStrava()
+    }
   }
 
   // Clears stale error codes when the user backs out of the OTP step.
@@ -102,6 +142,13 @@ export function useWhatsAppDevice() {
     setPendingPhone(null)
     sendOtpMutation.reset()
     verifyOtpMutation.reset()
+  }
+
+  // Clears a stale REAUTH_REQUIRED/error state when the user closes the
+  // unlink modal, so reopening it later starts back at the plain confirm
+  // step instead of jumping straight to the reauth step.
+  const cancelUnlink = () => {
+    unlinkMutation.reset()
   }
 
   return {
@@ -123,6 +170,12 @@ export function useWhatsAppDevice() {
     unlink,
     isUnlinking: unlinkMutation.isPending,
     unlinkErrorCode: extractErrorCode(unlinkMutation.error),
+    cancelUnlink,
+
+    reauthWithGoogle: () => reauthenticate('google'),
+    reauthWithStrava: () => reauthenticate('strava'),
+    isConnectingGoogle,
+    isConnectingStrava,
 
     cancelOtp,
   }

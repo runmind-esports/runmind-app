@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Check, Loader2, Smartphone } from 'lucide-react'
 import { useWhatsAppDevice } from '../hooks/useWhatsAppDevice'
 import { getTranslations } from '../i18n/translations'
@@ -22,9 +23,16 @@ export function WhatsAppDeviceCard() {
     unlink,
     isUnlinking,
     unlinkErrorCode,
+    cancelUnlink,
+    reauthWithGoogle,
+    reauthWithStrava,
+    isConnectingGoogle,
+    isConnectingStrava,
     cancelOtp,
   } = useWhatsAppDevice()
   const t = getTranslations()
+  const router = useRouter()
+  const searchParams = useSearchParams()
 
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
@@ -37,6 +45,26 @@ export function WhatsAppDeviceCard() {
     }
     wasUnlinkingRef.current = isUnlinking
   }, [isUnlinking, unlinkErrorCode])
+
+  // Auto-retry: the user picked up a REAUTH_REQUIRED, completed a fresh
+  // Google/Strava login, and the OAuth callback routed them here with
+  // `?retry_unlink=1` (see useWhatsAppDevice's WHATSAPP_PENDING_UNLINK_KEY
+  // and .planning/fixes/whatsapp-unlink-reauth-redesign.md). Re-open the
+  // modal and re-fire the unlink call with the newly-minted JWT. Guarded
+  // by a ref so it only ever fires once per mount, regardless of how
+  // often `unlink`/`router` identities change across renders.
+  const hasTriggeredRetryRef = useRef(false)
+  useEffect(() => {
+    if (hasTriggeredRetryRef.current) return
+    if (searchParams.get('retry_unlink') !== '1') return
+    if (isLoadingStatus) return
+    if (!isLinked) return
+
+    hasTriggeredRetryRef.current = true
+    setIsUnlinkModalOpen(true)
+    unlink()
+    router.replace('/settings', { scroll: false })
+  }, [searchParams, isLoadingStatus, isLinked, unlink, router])
 
   if (isLoadingStatus) {
     return (
@@ -84,8 +112,15 @@ export function WhatsAppDeviceCard() {
           phone={linkedPhone ?? ''}
           isSubmitting={isUnlinking}
           errorCode={unlinkErrorCode}
-          onConfirm={(pw) => unlink(pw)}
-          onClose={() => setIsUnlinkModalOpen(false)}
+          onConfirm={unlink}
+          onClose={() => {
+            setIsUnlinkModalOpen(false)
+            cancelUnlink()
+          }}
+          onReauthGoogle={reauthWithGoogle}
+          onReauthStrava={reauthWithStrava}
+          isConnectingGoogle={isConnectingGoogle}
+          isConnectingStrava={isConnectingStrava}
         />
       </div>
     )

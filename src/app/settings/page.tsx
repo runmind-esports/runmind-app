@@ -42,6 +42,16 @@ function SettingsContent() {
     } else if (subscription === 'cancelled') {
       window.history.replaceState({}, '', '/settings')
     }
+
+    // WhatsApp device unlink re-auth retry: user completed a fresh
+    // Google/Strava login after a REAUTH_REQUIRED response and landed
+    // back here via /settings?retry_unlink=1 (see
+    // .planning/fixes/whatsapp-unlink-reauth-redesign.md). The
+    // "integrations" tab hosts WhatsAppDeviceSection, which reads this
+    // same param to auto-retry the unlink call; it also strips the param.
+    if (searchParams.get('retry_unlink') === '1') {
+      setActiveTab('integrations')
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 

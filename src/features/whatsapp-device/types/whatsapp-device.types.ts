@@ -29,10 +29,12 @@ export interface VerifyOtpPayload {
   code: string
 }
 
-/** Body for DELETE /api/v1/whatsapp/device */
-export interface UnlinkPayload {
-  password: string
-}
+/**
+ * DELETE /api/v1/whatsapp/device takes no meaningful request body (see
+ * `.planning/fixes/whatsapp-unlink-reauth-redesign.md`). The former
+ * credential-bearing payload shape has been removed entirely — re-auth
+ * proof now lives in the JWT's `login_at` claim, not a request body field.
+ */
 
 /**
  * Typed error codes surfaced by the 4 whatsapp-device endpoints.
@@ -42,20 +44,23 @@ export interface UnlinkPayload {
  *   .../verify-otp (user already has an active device; must unlink
  *   before re-linking, D-21-3).
  * - INVALID_OTP: 401 from POST .../verify-otp (wrong/expired/used code).
- * - INVALID_PASSWORD: 401 from DELETE (wrong re-auth password; D-P6-5 —
- *   the backend guarantees the device is never unlinked when this fires).
+ * - REAUTH_REQUIRED: 401 from DELETE, body
+ *   `{"error":"re-authentication required","code":"REAUTH_REQUIRED"}`.
+ *   Means the current JWT was not minted by a real, recent (< 5 min)
+ *   interactive Google/Strava login -- e.g. it came from the silent
+ *   `/api/auth/refresh` flow instead. The caller must redirect the user
+ *   through a fresh OAuth login and retry; see
+ *   `.planning/fixes/whatsapp-unlink-reauth-redesign.md`. Replaces the
+ *   former credential-check error code now that this product has no
+ *   credential-based login at all (Google/Strava OAuth only).
  * - null: any other/network/generic error.
  *
- * These names now match runmid-api's actually-shipped sentinel codes
- * (see internal/whatsappdevice/domain/errors.go). The cross-repo naming
- * divergence flagged in 21-01-SUMMARY.md (this phase's original draft
- * names for the OTP/password error codes) has been resolved by a
- * coordinated rename across this type, the sibling hook's
- * `extractErrorCode`, and Plan 21-02/21-03's consumers.
+ * These names match runmid-api's actually-shipped sentinel codes (see
+ * internal/whatsappdevice/adapters/handler.go).
  */
 export type WhatsAppDeviceErrorCode =
   | 'RATE_LIMITED'
   | 'DEVICE_ALREADY_LINKED'
   | 'INVALID_OTP'
-  | 'INVALID_PASSWORD'
+  | 'REAUTH_REQUIRED'
   | null

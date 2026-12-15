@@ -4,7 +4,7 @@ export { WhatsAppDeviceCard } from './components/WhatsAppDeviceCard'
 export { UnlinkConfirmModal } from './components/UnlinkConfirmModal'
 
 // Hooks
-export { useWhatsAppDevice } from './hooks/useWhatsAppDevice'
+export { useWhatsAppDevice, WHATSAPP_PENDING_UNLINK_KEY } from './hooks/useWhatsAppDevice'
 
 // Services (exposed so callers can prefetch / invalidate via queryClient)
 export { whatsappDeviceApi } from './services/whatsappDeviceApi'
@@ -17,6 +17,5 @@ export type {
   DeviceStatus,
   SendOtpPayload,
   VerifyOtpPayload,
-  UnlinkPayload,
   WhatsAppDeviceErrorCode,
 } from './types/whatsapp-device.types'

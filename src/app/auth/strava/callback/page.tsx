@@ -6,6 +6,7 @@ import { stravaApi } from '@/features/strava/services/stravaApi'
 import { validateOAuthState, clearOAuthState } from '@/features/strava/utils/oauth'
 import { authApi } from '@/features/auth/services/authApi'
 import { tokenStorage, runmidApiClient } from '@/shared/lib/apiClient'
+import { WHATSAPP_PENDING_UNLINK_KEY } from '@/features/whatsapp-device'
 
 function RunmindLogo() {
   return <img src="/brand/runmind-logo.svg" alt="Runmind" width={40} height={40} />
@@ -60,7 +61,7 @@ function StravaCallbackContent() {
         return
       }
 
-      // Branch on auth state: callback fires for two distinct flows.
+      // Branch on auth state: callback fires for three distinct flows.
       //   1. ATTACH — user already logged-in (Google JWT in storage) and
       //      came back from /settings clicking "Conectar Strava". Hit the
       //      protected /strava/token route to bind Strava to that account
@@ -69,10 +70,21 @@ function StravaCallbackContent() {
       //      "Continuar com Strava". Hit the public /auth/strava route to
       //      upsert a user and receive a fresh JWT pair, then route the
       //      same way Google login does (onboarding vs. /chat).
+      //   3. WHATSAPP UNLINK RE-AUTH RETRY — user is already logged-in
+      //      (like case 1) but came back from UnlinkConfirmModal's
+      //      "Continuar com Strava" button after a REAUTH_REQUIRED
+      //      response. This MUST go through the same code path as LOGIN
+      //      (stravaApi.login, not exchangeCode/ATTACH) because only a
+      //      fresh interactive-login JWT carries the backend's `login_at`
+      //      claim; the ATTACH endpoint never mints a new JWT at all. See
+      //      .planning/fixes/whatsapp-unlink-reauth-redesign.md.
       const isLoggedIn = authApi.isAuthenticated()
+      const pendingUnlink =
+        typeof window !== 'undefined' &&
+        sessionStorage.getItem(WHATSAPP_PENDING_UNLINK_KEY) === '1'
 
       try {
-        if (isLoggedIn) {
+        if (isLoggedIn && !pendingUnlink) {
           console.log('Attaching Strava to existing account...')
           await stravaApi.exchangeCode(code)
           clearOAuthState()
@@ -82,11 +94,23 @@ function StravaCallbackContent() {
             router.push('/settings?strava=connected')
           }, 1500)
         } else {
-          console.log('Logging in with Strava...')
+          console.log(
+            pendingUnlink
+              ? 'Re-authenticating with Strava for WhatsApp unlink retry...'
+              : 'Logging in with Strava...'
+          )
           const { accessToken, refreshToken, user } = await stravaApi.login(code)
           tokenStorage.setTokens(accessToken, refreshToken, user.username)
           clearOAuthState()
           setStatus('success')
+
+          if (pendingUnlink) {
+            sessionStorage.removeItem(WHATSAPP_PENDING_UNLINK_KEY)
+            setTimeout(() => {
+              router.replace('/settings?retry_unlink=1')
+            }, 1500)
+            return
+          }
 
           // Mirrors Google callback's onboarding check: a 200 on training/
           // profile means the user has finished onboarding; a 404 (or any

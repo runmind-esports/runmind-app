@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { authApi } from '@/features/auth/services/authApi'
 import { googleHealthApi } from '@/features/google-health/services/googleHealthApi'
+import { WHATSAPP_PENDING_UNLINK_KEY } from '@/features/whatsapp-device'
 
 function RunmindLogo() {
   return <img src="/brand/runmind-logo.svg" alt="Runmind" width={40} height={40} />
@@ -50,6 +51,20 @@ function GoogleCallbackContent() {
           userId: searchParams.get('userId') || '',
           username: username || '',
         })
+
+        // WhatsApp device unlink re-auth retry: this login was triggered
+        // by the "Continuar com Google" button in UnlinkConfirmModal
+        // after a REAUTH_REQUIRED response, not a normal login. Route to
+        // Settings instead of the normal onboarding/chat destination and
+        // let WhatsAppDeviceCard auto-retry the unlink call with the
+        // freshly-minted login JWT. See
+        // .planning/fixes/whatsapp-unlink-reauth-redesign.md. This branch
+        // is additive -- the normal login redirect below is unchanged.
+        if (sessionStorage.getItem(WHATSAPP_PENDING_UNLINK_KEY) === '1') {
+          sessionStorage.removeItem(WHATSAPP_PENDING_UNLINK_KEY)
+          router.replace('/settings?retry_unlink=1')
+          return
+        }
 
         // Check if user has completed onboarding
         try {
