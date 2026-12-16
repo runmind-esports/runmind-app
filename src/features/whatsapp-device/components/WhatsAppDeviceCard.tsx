@@ -17,6 +17,7 @@ export function WhatsAppDeviceCard() {
     unlink,
     isUnlinking,
     unlinkErrorCode,
+    unlinkFailed,
     cancelUnlink,
     reauthWithGoogle,
     reauthWithStrava,
@@ -38,11 +39,11 @@ export function WhatsAppDeviceCard() {
 
   const wasUnlinkingRef = useRef(false)
   useEffect(() => {
-    if (wasUnlinkingRef.current && !isUnlinking && unlinkErrorCode === null) {
+    if (wasUnlinkingRef.current && !isUnlinking && !unlinkFailed) {
       setIsUnlinkModalOpen(false)
     }
     wasUnlinkingRef.current = isUnlinking
-  }, [isUnlinking, unlinkErrorCode])
+  }, [isUnlinking, unlinkFailed])
 
   // Auto-retry: the user picked up a REAUTH_REQUIRED, completed a fresh
   // Google/Strava login, and the OAuth callback routed them here with
@@ -127,6 +128,7 @@ export function WhatsAppDeviceCard() {
           phone={linkedPhone ?? ''}
           isSubmitting={isUnlinking}
           errorCode={unlinkErrorCode}
+          unlinkFailed={unlinkFailed}
           onConfirm={unlink}
           onClose={() => {
             setIsUnlinkModalOpen(false)

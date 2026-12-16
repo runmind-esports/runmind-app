@@ -11,6 +11,7 @@ interface UnlinkConfirmModalProps {
   phone: string
   isSubmitting: boolean
   errorCode: WhatsAppDeviceErrorCode
+  unlinkFailed: boolean
   onConfirm: () => void
   onClose: () => void
   onReauthGoogle: () => void
@@ -54,6 +55,7 @@ export function UnlinkConfirmModal({
   phone,
   isSubmitting,
   errorCode,
+  unlinkFailed,
   onConfirm,
   onClose,
   onReauthGoogle,
@@ -257,6 +259,12 @@ export function UnlinkConfirmModal({
             <p className="text-sm text-foreground-muted mb-6">
               {t.modalDescription} ({phone})
             </p>
+
+            {unlinkFailed && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs text-center mb-3">
+                {t.errorGeneric}
+              </div>
+            )}
 
             <div className="flex flex-col gap-3">
               {isSubmitting ? (

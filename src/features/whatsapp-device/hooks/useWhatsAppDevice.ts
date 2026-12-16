@@ -180,6 +180,7 @@ export function useWhatsAppDevice() {
     unlink,
     isUnlinking: unlinkMutation.isPending,
     unlinkErrorCode: extractErrorCode(unlinkMutation.error),
+    unlinkFailed: unlinkMutation.isError,
     cancelUnlink,
 
     reauthWithGoogle: () => reauthenticate('google'),
