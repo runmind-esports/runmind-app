@@ -215,7 +215,7 @@ export function UnlinkConfirmModal({
                   maxLength={6}
                   pattern="[0-9]*"
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder={t.codeInputPlaceholder}
                   className="w-full px-4 py-2.5 rounded-xl bg-background-tertiary text-foreground text-center text-lg font-bold tracking-[0.3em] border border-border focus:outline-none focus:ring-2 focus:ring-accent placeholder:text-foreground-muted placeholder:tracking-normal placeholder:text-sm placeholder:font-normal mb-3"
                 />
