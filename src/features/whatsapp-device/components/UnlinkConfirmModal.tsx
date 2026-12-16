@@ -222,6 +222,9 @@ export function UnlinkConfirmModal({
                 {verifyCodeErrorCode === 'INVALID_CODE' && (
                   <p className="text-xs text-red-400 mt-1 mb-3">{t.errorInvalidCode}</p>
                 )}
+                {verifyCodeErrorCode && verifyCodeErrorCode !== 'INVALID_CODE' && (
+                  <p className="text-xs text-red-400 mt-1 mb-3">{t.errorGeneric}</p>
+                )}
 
                 <div className="flex flex-col gap-3">
                   <button
