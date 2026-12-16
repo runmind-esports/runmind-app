@@ -16,6 +16,18 @@ export const translations = {
     errorReauthRequired:
       'Por segurança, confirme sua identidade continuando com Google ou Strava.',
     errorGeneric: 'Algo deu errado. Tente novamente.',
+    reauthEmailDescription:
+      'Enviamos um código de 6 dígitos para o seu email. Digite abaixo para confirmar e desvincular o número.',
+    codeInputPlaceholder: '000000',
+    resendCodeButton: 'Reenviar código',
+    resendCodeCooldownPrefix: 'Reenviar em ',
+    sendingCodeLabel: 'Enviando código...',
+    verifyingCodeLabel: 'Confirmando...',
+    errorInvalidCode: 'Código inválido ou expirado. Solicite um novo código.',
+    errorEmailSendFailed: 'Não conseguimos enviar o código agora. Tente novamente.',
+    retryButton: 'Tentar novamente',
+    errorReauthRequiredNoEmail:
+      'Não encontramos um email cadastrado na sua conta. Por segurança, confirme sua identidade continuando com Google ou Strava.',
   },
   en: {
     title: 'WhatsApp Device',
@@ -33,6 +45,18 @@ export const translations = {
     loadingStatus: 'Loading device status...',
     errorReauthRequired: 'For your security, confirm your identity by continuing with Google or Strava.',
     errorGeneric: 'Something went wrong. Please try again.',
+    reauthEmailDescription:
+      'We sent a 6-digit code to your email. Enter it below to confirm and unlink the number.',
+    codeInputPlaceholder: '000000',
+    resendCodeButton: 'Resend code',
+    resendCodeCooldownPrefix: 'Resend in ',
+    sendingCodeLabel: 'Sending code...',
+    verifyingCodeLabel: 'Confirming...',
+    errorInvalidCode: 'Invalid or expired code. Request a new one.',
+    errorEmailSendFailed: "We couldn't send the code right now. Please try again.",
+    retryButton: 'Try again',
+    errorReauthRequiredNoEmail:
+      "We couldn't find an email on your account. For your security, confirm your identity by continuing with Google or Strava.",
   },
 }
 
