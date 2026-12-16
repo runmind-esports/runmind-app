@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
-status: completed
+status: executing
 stopped_at: Phase 22 UI-SPEC approved
-last_updated: "2026-12-16T20:41:53.528Z"
-last_activity: 2026-12-14
+last_updated: "2026-12-16T20:58:23.618Z"
+last_activity: 2026-12-16 -- Phase 22 execution started
 progress:
   total_phases: 18
   completed_phases: 14
-  total_plans: 27
+  total_plans: 28
   completed_plans: 25
   percent: 78
 ---
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-22)
 
 **Core value:** Do cadastro a planilha personalizada em menos de 5 minutos -- onboarding que converte visitante em corredor ativo.
-**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow — **COMPLETE (3/3 plans)**
+**Current focus:** Phase 22 — email-otp-replaces-whatsapp-otp-for-device-re-link-via-zepto
 
 ## Current Position
 
-Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **COMPLETE (3/3 plans)**
-Plan: 21-03 (Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate) — shipped
-Status: Phase 21 complete. All 3 plans shipped: data layer (21-01), UI layer (21-02), barrel export + Settings mount (21-03). npm run build and npm run lint both pass clean. whatsapp-cta/ and onboarding/PlanilhaScreen.tsx confirmed byte-for-byte unchanged (D-21-4/D-21-6). Next: await backend (runmid-api Phase 6 device proxy, chat-agent Phase 16) before real end-to-end OTP smoke testing; frontend ships independently per Phase 19's precedent.
-Last activity: 2026-12-14
+Phase: 22 (email-otp-replaces-whatsapp-otp-for-device-re-link-via-zepto) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 22
+Last activity: 2026-12-16 -- Phase 22 execution started
 
 Progress: [█████████░] 93%
 
