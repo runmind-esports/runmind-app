@@ -57,12 +57,21 @@ export function WhatsAppDeviceCard() {
     if (hasTriggeredRetryRef.current) return
     if (searchParams.get('retry_unlink') !== '1') return
     if (isLoadingStatus) return
+
+    // Set the guard and clear the URL param unconditionally once we've
+    // decided *not* to wait any longer (status has resolved) -- even if
+    // isLinked turns out to be false right now. Otherwise a stale
+    // ?retry_unlink=1 left in the URL (device was unlinked elsewhere while
+    // the OAuth redirect was in flight) could re-fire this effect and
+    // auto-unlink the device later in the same session, if the user
+    // re-links without a full page reload (WR-04).
+    hasTriggeredRetryRef.current = true
+    router.replace('/settings', { scroll: false })
+
     if (!isLinked) return
 
-    hasTriggeredRetryRef.current = true
     setIsUnlinkModalOpen(true)
     unlink()
-    router.replace('/settings', { scroll: false })
   }, [searchParams, isLoadingStatus, isLinked, unlink, router])
 
   // Phase 22: auto-fire the email-OTP send the moment the modal enters its
