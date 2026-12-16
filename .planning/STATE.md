@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
-status: executing
-stopped_at: Completed 21-03-PLAN.md (Phase 21 complete)
-last_updated: "2026-12-14T13:30:00.000Z"
+status: completed
+stopped_at: Phase 22 context gathered
+last_updated: "2026-12-16T20:28:29.674Z"
 last_activity: 2026-12-14
 progress:
-  total_phases: 17
+  total_phases: 18
   completed_phases: 14
   total_plans: 27
   completed_plans: 25
-  percent: 82
+  percent: 78
 ---
 
 # Project State
@@ -102,6 +102,8 @@ Recent decisions affecting current work:
 - Phase 8 added: Subscription Checkout UI — Conectar frontend ao módulo de subscription do runmid-api
 - Phase 18 added: Tela de Consumo de Mana — seção nas configurações com consumo diário
 - Phase 19 added: WhatsApp Conversion CTA — botão "Conversar no WhatsApp" pós-checkout e pós-onboarding
+- Phase 22 added: Email OTP replaces WhatsApp OTP for device re-link via ZeptoMail — pivô pós-Fase 21: canal de OTP troca de telefone/WhatsApp (dormente por gate de volume da Meta) para email via ZeptoMail (API key da conta usada no projeto Proza, já salva no .env do runmid-api). Cross-repo: runmid-api implementa envio/verificação; runmid-app atualiza whatsapp-device (types/service/hook/i18n/components criados na Fase 21).
+- Phase 22 edited: corrected title/goal: email OTP replaces OAuth re-login (not WhatsApp OTP) for the unlink flow
 
 ### Blockers/Concerns
 
@@ -123,6 +125,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-14T13:30:00.000Z
-Stopped at: Completed 21-03-PLAN.md (Phase 21 complete)
-Resume file: None
+Last session: 2026-12-16T20:28:29.668Z
+Stopped at: Phase 22 context gathered
+Resume file: .planning/phases/22-email-otp-replaces-whatsapp-otp-for-device-re-link-via-zepto/22-CONTEXT.md

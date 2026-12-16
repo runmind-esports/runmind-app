@@ -403,3 +403,13 @@ Plans:
 - [x] 21-02-PLAN.md -- UI layer: UnlinkConfirmModal (password re-auth) + 3-state WhatsAppDeviceCard/WhatsAppDeviceSection (mirrors IntegrationCard visual style)
 - [x] 21-03-PLAN.md -- Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate
 **UI hint**: yes
+
+### Phase 22: Email OTP replaces OAuth re-login for WhatsApp device unlink
+
+**Goal:** Replace the full Google/Strava OAuth re-login step (triggered on `401 REAUTH_REQUIRED`) in the WhatsApp device unlink/switch flow with an email OTP sent via ZeptoMail. Verifying the code unlinks the device directly (combined verify+unlink on the backend) instead of redirecting the user through a full OAuth login.
+**Requirements**: TBD
+**Depends on:** Phase 21
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 22 to break down)
