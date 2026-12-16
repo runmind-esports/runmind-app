@@ -11,6 +11,16 @@ export interface StravaTokenResponse {
   accessToken: string
   athleteId: number
   expiresAt: string
+  /**
+   * Fresh JWT pair, only populated by POST /api/v1/strava/token (the
+   * ATTACH/exchange endpoint). Carries the backend's `login_at`
+   * fresh-login-proof claim, so the callback page can refresh the stored
+   * session after attaching Strava — covers both the normal "Conectar
+   * Strava" flow and the WhatsApp-unlink reauth retry, which both go
+   * through this same endpoint. Absent (omitempty) on the
+   * GET /api/v1/strava/access-token response reused by getStatus().
+   */
+  refreshToken?: string
 }
 
 export interface StravaError {

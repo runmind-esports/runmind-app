@@ -61,34 +61,45 @@ function StravaCallbackContent() {
         return
       }
 
-      // Branch on auth state: callback fires for three distinct flows.
-      //   1. ATTACH — user already logged-in (Google JWT in storage) and
-      //      came back from /settings clicking "Conectar Strava". Hit the
-      //      protected /strava/token route to bind Strava to that account
-      //      and return to /settings.
+      // Branch on auth state: callback fires for two flows.
+      //   1. ATTACH — any already-logged-in user (JWT in storage), whether
+      //      from /settings clicking "Conectar Strava" or from
+      //      UnlinkConfirmModal's "Continuar com Strava" reauth retry.
+      //      Hits the protected /strava/token route, which ties Strava to
+      //      that account (no blind lookup, so it's immune to the
+      //      ghost-account bug) AND now mints a fresh `login_at`-bearing
+      //      JWT pair, so both callers get a usable fresh session.
       //   2. LOGIN — user is logged-out and came back from /login clicking
-      //      "Continuar com Strava". Hit the public /auth/strava route to
-      //      upsert a user and receive a fresh JWT pair, then route the
+      //      "Continuar com Strava". Hits the public /auth/strava route to
+      //      upsert a user and receive a fresh JWT pair, then routes the
       //      same way Google login does (onboarding vs. /chat).
-      //   3. WHATSAPP UNLINK RE-AUTH RETRY — user is already logged-in
-      //      (like case 1) but came back from UnlinkConfirmModal's
-      //      "Continuar com Strava" button after a REAUTH_REQUIRED
-      //      response. This MUST go through the same code path as LOGIN
-      //      (stravaApi.login, not exchangeCode/ATTACH) because only a
-      //      fresh interactive-login JWT carries the backend's `login_at`
-      //      claim; the ATTACH endpoint never mints a new JWT at all. See
-      //      .planning/fixes/whatsapp-unlink-reauth-redesign.md.
+      // See .planning/fixes/strava-reauth-account-switch-bug.md.
       const isLoggedIn = authApi.isAuthenticated()
       const pendingUnlink =
         typeof window !== 'undefined' &&
         sessionStorage.getItem(WHATSAPP_PENDING_UNLINK_KEY) === '1'
 
       try {
-        if (isLoggedIn && !pendingUnlink) {
+        if (isLoggedIn) {
           console.log('Attaching Strava to existing account...')
-          await stravaApi.exchangeCode(code)
+          const tokenResponse = await stravaApi.exchangeCode(code)
+          if (tokenResponse.accessToken && tokenResponse.refreshToken) {
+            tokenStorage.setTokens(
+              tokenResponse.accessToken,
+              tokenResponse.refreshToken,
+              authApi.getUsername() || undefined
+            )
+          }
           clearOAuthState()
           setStatus('success')
+
+          if (pendingUnlink) {
+            sessionStorage.removeItem(WHATSAPP_PENDING_UNLINK_KEY)
+            setTimeout(() => {
+              router.replace('/settings?retry_unlink=1')
+            }, 1500)
+            return
+          }
 
           setTimeout(() => {
             router.push('/settings?strava=connected')
