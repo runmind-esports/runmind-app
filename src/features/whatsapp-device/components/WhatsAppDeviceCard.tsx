@@ -22,6 +22,13 @@ export function WhatsAppDeviceCard() {
     reauthWithStrava,
     isConnectingGoogle,
     isConnectingStrava,
+    hasEmailOnFile,
+    sendCode,
+    isSendingCode,
+    sendCodeErrorCode,
+    verifyCode,
+    isVerifyingCode,
+    verifyCodeErrorCode,
   } = useWhatsAppDevice()
   const t = getTranslations()
   const router = useRouter()
@@ -56,6 +63,23 @@ export function WhatsAppDeviceCard() {
     unlink()
     router.replace('/settings', { scroll: false })
   }, [searchParams, isLoadingStatus, isLinked, unlink, router])
+
+  // Phase 22: auto-fire the email-OTP send the moment the modal enters its
+  // REAUTH_REQUIRED step, for users who have an email on file (D-22-3).
+  // Ref-guarded so it fires exactly once per reauth-step entry, mirroring
+  // hasTriggeredRetryRef above -- without this guard, React's re-render
+  // semantics could burn the user's one ZeptoMail send multiple times
+  // (RESEARCH.md Pitfall 3). Reset in the modal's onClose handler below so
+  // reopening the modal re-fires the auto-send on the next REAUTH_REQUIRED.
+  const hasTriggeredSendCodeRef = useRef(false)
+  useEffect(() => {
+    if (hasTriggeredSendCodeRef.current) return
+    if (unlinkErrorCode !== 'REAUTH_REQUIRED') return
+    if (hasEmailOnFile !== true) return
+
+    hasTriggeredSendCodeRef.current = true
+    sendCode()
+  }, [unlinkErrorCode, hasEmailOnFile, sendCode])
 
   if (isLoadingStatus) {
     return (
@@ -107,11 +131,19 @@ export function WhatsAppDeviceCard() {
           onClose={() => {
             setIsUnlinkModalOpen(false)
             cancelUnlink()
+            hasTriggeredSendCodeRef.current = false
           }}
           onReauthGoogle={reauthWithGoogle}
           onReauthStrava={reauthWithStrava}
           isConnectingGoogle={isConnectingGoogle}
           isConnectingStrava={isConnectingStrava}
+          hasEmailOnFile={hasEmailOnFile}
+          isSendingCode={isSendingCode}
+          sendCodeErrorCode={sendCodeErrorCode}
+          isVerifyingCode={isVerifyingCode}
+          verifyCodeErrorCode={verifyCodeErrorCode}
+          onVerifyCode={verifyCode}
+          onResendCode={sendCode}
         />
       </div>
     )
