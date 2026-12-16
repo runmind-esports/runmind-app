@@ -173,6 +173,21 @@ runmidApiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
 
+    // REAUTH_REQUIRED (DELETE /api/v1/whatsapp/device's fresh-login gate) is
+    // NOT an expired/invalid session -- it's a deliberate 401 asking the
+    // caller to complete a fresh OAuth login before retrying. Auto-refreshing
+    // here would be wrong even if it worked: a refreshed token never carries
+    // the login_at claim the gate checks for, so the retry would just 401
+    // again. Worse, in production `/api/auth/refresh` 404s (routing gap),
+    // which this interceptor treated as "session invalid" and force-logged
+    // the user out before useWhatsAppDevice's reauth-and-retry flow ever ran.
+    // Skip straight to rejection so the caller's own error handling (which
+    // already expects REAUTH_REQUIRED) runs instead.
+    const responseCode = (error.response?.data as { code?: unknown } | undefined)?.code
+    if (responseCode === 'REAUTH_REQUIRED') {
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
