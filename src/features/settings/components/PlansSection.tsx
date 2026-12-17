@@ -66,6 +66,11 @@ export function PlansSection() {
       yearly: proPlans.find((p) => p.interval === 'yearly'),
     } as Record<BillingInterval, SubscriptionPlan | undefined>
   }, [proPlans])
+  const premiumPlans = useMemo(() => plans.filter((p) => p.tier === 'premium'), [plans])
+  const premiumPlan = useMemo(
+    () => premiumPlans.find((p) => p.highlighted) ?? premiumPlans.find((p) => p.interval === 'monthly') ?? premiumPlans[0],
+    [premiumPlans],
+  )
 
   if (isLoading) {
     return (
@@ -79,6 +84,7 @@ export function PlansSection() {
   const monthlyAnchor = proByInterval.monthly?.amount ?? 0
   const showUpgradeSection = userTier === 'free' || userTier === 'pro'
   const showFreeCard = userTier === 'free'
+  const showPremiumUpgrade = userTier === 'pro'
   const gridCols = showFreeCard ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
 
   return (
@@ -133,30 +139,36 @@ export function PlansSection() {
         <>
           <div>
             <h3 className="text-sm font-bold text-foreground mb-1">
-              {userTier === 'free' ? 'Escolha seu plano' : 'Mudar de frequência'}
+              {userTier === 'free' ? 'Escolha seu plano' : 'Evolua pro Premium'}
             </h3>
             <p className="text-xs text-foreground-muted">
               {userTier === 'free'
                 ? 'Comece grátis ou desbloqueie tudo no Pro.'
-                : 'Pague menos por mês comprando mais tempo de uma vez.'}
+                : 'Desbloqueie o próximo nível do seu coach IA.'}
             </p>
           </div>
 
-          <div className={`grid sm:grid-cols-2 ${gridCols} gap-3`}>
-            {showFreeCard && <FreeCard plan={freePlan} />}
-            {PRO_INTERVALS.map((interval) => (
-              <ProVariantCard
-                key={interval}
-                interval={interval}
-                plan={proByInterval[interval]}
-                monthlyAnchor={monthlyAnchor}
-                userTier={userTier}
-                userInterval={userInterval}
-                isBusy={isBusy}
-                onCheckout={checkout}
-              />
-            ))}
-          </div>
+          {showPremiumUpgrade ? (
+            <div className="max-w-sm">
+              <PremiumUpgradeCard plan={premiumPlan} isBusy={isBusy} onCheckout={checkout} />
+            </div>
+          ) : (
+            <div className={`grid sm:grid-cols-2 ${gridCols} gap-3`}>
+              {showFreeCard && <FreeCard plan={freePlan} />}
+              {PRO_INTERVALS.map((interval) => (
+                <ProVariantCard
+                  key={interval}
+                  interval={interval}
+                  plan={proByInterval[interval]}
+                  monthlyAnchor={monthlyAnchor}
+                  userTier={userTier}
+                  userInterval={userInterval}
+                  isBusy={isBusy}
+                  onCheckout={checkout}
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>
@@ -203,6 +215,76 @@ function FreeCard({ plan }: { plan: SubscriptionPlan | undefined }) {
         className="w-full px-4 py-2.5 rounded-full text-xs font-bold bg-background-tertiary text-foreground-muted cursor-default"
       >
         Seu plano atual
+      </button>
+    </div>
+  )
+}
+
+function PremiumUpgradeCard({
+  plan,
+  isBusy,
+  onCheckout,
+}: {
+  plan: SubscriptionPlan | undefined
+  isBusy: boolean
+  onCheckout: (planId: string) => void
+}) {
+  if (!plan) {
+    return (
+      <div className="relative p-5 rounded-2xl border border-border bg-background flex flex-col">
+        <div className="text-xs text-foreground-muted">
+          Plano Premium indisponível no momento.
+        </div>
+      </div>
+    )
+  }
+
+  const handleClick = () => {
+    onCheckout(plan.id)
+  }
+
+  const periodLabel =
+    plan.interval === 'yearly' ? '/ano' : plan.interval === 'semestral' ? '/semestre' : '/mês'
+
+  return (
+    <div className="relative p-5 rounded-2xl border border-[#00F048]/30 bg-background flex flex-col">
+      <div className="mb-4">
+        <span className="inline-block mb-2 px-2 py-0.5 bg-[#00F048] text-[#14162E] text-[10px] font-bold rounded-full tracking-wide uppercase">
+          Upgrade
+        </span>
+        <h3 className="font-display font-semibold text-sm text-foreground tracking-tight">
+          Premium
+        </h3>
+        <p className="text-xs text-foreground-muted mt-0.5">
+          O próximo nível do seu coach IA.
+        </p>
+      </div>
+
+      <div className="mb-4">
+        <div className="flex items-baseline gap-2">
+          <span className="font-display font-bold text-2xl text-foreground tracking-tight">
+            {formatCurrency(plan.amount)}
+          </span>
+          <span className="text-xs text-foreground-muted">{periodLabel}</span>
+        </div>
+      </div>
+
+      <ul className="space-y-1.5 mb-4 flex-1">
+        {(plan.features ?? []).map((feature) => (
+          <li key={feature} className="flex items-center gap-2 text-xs text-foreground-muted">
+            <Check className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+            {feature}
+          </li>
+        ))}
+      </ul>
+
+      <button
+        onClick={handleClick}
+        disabled={isBusy}
+        className="w-full px-4 py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors bg-[#00F048] text-[#14162E] hover:bg-[#00F048]/90 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+        Fazer upgrade pro Premium
       </button>
     </div>
   )
