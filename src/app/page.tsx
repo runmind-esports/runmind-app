@@ -757,17 +757,16 @@ export default function LandingPage() {
 
           <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,240,72,0.4)] hover:shadow-[0_8px_32px_rgba(0,240,72,0.08)]">
             <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6 mb-6 sm:mb-8">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#FC4C02' }}>
-                <svg width="32" height="32" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)]">
+                <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="#FC4C02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
               <div>
                 <div className="flex items-center gap-1.5 mb-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
-                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#00F048]">Integração ativa</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#A8ADBE]">Fonte de dados</span>
                 </div>
                 <h3 className="font-display font-bold text-xl sm:text-2xl text-[#14162E] mb-2">Strava</h3>
                 <p className="text-[13px] sm:text-[14px] font-light leading-relaxed text-[#6B7088] max-w-[560px]">
-                  Importe atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real.
+                  Você conecta sua própria conta Strava e autoriza o acesso aos seus dados — atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real.
                 </p>
               </div>
             </div>
@@ -1061,9 +1060,8 @@ export default function LandingPage() {
           <div className="pt-4 sm:pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="text-[11px] sm:text-xs font-light text-white/25 text-center sm:text-left">© 2026 Runmind. Todos os direitos reservados.</span>
             <div className="flex items-center gap-2 flex-wrap justify-center">
-              {['Strava Connected'].map((badge) => (
+              {['Dados via Strava'].map((badge) => (
                 <div key={badge} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10 text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] uppercase text-white/30">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
                   {badge}
                 </div>
               ))}
