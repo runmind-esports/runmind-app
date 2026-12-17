@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-22)
 Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **COMPLETE (3/3 plans)**
 Plan: 21-03 (Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate) — shipped
 Status: Phase 21 complete. All 3 plans shipped: data layer (21-01), UI layer (21-02), barrel export + Settings mount (21-03). npm run build and npm run lint both pass clean. whatsapp-cta/ and onboarding/PlanilhaScreen.tsx confirmed byte-for-byte unchanged (D-21-4/D-21-6). Next: await backend (runmid-api Phase 6 device proxy, chat-agent Phase 16) before real end-to-end OTP smoke testing; frontend ships independently per Phase 19's precedent.
-Last activity: 2026-12-17 - Completed quick task 261217-iot: Reativar GOOGLE_INTEGRATION_ENABLED
+Last activity: 2026-12-17 - Completed quick task 261217-k86: Reduzir destaque de Strava/Google na landing page
 
 Progress: [█████████░] 93%
 
@@ -121,6 +121,7 @@ Recent decisions affecting current work:
 | 261212-rdr | 2026-12-12 | Fix bug de onboarding: Chat.tsx reavalia existência do runner_profile a cada carregamento (antes só checava 1x no callback OAuth) — usuário resetado no banco ficava preso no /chat | `36aca63` | Needs human check |
 | 261212-rsp | 2026-12-12 | scripts/deploy.sh: deploy_prod() agora builda a imagem Docker local (push manual pro Artifact Registry) em vez de Cloud Build, pra reusar cache de camadas e deploys ficarem mais rápidos | `67a66b4` | |
 | 261217-iot | 2026-12-17 | Reativado GOOGLE_INTEGRATION_ENABLED (reverte a 261211-lc6) | `2955849` | |
+| 261217-k86 | 2026-12-17 | Reduzir destaque de Strava/Google na landing (card Strava não deve parecer co-branding/parceria oficial — reframe pra "fonte de dados" conectada pelo usuário) | `879093e`, `e22606f` | |
 
 ## Session Continuity
 
