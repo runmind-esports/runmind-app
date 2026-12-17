@@ -78,33 +78,4 @@ export const whatsappDeviceApi = {
   async unlink(): Promise<void> {
     await runmidApiClient.delete('/api/v1/whatsapp/device')
   },
-
-  /**
-   * Triggers a ZeptoMail send of a 6-digit email code for unlink re-auth.
-   * No request body -- the destination email comes from the authenticated
-   * user's own record server-side. Called automatically the moment the
-   * unlink modal enters its `REAUTH_REQUIRED` step (per D-22-3), and again
-   * on a manual "Reenviar código" click.
-   *
-   * DRAFT endpoint path (Phase 22, 22-CONTEXT.md D-22-7) -- runmid-api's
-   * companion phase had not shipped this route as of planning time;
-   * reconcile against the actual shipped path before/during execution,
-   * same precedent as Phase 21's error-code reconciliation.
-   */
-  async sendUnlinkCode(): Promise<void> {
-    await runmidApiClient.post('/api/v1/whatsapp/device/unlink/send-code')
-  },
-
-  /**
-   * Verifies the 6-digit email code and unlinks the device in a single
-   * backend call (per D-22-2 -- no separate verify-then-unlink round
-   * trip). On success, behaves identically to `unlink()` from the
-   * caller's perspective.
-   *
-   * DRAFT endpoint path (Phase 22, 22-CONTEXT.md D-22-7) -- same
-   * reconciliation caveat as `sendUnlinkCode()` above.
-   */
-  async verifyUnlinkCode(code: string): Promise<void> {
-    await runmidApiClient.post('/api/v1/whatsapp/device/unlink/verify-code', { code })
-  },
 }

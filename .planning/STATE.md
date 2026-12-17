@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
-status: milestone_complete
-stopped_at: Milestone complete (Phase 22 was final phase)
-last_updated: 2026-12-17T03:03:56.471Z
-last_activity: 2026-12-16 -- Phase 22 execution started
+status: executing
+stopped_at: Completed 21-03-PLAN.md (Phase 21 complete)
+last_updated: "2026-12-14T13:30:00.000Z"
+last_activity: 2026-12-14
 progress:
-  total_phases: 18
+  total_phases: 17
   completed_phases: 14
-  total_plans: 28
-  completed_plans: 35
-  percent: 78
+  total_plans: 27
+  completed_plans: 25
+  percent: 82
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-22)
 
 **Core value:** Do cadastro a planilha personalizada em menos de 5 minutos -- onboarding que converte visitante em corredor ativo.
-**Current focus:** Milestone complete
+**Current focus:** Phase 21 - WhatsApp Device Settings & Re-link OTP Flow — **COMPLETE (3/3 plans)**
 
 ## Current Position
 
-Phase: 22
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-12-17
+Phase: 21 (WhatsApp Device Settings & Re-link OTP Flow) — **COMPLETE (3/3 plans)**
+Plan: 21-03 (Barrel export + mount WhatsAppDeviceSection in Settings' Integrações tab + npm run build/lint gate) — shipped
+Status: Phase 21 complete. All 3 plans shipped: data layer (21-01), UI layer (21-02), barrel export + Settings mount (21-03). npm run build and npm run lint both pass clean. whatsapp-cta/ and onboarding/PlanilhaScreen.tsx confirmed byte-for-byte unchanged (D-21-4/D-21-6). Next: await backend (runmid-api Phase 6 device proxy, chat-agent Phase 16) before real end-to-end OTP smoke testing; frontend ships independently per Phase 19's precedent.
+Last activity: 2026-12-14
 
 Progress: [█████████░] 93%
 
@@ -36,7 +36,7 @@ Progress: [█████████░] 93%
 
 **Velocity:**
 
-- Total plans completed: 17 (v1.0)
+- Total plans completed: 16 (v1.0)
 - Average duration: ~2.6 min
 - Total execution time: ~13 min
 
@@ -55,7 +55,6 @@ Progress: [█████████░] 93%
 | 18 | 2 | - | - |
 | 19 | 2 (planned) | - | - |
 | 21 | 3/3 (complete) | 35min | ~12min |
-| 22 | 1 | - | - |
 
 **Recent Trend:**
 
@@ -103,8 +102,6 @@ Recent decisions affecting current work:
 - Phase 8 added: Subscription Checkout UI — Conectar frontend ao módulo de subscription do runmid-api
 - Phase 18 added: Tela de Consumo de Mana — seção nas configurações com consumo diário
 - Phase 19 added: WhatsApp Conversion CTA — botão "Conversar no WhatsApp" pós-checkout e pós-onboarding
-- Phase 22 added: Email OTP replaces WhatsApp OTP for device re-link via ZeptoMail — pivô pós-Fase 21: canal de OTP troca de telefone/WhatsApp (dormente por gate de volume da Meta) para email via ZeptoMail (API key da conta usada no projeto Proza, já salva no .env do runmid-api). Cross-repo: runmid-api implementa envio/verificação; runmid-app atualiza whatsapp-device (types/service/hook/i18n/components criados na Fase 21).
-- Phase 22 edited: corrected title/goal: email OTP replaces OAuth re-login (not WhatsApp OTP) for the unlink flow
 
 ### Blockers/Concerns
 
@@ -126,6 +123,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-16T20:41:53.520Z
-Stopped at: Phase 22 UI-SPEC approved
-Resume file: .planning/phases/22-email-otp-replaces-whatsapp-otp-for-device-re-link-via-zepto/22-UI-SPEC.md
+Last session: 2026-12-14T13:30:00.000Z
+Stopped at: Completed 21-03-PLAN.md (Phase 21 complete)
+Resume file: None

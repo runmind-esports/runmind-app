@@ -27,8 +27,7 @@ export interface DeviceStatus {
 
 /**
  * Typed error codes surfaced by the whatsapp-device endpoints this
- * frontend actually calls (GET status, DELETE unlink, and -- as of Phase
- * 22 -- POST unlink/send-code, POST unlink/verify-code).
+ * frontend actually calls (GET status, DELETE unlink).
  *
  * - REAUTH_REQUIRED: 401 from DELETE, body
  *   `{"error":"re-authentication required","code":"REAUTH_REQUIRED"}`.
@@ -47,20 +46,5 @@ export interface DeviceStatus {
  * were removed along with the OTP-based linking UI -- linking now goes
  * through whatsapp-cta's wa.me/QR flow instead. See
  * `.planning/fixes/device-link-uses-wame-flow.md`.
- *
- * DRAFT (Phase 22, 22-CONTEXT.md D-22-7): `INVALID_CODE`, `EMAIL_SEND_FAILED`,
- * and `RATE_LIMITED` are new-phase literals for the email-OTP unlink-reauth
- * flow (`POST /unlink/send-code`, `POST /unlink/verify-code`). These names
- * are NOT yet confirmed against runmid-api's actual shipped sentinel codes
- * for this feature -- they must be reconciled before/during execution of
- * runmid-api's companion phase, the exact same category of mismatch that
- * already happened once in this codebase (Phase 21's
- * `INVALID_CODE`/`WRONG_PASSWORD` -> `INVALID_OTP`/`INVALID_PASSWORD`; see
- * STATE.md's Phase 21 decisions log).
  */
-export type WhatsAppDeviceErrorCode =
-  | 'REAUTH_REQUIRED'
-  | 'INVALID_CODE'
-  | 'EMAIL_SEND_FAILED'
-  | 'RATE_LIMITED'
-  | null
+export type WhatsAppDeviceErrorCode = 'REAUTH_REQUIRED' | null

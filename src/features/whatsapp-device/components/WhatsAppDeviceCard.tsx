@@ -17,19 +17,11 @@ export function WhatsAppDeviceCard() {
     unlink,
     isUnlinking,
     unlinkErrorCode,
-    unlinkFailed,
     cancelUnlink,
     reauthWithGoogle,
     reauthWithStrava,
     isConnectingGoogle,
     isConnectingStrava,
-    hasEmailOnFile,
-    sendCode,
-    isSendingCode,
-    sendCodeErrorCode,
-    verifyCode,
-    isVerifyingCode,
-    verifyCodeErrorCode,
   } = useWhatsAppDevice()
   const t = getTranslations()
   const router = useRouter()
@@ -39,11 +31,11 @@ export function WhatsAppDeviceCard() {
 
   const wasUnlinkingRef = useRef(false)
   useEffect(() => {
-    if (wasUnlinkingRef.current && !isUnlinking && !unlinkFailed) {
+    if (wasUnlinkingRef.current && !isUnlinking && unlinkErrorCode === null) {
       setIsUnlinkModalOpen(false)
     }
     wasUnlinkingRef.current = isUnlinking
-  }, [isUnlinking, unlinkFailed])
+  }, [isUnlinking, unlinkErrorCode])
 
   // Auto-retry: the user picked up a REAUTH_REQUIRED, completed a fresh
   // Google/Strava login, and the OAuth callback routed them here with
@@ -57,39 +49,13 @@ export function WhatsAppDeviceCard() {
     if (hasTriggeredRetryRef.current) return
     if (searchParams.get('retry_unlink') !== '1') return
     if (isLoadingStatus) return
-
-    // Set the guard and clear the URL param unconditionally once we've
-    // decided *not* to wait any longer (status has resolved) -- even if
-    // isLinked turns out to be false right now. Otherwise a stale
-    // ?retry_unlink=1 left in the URL (device was unlinked elsewhere while
-    // the OAuth redirect was in flight) could re-fire this effect and
-    // auto-unlink the device later in the same session, if the user
-    // re-links without a full page reload (WR-04).
-    hasTriggeredRetryRef.current = true
-    router.replace('/settings', { scroll: false })
-
     if (!isLinked) return
 
+    hasTriggeredRetryRef.current = true
     setIsUnlinkModalOpen(true)
     unlink()
+    router.replace('/settings', { scroll: false })
   }, [searchParams, isLoadingStatus, isLinked, unlink, router])
-
-  // Phase 22: auto-fire the email-OTP send the moment the modal enters its
-  // REAUTH_REQUIRED step, for users who have an email on file (D-22-3).
-  // Ref-guarded so it fires exactly once per reauth-step entry, mirroring
-  // hasTriggeredRetryRef above -- without this guard, React's re-render
-  // semantics could burn the user's one ZeptoMail send multiple times
-  // (RESEARCH.md Pitfall 3). Reset in the modal's onClose handler below so
-  // reopening the modal re-fires the auto-send on the next REAUTH_REQUIRED.
-  const hasTriggeredSendCodeRef = useRef(false)
-  useEffect(() => {
-    if (hasTriggeredSendCodeRef.current) return
-    if (unlinkErrorCode !== 'REAUTH_REQUIRED') return
-    if (hasEmailOnFile !== true) return
-
-    hasTriggeredSendCodeRef.current = true
-    sendCode()
-  }, [unlinkErrorCode, hasEmailOnFile, sendCode])
 
   if (isLoadingStatus) {
     return (
@@ -137,24 +103,15 @@ export function WhatsAppDeviceCard() {
           phone={linkedPhone ?? ''}
           isSubmitting={isUnlinking}
           errorCode={unlinkErrorCode}
-          unlinkFailed={unlinkFailed}
           onConfirm={unlink}
           onClose={() => {
             setIsUnlinkModalOpen(false)
             cancelUnlink()
-            hasTriggeredSendCodeRef.current = false
           }}
           onReauthGoogle={reauthWithGoogle}
           onReauthStrava={reauthWithStrava}
           isConnectingGoogle={isConnectingGoogle}
           isConnectingStrava={isConnectingStrava}
-          hasEmailOnFile={hasEmailOnFile}
-          isSendingCode={isSendingCode}
-          sendCodeErrorCode={sendCodeErrorCode}
-          isVerifyingCode={isVerifyingCode}
-          verifyCodeErrorCode={verifyCodeErrorCode}
-          onVerifyCode={verifyCode}
-          onResendCode={sendCode}
         />
       </div>
     )

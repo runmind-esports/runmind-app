@@ -23,7 +23,6 @@ export const WHATSAPP_PENDING_UNLINK_KEY = 'whatsapp_device_pending_unlink'
 
 interface ErrorBodyShape {
   code?: unknown
-  has_email?: unknown
 }
 
 /**
@@ -39,43 +38,15 @@ interface ErrorBodyShape {
  * `INVALID_OTP`) were removed with the OTP-based linking UI -- see
  * .planning/fixes/device-link-uses-wame-flow.md -- since linking now
  * goes through whatsapp-cta's wa.me/QR flow instead.
- *
- * Phase 22 (22-CONTEXT.md D-22-7) adds `INVALID_CODE`, `EMAIL_SEND_FAILED`,
- * and `RATE_LIMITED` for the new email-OTP unlink-reauth send-code/
- * verify-code calls -- these are DRAFT names, see the JSDoc on
- * `WhatsAppDeviceErrorCode` for the reconciliation caveat.
  */
 function extractErrorCode(error: unknown): WhatsAppDeviceErrorCode {
   if (!(error instanceof AxiosError)) return null
   const data = error.response?.data as ErrorBodyShape | undefined
   const code = data?.code
-  if (
-    code === 'REAUTH_REQUIRED' ||
-    code === 'INVALID_CODE' ||
-    code === 'EMAIL_SEND_FAILED' ||
-    code === 'RATE_LIMITED'
-  ) {
+  if (code === 'REAUTH_REQUIRED') {
     return code
   }
   return null
-}
-
-/**
- * Only meaningful when `unlinkErrorCode === 'REAUTH_REQUIRED'`. Defaults
- * to `true` (attempt the email-code path) unless the backend explicitly
- * sends `has_email: false` -- per D-22-6, a send FAILURE must never be
- * treated as "no email on file"; only an explicit `has_email: false`
- * signal triggers the OAuth fallback UI.
- *
- * DRAFT (Phase 22, 22-CONTEXT.md D-22-7 / RESEARCH.md Assumption A3): the
- * `has_email` field name (snake_case) is not yet confirmed against
- * runmid-api's actual shipped `REAUTH_REQUIRED` 401 body shape -- verify
- * before/during execution of runmid-api's companion phase.
- */
-function extractHasEmail(error: unknown): boolean {
-  if (!(error instanceof AxiosError)) return true
-  const data = error.response?.data as ErrorBodyShape | undefined
-  return data?.has_email !== false
 }
 
 /**
@@ -111,31 +82,8 @@ export function useWhatsAppDevice() {
     },
   })
 
-  // Phase 22: email-OTP unlink-reauth mutations. sendCodeMutation has no
-  // onSuccess -- it doesn't change DeviceStatus, it just triggers a
-  // ZeptoMail send. verifyCodeMutation mirrors unlinkMutation's onSuccess
-  // exactly, since a successful verify also unlinks the device (D-22-2).
-  const sendCodeMutation = useMutation({
-    mutationFn: () => whatsappDeviceApi.sendUnlinkCode(),
-  })
-
-  const verifyCodeMutation = useMutation({
-    mutationFn: (code: string) => whatsappDeviceApi.verifyUnlinkCode(code),
-    onSuccess: () => {
-      queryClient.setQueryData(whatsappDeviceKeys.status, null)
-    },
-  })
-
   const unlink = () => {
     unlinkMutation.mutate()
-  }
-
-  const sendCode = () => {
-    sendCodeMutation.mutate()
-  }
-
-  const verifyCode = (code: string) => {
-    verifyCodeMutation.mutate(code)
   }
 
   /**
@@ -162,13 +110,9 @@ export function useWhatsAppDevice() {
 
   // Clears a stale REAUTH_REQUIRED/error state when the user closes the
   // unlink modal, so reopening it later starts back at the plain confirm
-  // step instead of jumping straight to the reauth step. Also resets the
-  // Phase 22 send-code/verify-code mutations, so reopening the modal
-  // always starts from a clean state across all three mutations.
+  // step instead of jumping straight to the reauth step.
   const cancelUnlink = () => {
     unlinkMutation.reset()
-    sendCodeMutation.reset()
-    verifyCodeMutation.reset()
   }
 
   return {
@@ -180,20 +124,11 @@ export function useWhatsAppDevice() {
     unlink,
     isUnlinking: unlinkMutation.isPending,
     unlinkErrorCode: extractErrorCode(unlinkMutation.error),
-    unlinkFailed: unlinkMutation.isError,
     cancelUnlink,
 
     reauthWithGoogle: () => reauthenticate('google'),
     reauthWithStrava: () => reauthenticate('strava'),
     isConnectingGoogle,
     isConnectingStrava,
-
-    hasEmailOnFile: extractHasEmail(unlinkMutation.error),
-    sendCode,
-    isSendingCode: sendCodeMutation.isPending,
-    sendCodeErrorCode: extractErrorCode(sendCodeMutation.error),
-    verifyCode,
-    isVerifyingCode: verifyCodeMutation.isPending,
-    verifyCodeErrorCode: extractErrorCode(verifyCodeMutation.error),
   }
 }
