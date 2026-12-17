@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Onboarding
-status: executing
-stopped_at: Phase 22 UI-SPEC approved
-last_updated: "2026-12-16T20:58:23.618Z"
+status: milestone_complete
+stopped_at: Milestone complete (Phase 22 was final phase)
+last_updated: 2026-12-17T03:03:56.471Z
 last_activity: 2026-12-16 -- Phase 22 execution started
 progress:
   total_phases: 18
   completed_phases: 14
   total_plans: 28
-  completed_plans: 25
+  completed_plans: 35
   percent: 78
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-22)
 
 **Core value:** Do cadastro a planilha personalizada em menos de 5 minutos -- onboarding que converte visitante em corredor ativo.
-**Current focus:** Phase 22 — email-otp-replaces-whatsapp-otp-for-device-re-link-via-zepto
+**Current focus:** Milestone complete
 
 ## Current Position
 
-Phase: 22 (email-otp-replaces-whatsapp-otp-for-device-re-link-via-zepto) — EXECUTING
-Plan: 1 of 1
-Status: Executing Phase 22
-Last activity: 2026-12-16 -- Phase 22 execution started
+Phase: 22
+Plan: Not started
+Status: Milestone complete
+Last activity: 2026-12-17
 
 Progress: [█████████░] 93%
 
@@ -36,7 +36,7 @@ Progress: [█████████░] 93%
 
 **Velocity:**
 
-- Total plans completed: 16 (v1.0)
+- Total plans completed: 17 (v1.0)
 - Average duration: ~2.6 min
 - Total execution time: ~13 min
 
@@ -55,6 +55,7 @@ Progress: [█████████░] 93%
 | 18 | 2 | - | - |
 | 19 | 2 (planned) | - | - |
 | 21 | 3/3 (complete) | 35min | ~12min |
+| 22 | 1 | - | - |
 
 **Recent Trend:**
 
