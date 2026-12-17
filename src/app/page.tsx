@@ -1060,9 +1060,8 @@ export default function LandingPage() {
           <div className="pt-4 sm:pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="text-[11px] sm:text-xs font-light text-white/25 text-center sm:text-left">© 2026 Runmind. Todos os direitos reservados.</span>
             <div className="flex items-center gap-2 flex-wrap justify-center">
-              {['Strava Connected'].map((badge) => (
+              {['Dados via Strava'].map((badge) => (
                 <div key={badge} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10 text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] uppercase text-white/30">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
                   {badge}
                 </div>
               ))}
