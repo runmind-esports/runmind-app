@@ -20,7 +20,7 @@ function formatDiscount(result: PromoCodeValidation): string {
     result.discountType === 'percent'
       ? `${result.discountValue}%`
       : `R$ ${(result.discountValue / 100).toFixed(2).replace('.', ',')}`
-  return `Código válido! ${amount} de desconto garantido no seu plano`
+  return `Código válido! ${amount} de desconto garantido em qualquer plano pago`
 }
 
 export function PromoCodeInput({ tier, mode = 'validate', onApplied, className }: PromoCodeInputProps) {
