@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import { getTranslations } from '../i18n/translations'
 import { WhatsAppCTA } from '@/features/whatsapp-cta'
-import { PromoCodeInput } from '@/features/promoCode'
 
 export function SuccessScreen() {
   const t = getTranslations()
@@ -54,8 +53,6 @@ export function SuccessScreen() {
           </p>
           <WhatsAppCTA variant="primary" showQR={true} />
         </div>
-
-        <PromoCodeInput mode="pending" className="mt-6" />
 
         <button
           onClick={() => router.push('/chat')}
