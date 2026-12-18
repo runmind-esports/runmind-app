@@ -64,7 +64,7 @@ function SettingsContent() {
   }, [searchParams])
 
   return (
-    <div className="min-h-screen bg-background-secondary md:flex md:items-center md:justify-center md:p-6">
+    <div className="h-screen bg-background">
       {/* Success Modal */}
       {showSuccessModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -117,10 +117,10 @@ function SettingsContent() {
         </div>
       )}
 
-      {/* Panel — floating, bordered card on desktop; full-bleed on mobile */}
-      <div className="flex flex-col md:flex-row w-full h-screen md:h-[640px] md:max-h-[85vh] md:max-w-3xl bg-background md:rounded-2xl md:border md:border-border md:shadow-2xl overflow-hidden">
+      {/* Full-bleed app section — sidebar + content, same shell as the rest of the app */}
+      <div className="flex flex-col md:flex-row w-full h-screen bg-background">
         {/* Sidebar — vertical nav on desktop, horizontal scroll on mobile */}
-        <aside className="shrink-0 flex flex-col border-b border-border md:border-b-0 md:border-r md:w-56 bg-background-secondary">
+        <aside className="shrink-0 flex flex-col border-b border-border md:border-b-0 md:border-r md:w-56 bg-background">
           <div className="flex items-center gap-3 h-14 px-4">
             <Link
               href="/chat"
