@@ -16,7 +16,8 @@ export function usePortalAuth() {
     setLoginError(null)
     try {
       await portalAuthApi.login(input)
-      router.push('/portal/promo-codes')
+      const role = portalAuthApi.getRole()
+      router.push(role === 'trainer' ? '/portal/trainer' : '/portal/promo-codes')
     } catch (err) {
       if (err instanceof AxiosError && err.response?.status === 401) {
         setLoginError('Email ou senha inválidos.')
