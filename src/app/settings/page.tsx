@@ -24,6 +24,14 @@ const TABS = [
 
 type TabId = typeof TABS[number]['id']
 
+const TAB_TITLES: Record<TabId, string> = {
+  whatsapp: 'WhatsApp',
+  integrations: 'Integrações',
+  plans: 'Planos',
+  consumption: 'Consumo',
+  install: 'Instalar app',
+}
+
 function SettingsContent() {
   const [activeTab, setActiveTab] = useState<TabId>('whatsapp')
   const [showSuccessModal, setShowSuccessModal] = useState(false)
@@ -56,7 +64,7 @@ function SettingsContent() {
   }, [searchParams])
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background-secondary md:flex md:items-center md:justify-center md:p-6">
       {/* Success Modal */}
       {showSuccessModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -109,32 +117,30 @@ function SettingsContent() {
         </div>
       )}
 
-      {/* Header — compact, chat-style */}
-      <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
-          <Link
-            href="/chat"
-            className="p-1.5 -ml-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-background-secondary transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <h1 className="font-display font-bold text-base text-foreground flex-1">
-            Configurações
-          </h1>
-          <button
-            onClick={logout}
-            className="p-1.5 rounded-lg text-foreground-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
-            title="Sair"
-          >
-            <LogOut className="w-4.5 h-4.5" />
-          </button>
-        </div>
-      </header>
+      {/* Panel — floating, bordered card on desktop; full-bleed on mobile */}
+      <div className="flex flex-col md:flex-row w-full h-screen md:h-[640px] md:max-h-[85vh] md:max-w-3xl bg-background md:rounded-2xl md:border md:border-border md:shadow-2xl overflow-hidden">
+        {/* Sidebar — vertical nav on desktop, horizontal scroll on mobile */}
+        <aside className="shrink-0 flex flex-col border-b border-border md:border-b-0 md:border-r md:w-56 bg-background-secondary">
+          <div className="flex items-center gap-3 h-14 px-4">
+            <Link
+              href="/chat"
+              className="p-1.5 -ml-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-background-tertiary transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+            <h1 className="font-display font-bold text-sm text-foreground flex-1">
+              Configurações
+            </h1>
+            <button
+              onClick={logout}
+              className="p-1.5 rounded-lg text-foreground-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
+              title="Sair"
+            >
+              <LogOut className="w-4.5 h-4.5" />
+            </button>
+          </div>
 
-      {/* Tabs — underline style, horizontally scrollable so labels never overlap on narrow screens */}
-      <nav className="border-b border-border bg-background">
-        <div className="max-w-2xl mx-auto px-4">
-          <div className="flex overflow-x-auto no-scrollbar">
+          <nav className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar px-2 pb-3 md:px-3 md:pb-4">
             {TABS.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
@@ -143,52 +149,54 @@ function SettingsContent() {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'relative flex-shrink-0 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors sm:flex-1',
+                    'flex items-center gap-2.5 shrink-0 md:w-full px-3 py-2 rounded-lg text-xs md:text-sm font-medium whitespace-nowrap transition-colors',
                     isActive
-                      ? 'text-foreground'
-                      : 'text-foreground-muted hover:text-foreground'
+                      ? 'bg-background-tertiary text-foreground'
+                      : 'text-foreground-muted hover:text-foreground hover:bg-background-tertiary/60'
                   )}
                 >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-xs sm:text-sm">{tab.label}</span>
-                  {isActive && (
-                    <span className="absolute bottom-0 inset-x-0 h-0.5 bg-accent rounded-full" />
-                  )}
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {tab.label}
                 </button>
               )
             })}
-          </div>
-        </div>
-      </nav>
+          </nav>
+        </aside>
 
-      {/* Content — scrollable area */}
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-2xl mx-auto px-4 py-6">
-          {activeTab === 'whatsapp' && (
-            <section className="space-y-4">
-              <div>
-                <h2 className="font-display font-bold text-lg text-foreground mb-1">
-                  Conversar no WhatsApp
-                </h2>
-                <p className="text-sm text-foreground-muted">
-                  O Runmind funciona via WhatsApp. Toque no botão pra abrir uma conversa
-                  com o coach — depois disso é só mandar áudio ou texto.
-                </p>
+        {/* Content */}
+        <div className="flex-1 flex flex-col min-w-0">
+          <div className="hidden md:flex items-center h-14 px-6 border-b border-border shrink-0">
+            <h2 className="font-display font-semibold text-sm text-foreground-muted">
+              {TAB_TITLES[activeTab]}
+            </h2>
+          </div>
+          <main className="flex-1 overflow-y-auto px-5 py-6 md:px-8">
+            {activeTab === 'whatsapp' && (
+              <section className="space-y-4">
+                <div>
+                  <h2 className="font-display font-bold text-lg text-foreground mb-1">
+                    Conversar no WhatsApp
+                  </h2>
+                  <p className="text-sm text-foreground-muted">
+                    O Runmind funciona via WhatsApp. Toque no botão pra abrir uma conversa
+                    com o coach — depois disso é só mandar áudio ou texto.
+                  </p>
+                </div>
+                <WhatsAppCTA variant="primary" showQR={true} />
+              </section>
+            )}
+            {activeTab === 'integrations' && (
+              <div className="space-y-8">
+                <WhatsAppDeviceSection />
+                <IntegrationsSection />
               </div>
-              <WhatsAppCTA variant="primary" showQR={true} />
-            </section>
-          )}
-          {activeTab === 'integrations' && (
-            <div className="space-y-8">
-              <WhatsAppDeviceSection />
-              <IntegrationsSection />
-            </div>
-          )}
-          {activeTab === 'plans' && <PlansSection />}
-          {activeTab === 'consumption' && <ConsumptionSection />}
-          {activeTab === 'install' && <InstallAppSection />}
+            )}
+            {activeTab === 'plans' && <PlansSection />}
+            {activeTab === 'consumption' && <ConsumptionSection />}
+            {activeTab === 'install' && <InstallAppSection />}
+          </main>
         </div>
-      </main>
+      </div>
     </div>
   )
 }
