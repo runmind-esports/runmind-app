@@ -294,4 +294,61 @@ backofficeApiClient.interceptors.response.use(
   (error: AxiosError) => Promise.reject(error)
 )
 
+// Portal (admin) token storage — deliberately separate keys from
+// tokenStorage above. Portal accounts (internal/portal in runmid-api) are a
+// completely different identity space from the Google/Strava consumer
+// login (runmind_access_token) and must never collide if the same browser
+// is used for both.
+const PORTAL_ACCESS_TOKEN_KEY = 'runmind_portal_access_token'
+
+export const portalTokenStorage = {
+  getAccessToken: () => {
+    if (typeof window === 'undefined') return null
+    return localStorage.getItem(PORTAL_ACCESS_TOKEN_KEY)
+  },
+  setAccessToken: (accessToken: string) => {
+    if (typeof window === 'undefined') return
+    localStorage.setItem(PORTAL_ACCESS_TOKEN_KEY, accessToken)
+  },
+  clearAccessToken: () => {
+    if (typeof window === 'undefined') return
+    localStorage.removeItem(PORTAL_ACCESS_TOKEN_KEY)
+  },
+}
+
+// API client for the RunMind portal (admin). No refresh flow -- the portal
+// token is long-lived (7 days, minted by POST /api/v1/portal/auth/login)
+// and this is an internal tool used occasionally by 1-2 operators; a 401
+// just clears the token and sends them back to /portal/login.
+export const portalApiClient = axios.create({
+  baseURL: RUNMID_API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
+portalApiClient.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const token = portalTokenStorage.getAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  (error) => Promise.reject(error)
+)
+
+portalApiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      portalTokenStorage.clearAccessToken()
+      if (typeof window !== 'undefined') {
+        window.location.href = '/portal/login'
+      }
+    }
+    return Promise.reject(error)
+  }
+)
+
 export default apiClient
