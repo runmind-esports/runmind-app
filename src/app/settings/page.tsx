@@ -131,10 +131,10 @@ function SettingsContent() {
         </div>
       </header>
 
-      {/* Tabs — underline style, full-width on mobile */}
+      {/* Tabs — underline style, horizontally scrollable so labels never overlap on narrow screens */}
       <nav className="border-b border-border bg-background">
         <div className="max-w-2xl mx-auto px-4">
-          <div className="flex">
+          <div className="flex overflow-x-auto no-scrollbar">
             {TABS.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
@@ -143,15 +143,14 @@ function SettingsContent() {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'relative flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors',
+                    'relative flex-shrink-0 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors sm:flex-1',
                     isActive
                       ? 'text-foreground'
                       : 'text-foreground-muted hover:text-foreground'
                   )}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden text-xs">{tab.label}</span>
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-xs sm:text-sm">{tab.label}</span>
                   {isActive && (
                     <span className="absolute bottom-0 inset-x-0 h-0.5 bg-accent rounded-full" />
                   )}
