@@ -18,11 +18,11 @@ export function useSubscription() {
 
   const plans: SubscriptionPlan[] = plansData?.plans || []
 
-  const checkout = async (planId: string) => {
+  const checkout = async (planId: string, promoCode?: string) => {
     setIsCheckingOut(true)
     setError(null)
     try {
-      const { url } = await subscriptionApi.checkout(planId)
+      const { url } = await subscriptionApi.checkout(planId, promoCode)
       window.location.href = url
     } catch (err) {
       console.error('Error creating checkout session:', err)

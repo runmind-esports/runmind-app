@@ -7,8 +7,8 @@ export const subscriptionApi = {
     return response.data
   },
 
-  async checkout(planId: string): Promise<CheckoutResponse> {
-    const response = await runmidApiClient.post<CheckoutResponse>('/api/v1/subscription/checkout', { planId })
+  async checkout(planId: string, promoCode?: string): Promise<CheckoutResponse> {
+    const response = await runmidApiClient.post<CheckoutResponse>('/api/v1/subscription/checkout', { planId, promoCode })
     return response.data
   },
 

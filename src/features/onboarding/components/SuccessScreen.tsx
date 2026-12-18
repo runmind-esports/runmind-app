@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import { getTranslations } from '../i18n/translations'
 import { WhatsAppCTA } from '@/features/whatsapp-cta'
+import { PromoCodeInput } from '@/features/promoCode'
 
 export function SuccessScreen() {
   const t = getTranslations()
@@ -14,7 +15,7 @@ export function SuccessScreen() {
       <div className="max-w-lg mx-auto px-6 py-8 lg:px-8 lg:py-12 flex flex-col items-center justify-center min-h-screen text-center">
         {/* Animated check circle */}
         <div className="relative w-20 h-20 mb-6">
-          <div className="absolute inset-0 rounded-full bg-[#00F048]/10 motion-safe:animate-fade-in-up" />
+          <div className="absolute inset-0 rounded-full bg-[#00DB4D]/10 motion-safe:animate-fade-in-up" />
           <svg
             viewBox="0 0 96 96"
             className="w-20 h-20"
@@ -23,14 +24,14 @@ export function SuccessScreen() {
             <circle
               cx="48" cy="48" r="44"
               fill="none"
-              stroke="#00F048"
+              stroke="#00DB4D"
               strokeWidth="3"
               className="motion-safe:animate-fade-in-up"
             />
             <path
               d="M28 50 L42 64 L68 34"
               fill="none"
-              stroke="#00F048"
+              stroke="#00DB4D"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -53,6 +54,8 @@ export function SuccessScreen() {
           </p>
           <WhatsAppCTA variant="primary" showQR={true} />
         </div>
+
+        <PromoCodeInput mode="pending" className="mt-6" />
 
         <button
           onClick={() => router.push('/chat')}

@@ -1,9 +1,10 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, Zap, Loader2, ExternalLink } from 'lucide-react'
 import { useSubscription, useUserTier } from '@/features/subscription'
 import type { BillingInterval, SubscriptionPlan } from '@/features/subscription'
+import { PromoCodeInput } from '@/features/promoCode'
 
 function formatCurrency(amountInCentavos: number): string {
   return (amountInCentavos / 100).toLocaleString('pt-BR', {
@@ -71,6 +72,9 @@ export function PlansSection() {
     () => premiumPlans.find((p) => p.highlighted) ?? premiumPlans.find((p) => p.interval === 'monthly') ?? premiumPlans[0],
     [premiumPlans],
   )
+
+  const [promoCode, setPromoCode] = useState<string | null>(null)
+  const handleCheckout = (planId: string) => checkout(planId, promoCode ?? undefined)
 
   if (isLoading) {
     return (
@@ -148,9 +152,16 @@ export function PlansSection() {
             </p>
           </div>
 
+          <PromoCodeInput
+            tier={showPremiumUpgrade ? 'premium' : 'pro'}
+            mode="validate"
+            onApplied={setPromoCode}
+            className="mb-1"
+          />
+
           {showPremiumUpgrade ? (
             <div className="max-w-sm">
-              <PremiumUpgradeCard plan={premiumPlan} isBusy={isBusy} onCheckout={checkout} />
+              <PremiumUpgradeCard plan={premiumPlan} isBusy={isBusy} onCheckout={handleCheckout} />
             </div>
           ) : (
             <div className={`grid sm:grid-cols-2 ${gridCols} gap-3`}>
@@ -164,7 +175,7 @@ export function PlansSection() {
                   userTier={userTier}
                   userInterval={userInterval}
                   isBusy={isBusy}
-                  onCheckout={checkout}
+                  onCheckout={handleCheckout}
                 />
               ))}
             </div>
@@ -247,9 +258,9 @@ function PremiumUpgradeCard({
     plan.interval === 'yearly' ? '/ano' : plan.interval === 'semestral' ? '/semestre' : '/mês'
 
   return (
-    <div className="relative p-5 rounded-2xl border border-[#00F048]/30 bg-background flex flex-col">
+    <div className="relative p-5 rounded-2xl border border-[#00DB4D]/30 bg-background flex flex-col">
       <div className="mb-4">
-        <span className="inline-block mb-2 px-2 py-0.5 bg-[#00F048] text-[#14162E] text-[10px] font-bold rounded-full tracking-wide uppercase">
+        <span className="inline-block mb-2 px-2 py-0.5 bg-[#00DB4D] text-[#14162E] text-[10px] font-bold rounded-full tracking-wide uppercase">
           Upgrade
         </span>
         <h3 className="font-display font-semibold text-sm text-foreground tracking-tight">
@@ -281,7 +292,7 @@ function PremiumUpgradeCard({
       <button
         onClick={handleClick}
         disabled={isBusy}
-        className="w-full px-4 py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors bg-[#00F048] text-[#14162E] hover:bg-[#00F048]/90 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full px-4 py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors bg-[#00DB4D] text-[#14162E] hover:bg-[#00DB4D]/90 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
         Fazer upgrade pro Premium
@@ -346,7 +357,7 @@ function ProVariantCard({
   return (
     <div
       className={`relative p-5 rounded-2xl border transition-all duration-200 flex flex-col ${
-        highlighted ? 'border-[#00F048]/30 bg-background' : 'border-border bg-background'
+        highlighted ? 'border-[#00DB4D]/30 bg-background' : 'border-border bg-background'
       }`}
     >
       <div className="mb-4">
@@ -355,7 +366,7 @@ function ProVariantCard({
             isCurrentVariant
               ? 'bg-accent/15 text-accent'
               : highlighted
-                ? 'bg-[#00F048] text-[#14162E]'
+                ? 'bg-[#00DB4D] text-[#14162E]'
                 : 'bg-background-tertiary text-foreground-muted'
           }`}
         >
@@ -404,7 +415,7 @@ function ProVariantCard({
         disabled={isBusy || isCurrentVariant}
         className={`w-full px-4 py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
           highlighted
-            ? 'bg-[#00F048] text-[#14162E] hover:bg-[#00F048]/90'
+            ? 'bg-[#00DB4D] text-[#14162E] hover:bg-[#00DB4D]/90'
             : 'bg-background-tertiary text-foreground hover:bg-background-tertiary/80'
         } disabled:opacity-50 disabled:cursor-not-allowed`}
       >
