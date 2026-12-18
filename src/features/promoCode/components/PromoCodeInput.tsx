@@ -16,8 +16,11 @@ interface PromoCodeInputProps {
 }
 
 function formatDiscount(result: PromoCodeValidation): string {
-  if (result.discountType === 'percent') return `${result.discountValue}% de desconto`
-  return `R$ ${(result.discountValue / 100).toFixed(2).replace('.', ',')} de desconto`
+  const amount =
+    result.discountType === 'percent'
+      ? `${result.discountValue}%`
+      : `R$ ${(result.discountValue / 100).toFixed(2).replace('.', ',')}`
+  return `${amount} de desconto no plano assinado`
 }
 
 export function PromoCodeInput({ tier, mode = 'validate', onApplied, className }: PromoCodeInputProps) {
@@ -72,7 +75,6 @@ export function PromoCodeInput({ tier, mode = 'validate', onApplied, className }
         <p className="flex items-center gap-1.5 mt-2 text-xs font-bold text-accent">
           <Check className="w-3.5 h-3.5" />
           {formatDiscount(result)}
-          {result.description ? ` — ${result.description}` : ''}
         </p>
       )}
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
