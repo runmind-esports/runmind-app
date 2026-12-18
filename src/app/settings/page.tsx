@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Link2, CreditCard, Zap, CheckCircle2, X, LogOut, MessageCircle, Download } from 'lucide-react'
+import { ArrowLeft, Link2, CreditCard, Zap, CheckCircle2, X, LogOut, MessageCircle, Download, UserCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { IntegrationsSection } from '@/features/settings/components/IntegrationsSection'
 import { PlansSection } from '@/features/settings/components/PlansSection'
@@ -13,6 +13,7 @@ import { useUserTier } from '@/features/subscription'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { WhatsAppCTA } from '@/features/whatsapp-cta'
 import { WhatsAppDeviceSection } from '@/features/whatsapp-device'
+import { DeleteAccountSection } from '@/features/account'
 
 const TABS = [
   { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
@@ -20,6 +21,7 @@ const TABS = [
   { id: 'plans', label: 'Planos', icon: CreditCard },
   { id: 'consumption', label: 'Consumo', icon: Zap },
   { id: 'install', label: 'Instalar', icon: Download },
+  { id: 'account', label: 'Conta', icon: UserCircle },
 ] as const
 
 type TabId = typeof TABS[number]['id']
@@ -30,6 +32,7 @@ const TAB_TITLES: Record<TabId, string> = {
   plans: 'Planos',
   consumption: 'Consumo',
   install: 'Instalar app',
+  account: 'Conta',
 }
 
 function SettingsContent() {
@@ -59,6 +62,15 @@ function SettingsContent() {
     // same param to auto-retry the unlink call; it also strips the param.
     if (searchParams.get('retry_unlink') === '1') {
       setActiveTab('integrations')
+    }
+
+    // Account-deletion re-auth retry: user completed a fresh
+    // Google/Strava login after a REAUTH_REQUIRED response and landed
+    // back here via /settings?retry_delete_account=1. The "account" tab
+    // hosts DeleteAccountSection, which reads this same param to
+    // auto-retry the delete call; it also strips the param.
+    if (searchParams.get('retry_delete_account') === '1') {
+      setActiveTab('account')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
@@ -194,6 +206,7 @@ function SettingsContent() {
             {activeTab === 'plans' && <PlansSection />}
             {activeTab === 'consumption' && <ConsumptionSection />}
             {activeTab === 'install' && <InstallAppSection />}
+            {activeTab === 'account' && <DeleteAccountSection />}
           </main>
         </div>
       </div>

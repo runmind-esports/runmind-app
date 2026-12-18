@@ -7,6 +7,7 @@ import { validateOAuthState, clearOAuthState } from '@/features/strava/utils/oau
 import { authApi } from '@/features/auth/services/authApi'
 import { tokenStorage, runmidApiClient } from '@/shared/lib/apiClient'
 import { WHATSAPP_PENDING_UNLINK_KEY } from '@/features/whatsapp-device'
+import { ACCOUNT_DELETE_PENDING_KEY } from '@/features/account'
 
 function RunmindLogo() {
   return <img src="/brand/runmind-logo.svg" alt="Runmind" width={40} height={40} />
@@ -78,6 +79,9 @@ function StravaCallbackContent() {
       const pendingUnlink =
         typeof window !== 'undefined' &&
         sessionStorage.getItem(WHATSAPP_PENDING_UNLINK_KEY) === '1'
+      const pendingDeleteAccount =
+        typeof window !== 'undefined' &&
+        sessionStorage.getItem(ACCOUNT_DELETE_PENDING_KEY) === '1'
 
       try {
         if (isLoggedIn) {
@@ -97,6 +101,14 @@ function StravaCallbackContent() {
             sessionStorage.removeItem(WHATSAPP_PENDING_UNLINK_KEY)
             setTimeout(() => {
               router.replace('/settings?retry_unlink=1')
+            }, 1500)
+            return
+          }
+
+          if (pendingDeleteAccount) {
+            sessionStorage.removeItem(ACCOUNT_DELETE_PENDING_KEY)
+            setTimeout(() => {
+              router.replace('/settings?retry_delete_account=1')
             }, 1500)
             return
           }

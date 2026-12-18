@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { authApi } from '@/features/auth/services/authApi'
 import { googleHealthApi } from '@/features/google-health/services/googleHealthApi'
 import { WHATSAPP_PENDING_UNLINK_KEY } from '@/features/whatsapp-device'
+import { ACCOUNT_DELETE_PENDING_KEY } from '@/features/account'
 
 function RunmindLogo() {
   return <img src="/brand/runmind-logo.svg" alt="Runmind" width={40} height={40} />
@@ -63,6 +64,15 @@ function GoogleCallbackContent() {
         if (sessionStorage.getItem(WHATSAPP_PENDING_UNLINK_KEY) === '1') {
           sessionStorage.removeItem(WHATSAPP_PENDING_UNLINK_KEY)
           router.replace('/settings?retry_unlink=1')
+          return
+        }
+
+        // Account-deletion re-auth retry: same pattern as the WhatsApp
+        // unlink branch above, triggered by DeleteAccountModal's
+        // "Continuar com Google" button after a REAUTH_REQUIRED response.
+        if (sessionStorage.getItem(ACCOUNT_DELETE_PENDING_KEY) === '1') {
+          sessionStorage.removeItem(ACCOUNT_DELETE_PENDING_KEY)
+          router.replace('/settings?retry_delete_account=1')
           return
         }
 
