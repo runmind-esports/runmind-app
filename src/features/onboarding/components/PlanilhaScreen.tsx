@@ -31,8 +31,8 @@ export function PlanilhaScreen() {
         </div>
 
         {/* Celebration icon */}
-        <div className="w-20 h-20 bg-[#00F048]/10 rounded-full flex items-center justify-center mb-6">
-          <CheckCircle className="w-10 h-10 text-[#00F048]" />
+        <div className="w-20 h-20 bg-[#00DB4D]/10 rounded-full flex items-center justify-center mb-6">
+          <CheckCircle className="w-10 h-10 text-[#00DB4D]" />
         </div>
 
         {/* Heading */}
@@ -49,7 +49,7 @@ export function PlanilhaScreen() {
         <button
           onClick={download}
           disabled={status === 'loading'}
-          className="w-full py-4 bg-[#00F048] text-[#14162E] font-semibold rounded-2xl mb-4 flex items-center justify-center gap-2 hover:bg-[#00D840] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-4 bg-[#00DB4D] text-[#14162E] font-semibold rounded-2xl mb-4 flex items-center justify-center gap-2 hover:bg-[#00D840] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {status === 'loading' ? (
             t.planilha.loading

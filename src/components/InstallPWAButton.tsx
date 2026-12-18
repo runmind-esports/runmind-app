@@ -36,8 +36,8 @@ export function InstallPWAButton() {
         aria-label="Instalar app Runmind"
         className="fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-[#14162E] pl-2 pr-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_28px_rgba(20,22,46,0.3)] transition-all hover:-translate-y-0.5 hover:bg-[#252952]"
       >
-        <span className="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#00F048] text-[#14162E]">
-          <span className="absolute inset-0 rounded-full bg-[#00F048] animate-ping opacity-60" />
+        <span className="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#00DB4D] text-[#14162E]">
+          <span className="absolute inset-0 rounded-full bg-[#00DB4D] animate-ping opacity-60" />
           <DownloadArrow />
         </span>
         Instalar app
@@ -96,7 +96,7 @@ function IOSInstructionsModal({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-full bg-[#00F048] text-[#14162E] font-bold px-6 py-3 transition-all hover:-translate-y-0.5"
+          className="w-full rounded-full bg-[#00DB4D] text-[#14162E] font-bold px-6 py-3 transition-all hover:-translate-y-0.5"
         >
           Entendi
         </button>

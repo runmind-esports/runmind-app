@@ -16,7 +16,7 @@ export interface InitTokenResponse {
 
 /**
  * Visual variant for <WhatsAppCTAButton /> / <WhatsAppCTA />.
- * - primary: brand accent (#00F048 green), used on success-page hero CTAs
+ * - primary: brand accent (#00DB4D green), used on success-page hero CTAs
  * - secondary: muted background-tertiary, used in dense layouts / modals
  */
 export type WhatsAppCTAVariant = 'primary' | 'secondary'

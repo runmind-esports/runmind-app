@@ -62,8 +62,8 @@ export function AuthLayout({
         <div className="absolute inset-0 bg-gradient-to-t from-[#14162E] via-[#14162E]/80 to-[#14162E]/60" />
 
         {/* Glow effects */}
-        <div className="absolute top-[-200px] left-[-200px] w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(0,240,72,0.12)_0%,transparent_70%)] pointer-events-none" />
-        <div className="absolute bottom-[-150px] right-[-150px] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(0,240,72,0.08)_0%,transparent_70%)] pointer-events-none" />
+        <div className="absolute top-[-200px] left-[-200px] w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(0,219,77,0.12)_0%,transparent_70%)] pointer-events-none" />
+        <div className="absolute bottom-[-150px] right-[-150px] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(0,219,77,0.08)_0%,transparent_70%)] pointer-events-none" />
 
         {/* Logo */}
         <Link href="/" className="relative z-10 flex items-center gap-2">
@@ -76,9 +76,9 @@ export function AuthLayout({
         {/* Main content */}
         <div className="relative z-10 max-w-[420px]">
           {/* Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[rgba(0,240,72,0.12)] border border-[rgba(0,240,72,0.25)] rounded-full mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00F048] animate-pulse" />
-            <span className="text-[11px] font-semibold tracking-[0.06em] text-[#00F048] uppercase">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[rgba(0,219,77,0.12)] border border-[rgba(0,219,77,0.25)] rounded-full mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00DB4D] animate-pulse" />
+            <span className="text-[11px] font-semibold tracking-[0.06em] text-[#00DB4D] uppercase">
               {badge}
             </span>
           </div>
@@ -100,12 +100,12 @@ export function AuthLayout({
                 <div
                   key={index}
                   className={`flex-1 bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.08)] rounded-xl p-4 ${
-                    stat.highlight ? 'border-[rgba(0,240,72,0.3)]' : ''
+                    stat.highlight ? 'border-[rgba(0,219,77,0.3)]' : ''
                   }`}
                 >
                   <div className="flex items-baseline gap-0.5 mb-1">
                     <span className={`font-['Poppins',sans-serif] font-bold text-[22px] tracking-tight ${
-                      stat.highlight ? 'text-[#00F048]' : 'text-white'
+                      stat.highlight ? 'text-[#00DB4D]' : 'text-white'
                     }`}>
                       {stat.value}
                     </span>
@@ -124,8 +124,8 @@ export function AuthLayout({
             <div className="space-y-3 mb-8">
               {steps.map((step, index) => (
                 <div key={index} className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-[rgba(0,240,72,0.15)] border border-[rgba(0,240,72,0.3)] flex items-center justify-center">
-                    <span className="text-[11px] font-bold text-[#00F048]">{index + 1}</span>
+                  <div className="w-6 h-6 rounded-full bg-[rgba(0,219,77,0.15)] border border-[rgba(0,219,77,0.3)] flex items-center justify-center">
+                    <span className="text-[11px] font-bold text-[#00DB4D]">{index + 1}</span>
                   </div>
                   <span className="text-[13.5px] text-[rgba(255,255,255,0.85)]">{step}</span>
                 </div>
@@ -141,7 +141,7 @@ export function AuthLayout({
                   key={index}
                   className="flex items-center gap-3.5 bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.06)] rounded-xl p-3.5"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-[rgba(0,240,72,0.1)] border border-[rgba(0,240,72,0.2)] flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.2)] flex items-center justify-center flex-shrink-0">
                     {card.icon}
                   </div>
                   <div>
@@ -161,8 +161,8 @@ export function AuthLayout({
                 dangerouslySetInnerHTML={{ __html: testimonial.text }}
               />
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[rgba(0,240,72,0.15)] border border-[rgba(0,240,72,0.3)] flex items-center justify-center">
-                  <span className="text-[13px] font-bold text-[#00F048]">{testimonial.initial}</span>
+                <div className="w-9 h-9 rounded-full bg-[rgba(0,219,77,0.15)] border border-[rgba(0,219,77,0.3)] flex items-center justify-center">
+                  <span className="text-[13px] font-bold text-[#00DB4D]">{testimonial.initial}</span>
                 </div>
                 <div>
                   <div className="text-[13px] font-semibold text-white">{testimonial.name}</div>
@@ -193,7 +193,7 @@ export function AuthLayout({
           />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-white" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-display font-bold text-[32px] text-white tracking-tight drop-shadow-lg"><span className="text-[#00F048]">R</span>unmind</span>
+            <span className="font-display font-bold text-[32px] text-white tracking-tight drop-shadow-lg"><span className="text-[#00DB4D]">R</span>unmind</span>
           </div>
         </div>
 

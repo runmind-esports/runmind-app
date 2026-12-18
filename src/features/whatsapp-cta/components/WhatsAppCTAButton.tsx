@@ -30,7 +30,7 @@ export function WhatsAppCTAButton({
   className,
 }: WhatsAppCTAButtonProps) {
   const primaryStyles =
-    'bg-[#00F048] text-[#14162E] hover:bg-[#00F048]/90'
+    'bg-[#00DB4D] text-[#14162E] hover:bg-[#00DB4D]/90'
   const secondaryStyles =
     'bg-background-tertiary text-foreground hover:bg-background-tertiary/80'
 

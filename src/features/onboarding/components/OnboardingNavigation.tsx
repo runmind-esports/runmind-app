@@ -45,8 +45,8 @@ export function OnboardingNavigation({
           disabled={!canProceed || isSubmitting}
           className={`rounded-xl py-4 font-bold font-display text-sm tracking-tight min-w-[160px] transition-all ${
             !canProceed || isSubmitting
-              ? 'bg-[#00F048]/50 text-[#14162E]/50 cursor-not-allowed'
-              : 'bg-[#00F048] text-[#14162E] hover:-translate-y-px hover:shadow-lg active:motion-safe:animate-button-press'
+              ? 'bg-[#00DB4D]/50 text-[#14162E]/50 cursor-not-allowed'
+              : 'bg-[#00DB4D] text-[#14162E] hover:-translate-y-px hover:shadow-lg active:motion-safe:animate-button-press'
           }`}
         >
           {isSubmitting ? t.states.submitting : t.navigation.submit}

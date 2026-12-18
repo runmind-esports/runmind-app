@@ -57,7 +57,7 @@ function WhatsAppIcon({ size = 18, color = '#14162E' }: { size?: number; color?:
 
 // Star icon
 function StarIcon() {
-  return <span className="text-[#00F048] text-sm">★</span>
+  return <span className="text-[#00DB4D] text-sm">★</span>
 }
 
 // Feature Card Component
@@ -84,7 +84,7 @@ function FeatureCard({
         <p className="text-sm leading-relaxed text-white/45 mb-5">{description}</p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 rounded-full bg-[#00F048] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,240,72,0.35)] hover:-translate-y-0.5"
+          className="inline-flex items-center gap-2 rounded-full bg-[#00DB4D] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5"
         >
           Comece seu treino de elite agora
           <ArrowIcon color="#14162E" />
@@ -95,8 +95,8 @@ function FeatureCard({
 
   return (
     <div className="group relative overflow-hidden bg-white p-6 sm:p-8 lg:p-10 transition-all hover:-translate-y-1">
-      <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#00F048] transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
-      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] transition-all group-hover:bg-[rgba(0,240,72,0.1)] group-hover:border-[rgba(0,240,72,0.3)]">
+      <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#00DB4D] transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
+      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] transition-all group-hover:bg-[rgba(0,219,77,0.1)] group-hover:border-[rgba(0,219,77,0.3)]">
         {icon}
       </div>
       <h3 className="mb-2 font-display text-[17px] font-bold text-[#14162E]">{title}</h3>
@@ -138,8 +138,8 @@ function PricingCard({
     }`}>
       <span className={`inline-block mb-5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase ${
         featured
-          ? 'bg-[rgba(0,240,72,0.15)] text-[#00F048] border border-[rgba(0,240,72,0.3)]'
-          : 'bg-[rgba(0,240,72,0.1)] text-[#14162E] border border-[rgba(0,240,72,0.3)]'
+          ? 'bg-[rgba(0,219,77,0.15)] text-[#00DB4D] border border-[rgba(0,219,77,0.3)]'
+          : 'bg-[rgba(0,219,77,0.1)] text-[#14162E] border border-[rgba(0,219,77,0.3)]'
       }`}>
         {badge}
       </span>
@@ -159,10 +159,10 @@ function PricingCard({
           }`}>
             <div className={`w-[18px] h-[18px] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
               feature.included
-                ? (featured ? 'bg-[rgba(0,240,72,0.15)] border border-[rgba(0,240,72,0.3)]' : 'bg-[rgba(0,240,72,0.1)] border border-[rgba(0,240,72,0.3)]')
+                ? (featured ? 'bg-[rgba(0,219,77,0.15)] border border-[rgba(0,219,77,0.3)]' : 'bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)]')
                 : 'bg-[rgba(0,0,0,0.04)] border border-[rgba(20,22,46,0.08)]'
             }`}>
-              {feature.included ? <CheckIcon color={featured ? '#00F048' : '#14162E'} /> : <XIcon />}
+              {feature.included ? <CheckIcon color={featured ? '#00DB4D' : '#14162E'} /> : <XIcon />}
             </div>
             {feature.text}
           </li>
@@ -199,7 +199,7 @@ function TestimonialCard({
   gradientTo: string
 }) {
   return (
-    <div className="bg-white/[0.04] border border-white/[0.07] rounded-2xl p-5 sm:p-6 lg:p-8 transition-all hover:border-[rgba(0,240,72,0.25)]">
+    <div className="bg-white/[0.04] border border-white/[0.07] rounded-2xl p-5 sm:p-6 lg:p-8 transition-all hover:border-[rgba(0,219,77,0.25)]">
       <div className="flex gap-1 mb-4">
         {[...Array(5)].map((_, i) => (
           <StarIcon key={i} />
@@ -233,7 +233,7 @@ function FAQItem({
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] overflow-hidden transition-all hover:border-[rgba(0,240,72,0.3)]">
+    <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] overflow-hidden transition-all hover:border-[rgba(0,219,77,0.3)]">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between gap-4 text-left px-5 sm:px-7 py-5 sm:py-6"
@@ -387,7 +387,7 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="relative min-h-dvh pt-[68px] overflow-hidden bg-white">
         {/* Background Effects */}
-        <div className="absolute -top-[120px] -right-20 w-[700px] h-[700px] rounded-full bg-[radial-gradient(circle,rgba(0,240,72,0.07)_0%,transparent_70%)] pointer-events-none" />
+        <div className="absolute -top-[120px] -right-20 w-[700px] h-[700px] rounded-full bg-[radial-gradient(circle,rgba(0,219,77,0.07)_0%,transparent_70%)] pointer-events-none" />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -402,10 +402,10 @@ export default function LandingPage() {
             {/* Left Content */}
             <div className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
               {/* Badge */}
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 pl-2 bg-[rgba(0,240,72,0.1)] border border-[rgba(0,240,72,0.3)] rounded-full mb-5 sm:mb-7">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 pl-2 bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)] rounded-full mb-5 sm:mb-7">
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00F048] opacity-75"></span>
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#00F048]"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00DB4D] opacity-75"></span>
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#00DB4D]"></span>
                 </span>
                 <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.15em] sm:tracking-[0.18em] uppercase text-[#14162E]">
                   100% no WhatsApp · sem app pra baixar
@@ -414,7 +414,7 @@ export default function LandingPage() {
 
               {/* Title */}
               <h1 className="font-display font-extrabold text-[32px] sm:text-[42px] lg:text-[clamp(42px,5vw,64px)] leading-[1.1] sm:leading-[1.05] tracking-tight mb-5 sm:mb-6">
-                Seu coach de corrida no <span className="text-[#00F048]">WhatsApp</span>.
+                Seu coach de corrida no <span className="text-[#00DB4D]">WhatsApp</span>.
               </h1>
 
               {/* Subtitle */}
@@ -426,7 +426,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5 items-stretch sm:items-center">
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#00F048] px-6 sm:px-8 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-bold text-[#14162E] transition-all shadow-[0_4px_20px_rgba(0,240,72,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,240,72,0.45)]"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#00DB4D] px-6 sm:px-8 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-bold text-[#14162E] transition-all shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,219,77,0.45)]"
                 >
                   <WhatsAppIcon size={18} />
                   Conversar no WhatsApp
@@ -450,7 +450,7 @@ export default function LandingPage() {
             {/* Right Content - Phone Mockup */}
             <div className={`flex justify-center items-center relative transition-all duration-700 delay-150 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
               {/* Glow */}
-              <div className="absolute w-72 sm:w-80 h-[360px] sm:h-[400px] bg-[radial-gradient(ellipse,rgba(0,240,72,0.12)_0%,transparent_70%)] rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="absolute w-72 sm:w-80 h-[360px] sm:h-[400px] bg-[radial-gradient(ellipse,rgba(0,219,77,0.12)_0%,transparent_70%)] rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
 
               {/* Float Card Left */}
               <div className="hidden sm:block absolute -left-4 lg:-left-16 top-[30%] bg-white rounded-[14px] p-3 lg:p-4 shadow-[0_8px_32px_rgba(20,22,46,0.12)] border border-[rgba(20,22,46,0.08)] animate-float z-10">
@@ -479,13 +479,13 @@ export default function LandingPage() {
 
                 {/* WhatsApp-style header */}
                 <div className="bg-[#0B1416] px-4 py-3 flex items-center gap-3 border-b border-white/[0.04]">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00F048] to-[#00B836] flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00DB4D] to-[#00B836] flex items-center justify-center flex-shrink-0">
                     <RunmindLogo size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-[13px] text-white leading-tight">Runmind Coach</div>
-                    <div className="flex items-center gap-1 text-[10px] text-[#00F048]/80 leading-tight mt-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#00F048]" />
+                    <div className="flex items-center gap-1 text-[10px] text-[#00DB4D]/80 leading-tight mt-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#00DB4D]" />
                       online
                     </div>
                   </div>
@@ -502,7 +502,7 @@ export default function LandingPage() {
 
                     {/* Bot reply */}
                     <div className="self-start max-w-[85%] px-3 py-2 bg-[#1F2C32] text-white/90 text-[11px] leading-relaxed rounded-lg rounded-bl-sm shadow-sm">
-                      <span className="text-[#00F048] font-semibold">📊 Passos da Semana</span>
+                      <span className="text-[#00DB4D] font-semibold">📊 Passos da Semana</span>
                       <br />
                       Você fez <strong className="text-white">47.382 passos</strong> essa semana ✨
                       <div className="grid grid-cols-2 gap-1 mt-1.5 text-[10px]">
@@ -530,7 +530,7 @@ export default function LandingPage() {
                         </div>
                         <div className="bg-[#0E1A1F] rounded p-1.5">
                           <div className="text-[8px] uppercase tracking-wider text-white/50">Duração</div>
-                          <div className="font-bold text-[#00F048] text-sm">~42<span className="text-[9px] text-white/40">min</span></div>
+                          <div className="font-bold text-[#00DB4D] text-sm">~42<span className="text-[9px] text-white/40">min</span></div>
                         </div>
                       </div>
                       <span className="block text-[8.5px] text-white/55 text-right mt-1.5">15:43</span>
@@ -561,7 +561,7 @@ export default function LandingPage() {
           {[...tickerItems, ...tickerItems].map((item, i) => (
             <span key={i} className="px-9 text-[11px] font-bold tracking-[0.28em] uppercase text-white/35">
               {item}
-              <span className="text-[#00F048]/60 px-1">·</span>
+              <span className="text-[#00DB4D]/60 px-1">·</span>
             </span>
           ))}
         </div>
@@ -572,7 +572,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="mb-10 sm:mb-14">
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
-              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <div className="w-5 h-0.5 bg-[#00DB4D] rounded-full" />
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Funcionalidades</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1] mb-3">
@@ -616,7 +616,7 @@ export default function LandingPage() {
             </div>
             <div className="rounded-br-2xl overflow-hidden sm:col-span-1 lg:col-span-2">
               <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3 L14 9 L21 10 L16 15 L17.5 22 L11 18.5 L4.5 22 L6 15 L1 10 L8 9 Z" stroke="#00F048" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3 L14 9 L21 10 L16 15 L17.5 22 L11 18.5 L4.5 22 L6 15 L1 10 L8 9 Z" stroke="#00DB4D" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                 title="Pronto para correr?"
                 description="Comece grátis agora e converse com seu coach no WhatsApp em menos de 2 minutos."
                 variant="cta"
@@ -631,7 +631,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="mb-10 sm:mb-14">
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
-              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <div className="w-5 h-0.5 bg-[#00DB4D] rounded-full" />
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Como funciona</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1] mb-3">
@@ -654,7 +654,7 @@ export default function LandingPage() {
                 >
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-display font-bold text-[13px] transition-all ${
                     activeStep === step.num
-                      ? 'bg-[#00F048] text-[#14162E] shadow-[0_0_0_4px_rgba(0,240,72,0.15)]'
+                      ? 'bg-[#00DB4D] text-[#14162E] shadow-[0_0_0_4px_rgba(0,219,77,0.15)]'
                       : 'bg-[rgba(20,22,46,0.06)] border-[1.5px] border-[rgba(20,22,46,0.08)] text-[#A8ADBE]'
                   }`}>
                     {step.num}
@@ -688,7 +688,7 @@ export default function LandingPage() {
                       {kpi.value}
                       <span className="text-[10px] sm:text-[13px] font-light text-white/35 ml-0.5">{kpi.unit}</span>
                     </div>
-                    <div className={`text-[9px] sm:text-[10px] font-semibold ${kpi.muted ? 'text-white/30' : 'text-[#00F048]'}`}>{kpi.change}</div>
+                    <div className={`text-[9px] sm:text-[10px] font-semibold ${kpi.muted ? 'text-white/30' : 'text-[#00DB4D]'}`}>{kpi.change}</div>
                   </div>
                 ))}
               </div>
@@ -709,26 +709,26 @@ export default function LandingPage() {
                     <div key={bar.label} className="flex-1 flex flex-col items-center gap-1 sm:gap-1.5">
                       <div
                         className={`w-full rounded-t-sm transition-colors ${
-                          bar.today ? 'bg-[rgba(0,240,72,0.4)]' : bar.active ? 'bg-[#00F048]' : 'bg-white/[0.08]'
+                          bar.today ? 'bg-[rgba(0,219,77,0.4)]' : bar.active ? 'bg-[#00DB4D]' : 'bg-white/[0.08]'
                         } ${bar.dim ? 'opacity-30' : ''}`}
                         style={{ height: `${bar.h}%` }}
                       />
-                      <span className={`text-[7px] sm:text-[8px] font-semibold tracking-[0.05em] ${bar.today ? 'text-[rgba(0,240,72,0.6)]' : 'text-white/20'}`}>{bar.label}</span>
+                      <span className={`text-[7px] sm:text-[8px] font-semibold tracking-[0.05em] ${bar.today ? 'text-[rgba(0,219,77,0.6)]' : 'text-white/20'}`}>{bar.label}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* AI Insight */}
-              <div className="mx-3 sm:mx-4 mb-3 sm:mb-4 bg-[rgba(0,240,72,0.08)] border border-[rgba(0,240,72,0.18)] rounded-lg sm:rounded-xl p-3 sm:p-4 flex gap-2.5 sm:gap-3 items-start">
-                <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-lg bg-[rgba(0,240,72,0.15)] flex items-center justify-center flex-shrink-0">
+              <div className="mx-3 sm:mx-4 mb-3 sm:mb-4 bg-[rgba(0,219,77,0.08)] border border-[rgba(0,219,77,0.18)] rounded-lg sm:rounded-xl p-3 sm:p-4 flex gap-2.5 sm:gap-3 items-start">
+                <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-lg bg-[rgba(0,219,77,0.15)] flex items-center justify-center flex-shrink-0">
                   <svg width="12" height="12" viewBox="0 0 14 14" fill="none" className="sm:w-[14px] sm:h-[14px]">
-                    <circle cx="7" cy="5" r="2.5" stroke="#00F048" strokeWidth="1.5"/>
-                    <path d="M2.5 13 C2.5 10 4.5 8.5 7 8.5 C9.5 8.5 11.5 10 11.5 13" stroke="#00F048" strokeWidth="1.5" strokeLinecap="round"/>
+                    <circle cx="7" cy="5" r="2.5" stroke="#00DB4D" strokeWidth="1.5"/>
+                    <path d="M2.5 13 C2.5 10 4.5 8.5 7 8.5 C9.5 8.5 11.5 10 11.5 13" stroke="#00DB4D" strokeWidth="1.5" strokeLinecap="round"/>
                   </svg>
                 </div>
                 <div>
-                  <div className="text-[7px] sm:text-[8px] font-bold tracking-[0.2em] uppercase text-[#00F048] mb-0.5 sm:mb-1">Coach IA</div>
+                  <div className="text-[7px] sm:text-[8px] font-bold tracking-[0.2em] uppercase text-[#00DB4D] mb-0.5 sm:mb-1">Coach IA</div>
                   <p className="text-[9px] sm:text-[10.5px] font-normal leading-relaxed text-white/55">
                     Você está evoluindo muito bem! Semana que vem aumentamos o volume para 48km.
                   </p>
@@ -744,7 +744,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="mb-10 sm:mb-14">
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
-              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <div className="w-5 h-0.5 bg-[#00DB4D] rounded-full" />
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Integrações</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1] mb-3">
@@ -755,7 +755,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,240,72,0.4)] hover:shadow-[0_8px_32px_rgba(0,240,72,0.08)]">
+          <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,219,77,0.4)] hover:shadow-[0_8px_32px_rgba(0,219,77,0.08)]">
             <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6 mb-6 sm:mb-8">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)]">
                 <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="#FC4C02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -801,7 +801,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="text-center mb-8 sm:mb-10">
             <div className="flex items-center gap-2 justify-center mb-3 sm:mb-4">
-              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <div className="w-5 h-0.5 bg-[#00DB4D] rounded-full" />
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Planos</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1] mb-3">
@@ -876,8 +876,8 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="mb-10 sm:mb-14">
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
-              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#00F048]">Depoimentos</span>
+              <div className="w-5 h-0.5 bg-[#00DB4D] rounded-full" />
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#00DB4D]">Depoimentos</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-white leading-[1.15] sm:leading-[1.1]">
               O que os corredores estão dizendo
@@ -890,7 +890,7 @@ export default function LandingPage() {
               name="Marcos Oliveira"
               role="Corredor amador · 42km/semana"
               initial="M"
-              gradientFrom="#00F048"
+              gradientFrom="#00DB4D"
               gradientTo="#00B836"
             />
             <TestimonialCard
@@ -898,7 +898,7 @@ export default function LandingPage() {
               name="Ana Ribeiro"
               role="1ª meia maratona · 1:54:38"
               initial="A"
-              gradientFrom="#00F048"
+              gradientFrom="#00DB4D"
               gradientTo="#00B836"
             />
             <TestimonialCard
@@ -918,7 +918,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="text-center mb-10 sm:mb-14">
             <div className="flex items-center gap-2 justify-center mb-3 sm:mb-4">
-              <div className="w-5 h-0.5 bg-[#00F048] rounded-full" />
+              <div className="w-5 h-0.5 bg-[#00DB4D] rounded-full" />
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Dúvidas</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1]">
@@ -939,10 +939,10 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="bg-[#14162E] rounded-2xl sm:rounded-3xl px-6 sm:px-10 lg:px-20 py-10 sm:py-14 lg:py-[72px] flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16 relative overflow-hidden text-center lg:text-left">
             {/* Glow */}
-            <div className="absolute -right-20 -top-20 w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] rounded-full bg-[radial-gradient(circle,rgba(0,240,72,0.1)_0%,transparent_70%)]" />
+            <div className="absolute -right-20 -top-20 w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] rounded-full bg-[radial-gradient(circle,rgba(0,219,77,0.1)_0%,transparent_70%)]" />
 
             <div className="relative z-10">
-              <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#00F048] mb-3.5">Comece hoje</div>
+              <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#00DB4D] mb-3.5">Comece hoje</div>
               <h2 className="font-display font-bold text-[24px] sm:text-[28px] lg:text-[clamp(28px,3.5vw,40px)] text-white tracking-tight leading-[1.15] mb-3.5">
                 Você está a 2 minutos
                 <br />
@@ -956,7 +956,7 @@ export default function LandingPage() {
             <div className="flex flex-col items-center gap-3 flex-shrink-0 relative z-10">
               <Link
                 href="/login"
-                className="px-8 sm:px-10 py-3.5 sm:py-4 bg-[#00F048] text-[#14162E] rounded-full text-[14px] sm:text-[15px] font-bold transition-all hover:shadow-[0_4px_24px_rgba(0,240,72,0.4)] hover:-translate-y-0.5 whitespace-nowrap"
+                className="px-8 sm:px-10 py-3.5 sm:py-4 bg-[#00DB4D] text-[#14162E] rounded-full text-[14px] sm:text-[15px] font-bold transition-all hover:shadow-[0_4px_24px_rgba(0,219,77,0.4)] hover:-translate-y-0.5 whitespace-nowrap"
               >
                 Comece seu treino de elite agora →
               </Link>

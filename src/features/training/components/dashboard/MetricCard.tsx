@@ -16,7 +16,7 @@ interface MetricCardProps {
 }
 
 const accentStyles = {
-  green: 'from-[#00F048]/15 to-transparent text-[#00F048]',
+  green: 'from-[#00DB4D]/15 to-transparent text-[#00DB4D]',
   blue: 'from-[#3B82F6]/15 to-transparent text-[#3B82F6]',
   orange: 'from-[#F97316]/15 to-transparent text-[#F97316]',
 }
@@ -43,7 +43,7 @@ export function MetricCard({ label, value, icon, trend, isLoading, className, ac
       <p className="relative mt-2 text-xl font-bold tracking-tight text-foreground font-display">{value}</p>
       <p className="relative text-[10px] font-medium uppercase tracking-wider text-foreground-muted">{label}</p>
       {trend && (
-        <div className={cn('relative mt-1 flex items-center gap-1 text-[10px] font-semibold', trend.isPositive ? 'text-[#00F048]' : 'text-red-500')}>
+        <div className={cn('relative mt-1 flex items-center gap-1 text-[10px] font-semibold', trend.isPositive ? 'text-[#00DB4D]' : 'text-red-500')}>
           {trend.isPositive ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
           <span>{trend.value}</span>
         </div>

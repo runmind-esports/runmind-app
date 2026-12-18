@@ -7,7 +7,7 @@ interface CircularGaugeProps {
 }
 
 function getColor(percentage: number): string {
-  if (percentage > 30) return '#00F048'
+  if (percentage > 30) return '#00DB4D'
   if (percentage > 10) return '#F59E0B'
   return '#EF4444'
 }

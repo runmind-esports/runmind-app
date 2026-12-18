@@ -14,7 +14,7 @@ function SpinnerIcon() {
   return (
     <svg className="animate-spin" width="24" height="24" viewBox="0 0 24 24" fill="none">
       <circle cx="12" cy="12" r="10" stroke="#E5E5EA" strokeWidth="3"/>
-      <path d="M12 2C6.48 2 2 6.48 2 12" stroke="#00F048" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M12 2C6.48 2 2 6.48 2 12" stroke="#00DB4D" strokeWidth="3" strokeLinecap="round"/>
     </svg>
   )
 }
@@ -136,7 +136,7 @@ function GoogleCallbackContent() {
         {status === 'success' && (
           <>
             <div className="mb-4 flex justify-center">
-              <div className="w-12 h-12 rounded-full bg-[#00F048] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-[#00DB4D] flex items-center justify-center">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                   <path d="M5 12L10 17L20 7" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>

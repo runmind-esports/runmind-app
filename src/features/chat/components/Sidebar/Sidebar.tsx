@@ -198,7 +198,7 @@ export function Sidebar({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate">{name}</p>
               {tier === 'pro' ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00F048]/15 text-[#00F048]">Pro</span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00DB4D]/15 text-[#00DB4D]">Pro</span>
               ) : tier === 'premium' ? (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-amber-400">Premium</span>
               ) : (

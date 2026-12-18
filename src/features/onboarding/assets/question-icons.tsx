@@ -19,8 +19,8 @@ export function GoalIcon({ className, size = 56 }: IconProps) {
       {/* Target rings */}
       <circle cx="28" cy="28" r="22" stroke="#14162E" strokeWidth="2.5" opacity="0.3" />
       <circle cx="28" cy="28" r="15" stroke="#14162E" strokeWidth="2.5" opacity="0.5" />
-      <circle cx="28" cy="28" r="8" stroke="#00F048" strokeWidth="2.5" />
-      <circle cx="28" cy="28" r="3" fill="#00F048" />
+      <circle cx="28" cy="28" r="8" stroke="#00DB4D" strokeWidth="2.5" />
+      <circle cx="28" cy="28" r="3" fill="#00DB4D" />
       {/* Arrow */}
       <line x1="40" y1="16" x2="30" y2="26" stroke="#14162E" strokeWidth="2" strokeLinecap="round" />
       <polyline points="36,14 42,14 42,20" stroke="#14162E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -49,7 +49,7 @@ export function FitnessIcon({ className, size = 56 }: IconProps) {
       {/* Pulse line */}
       <polyline
         points="12,28 20,28 23,20 26,34 30,22 33,28 44,28"
-        stroke="#00F048"
+        stroke="#00DB4D"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -89,8 +89,8 @@ export function RunningIcon({ className, size = 56 }: IconProps) {
         strokeLinecap="round"
       />
       {/* Lace detail */}
-      <line x1="22" y1="26" x2="26" y2="30" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
-      <line x1="28" y1="24" x2="32" y2="28" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
+      <line x1="22" y1="26" x2="26" y2="30" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
+      <line x1="28" y1="24" x2="32" y2="28" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
       {/* Sole tread */}
       <line x1="16" y1="42" x2="20" y2="42" stroke="#6B7088" strokeWidth="1.5" strokeLinecap="round" />
       <line x1="24" y1="42" x2="28" y2="42" stroke="#6B7088" strokeWidth="1.5" strokeLinecap="round" />
@@ -118,9 +118,9 @@ export function DaysIcon({ className, size = 56 }: IconProps) {
       <line x1="20" y1="10" x2="20" y2="18" stroke="#14162E" strokeWidth="2.5" strokeLinecap="round" />
       <line x1="36" y1="10" x2="36" y2="18" stroke="#14162E" strokeWidth="2.5" strokeLinecap="round" />
       {/* Checkmarks */}
-      <polyline points="16,32 19,35 24,29" stroke="#00F048" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <polyline points="32,32 35,35 40,29" stroke="#00F048" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <polyline points="16,40 19,43 24,37" stroke="#00F048" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="16,32 19,35 24,29" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="32,32 35,35 40,29" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="16,40 19,43 24,37" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       {/* Empty checkbox */}
       <rect x="32" y="37" width="8" height="8" rx="1.5" stroke="#6B7088" strokeWidth="1.5" fill="none" opacity="0.4" />
     </svg>
@@ -140,14 +140,14 @@ export function RacedIcon({ className, size = 56 }: IconProps) {
     >
       {/* Medal ribbon */}
       <path d="M20 8 L28 22 L36 8" stroke="#14162E" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M20 8 L28 22" stroke="#00F048" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M20 8 L28 22" stroke="#00DB4D" strokeWidth="2.5" strokeLinecap="round" />
       {/* Medal circle */}
       <circle cx="28" cy="34" r="14" stroke="#14162E" strokeWidth="2.5" fill="none" />
       <circle cx="28" cy="34" r="10" stroke="#6B7088" strokeWidth="1.5" fill="none" opacity="0.4" />
       {/* Star in medal */}
       <path
         d="M28 26 L30 31 L35 31 L31 34.5 L32.5 39 L28 36 L23.5 39 L25 34.5 L21 31 L26 31Z"
-        fill="#00F048"
+        fill="#00DB4D"
       />
     </svg>
   )
@@ -172,9 +172,9 @@ export function PaceIcon({ className, size = 56 }: IconProps) {
       <line x1="42" y1="20" x2="46" y2="17" stroke="#14162E" strokeWidth="2" strokeLinecap="round" />
       {/* Clock hands */}
       <line x1="28" y1="32" x2="28" y2="22" stroke="#14162E" strokeWidth="2.5" strokeLinecap="round" />
-      <line x1="28" y1="32" x2="36" y2="36" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
+      <line x1="28" y1="32" x2="36" y2="36" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
       {/* Center dot */}
-      <circle cx="28" cy="32" r="2" fill="#00F048" />
+      <circle cx="28" cy="32" r="2" fill="#00DB4D" />
       {/* Tick marks */}
       <line x1="28" y1="16" x2="28" y2="18" stroke="#6B7088" strokeWidth="1.5" strokeLinecap="round" />
       <line x1="44" y1="32" x2="42" y2="32" stroke="#6B7088" strokeWidth="1.5" strokeLinecap="round" />
@@ -202,9 +202,9 @@ export function ActivitiesIcon({ className, size = 56 }: IconProps) {
       {/* Dumbbell bar */}
       <line x1="16" y1="29" x2="40" y2="29" stroke="#14162E" strokeWidth="3" strokeLinecap="round" />
       {/* Accent spark lines */}
-      <line x1="24" y1="14" x2="24" y2="18" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
-      <line x1="28" y1="12" x2="28" y2="16" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
-      <line x1="32" y1="14" x2="32" y2="18" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
+      <line x1="24" y1="14" x2="24" y2="18" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
+      <line x1="28" y1="12" x2="28" y2="16" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
+      <line x1="32" y1="14" x2="32" y2="18" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
       {/* Yoga mat hint */}
       <path
         d="M12 44 C18 40 38 40 44 44"
@@ -243,8 +243,8 @@ export function InjuryIcon({ className, size = 56 }: IconProps) {
         opacity="0.06"
       />
       {/* Medical cross */}
-      <rect x="24" y="20" width="8" height="20" rx="2" fill="#00F048" />
-      <rect x="18" y="26" width="20" height="8" rx="2" fill="#00F048" />
+      <rect x="24" y="20" width="8" height="20" rx="2" fill="#00DB4D" />
+      <rect x="18" y="26" width="20" height="8" rx="2" fill="#00DB4D" />
     </svg>
   )
 }
@@ -269,9 +269,9 @@ export function PreferenceIcon({ className, size = 56 }: IconProps) {
       <line x1="12" y1="28" x2="22" y2="28" stroke="#14162E" strokeWidth="2.5" strokeLinecap="round" />
       <line x1="12" y1="40" x2="38" y2="40" stroke="#14162E" strokeWidth="2.5" strokeLinecap="round" />
       {/* Slider knobs */}
-      <circle cx="32" cy="16" r="4" fill="#00F048" stroke="#14162E" strokeWidth="1.5" />
-      <circle cx="22" cy="28" r="4" fill="#00F048" stroke="#14162E" strokeWidth="1.5" />
-      <circle cx="38" cy="40" r="4" fill="#00F048" stroke="#14162E" strokeWidth="1.5" />
+      <circle cx="32" cy="16" r="4" fill="#00DB4D" stroke="#14162E" strokeWidth="1.5" />
+      <circle cx="22" cy="28" r="4" fill="#00DB4D" stroke="#14162E" strokeWidth="1.5" />
+      <circle cx="38" cy="40" r="4" fill="#00DB4D" stroke="#14162E" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -305,9 +305,9 @@ export function StrengthIcon({ className, size = 56 }: IconProps) {
         fill="none"
       />
       {/* Strength lines */}
-      <line x1="40" y1="14" x2="44" y2="10" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
-      <line x1="44" y1="16" x2="48" y2="14" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
-      <line x1="42" y1="20" x2="46" y2="20" stroke="#00F048" strokeWidth="2" strokeLinecap="round" />
+      <line x1="40" y1="14" x2="44" y2="10" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
+      <line x1="44" y1="16" x2="48" y2="14" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
+      <line x1="42" y1="20" x2="46" y2="20" stroke="#00DB4D" strokeWidth="2" strokeLinecap="round" />
       {/* Wrist band */}
       <rect x="12" y="38" width="8" height="4" rx="2" fill="#6B7088" opacity="0.4" />
     </svg>

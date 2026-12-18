@@ -21,7 +21,7 @@ export function YesNoInput({ value, onChange, yesLabel, noLabel }: YesNoInputPro
             'w-full rounded-xl px-4 py-4 text-base transition-all duration-200 min-h-[52px]',
             'flex items-center justify-center gap-2',
             value === true
-              ? 'bg-white border-[2px] border-[#00F048] text-[#14162E] font-bold shadow-[0_0_0_3px_rgba(0,240,72,0.15)] motion-safe:animate-scale-bounce'
+              ? 'bg-white border-[2px] border-[#00DB4D] text-[#14162E] font-bold shadow-[0_0_0_3px_rgba(0,219,77,0.15)] motion-safe:animate-scale-bounce'
               : 'bg-[#F5F6F7] border-[1.5px] border-[rgba(20,22,46,0.09)] text-[#14162E] hover:bg-[#EBEBEF] hover:border-[rgba(20,22,46,0.15)]',
           )}
         >
@@ -37,7 +37,7 @@ export function YesNoInput({ value, onChange, yesLabel, noLabel }: YesNoInputPro
             'w-full rounded-xl px-4 py-4 text-base transition-all duration-200 min-h-[52px]',
             'flex items-center justify-center gap-2',
             value === false
-              ? 'bg-white border-[2px] border-[#00F048] text-[#14162E] font-bold shadow-[0_0_0_3px_rgba(0,240,72,0.15)] motion-safe:animate-scale-bounce'
+              ? 'bg-white border-[2px] border-[#00DB4D] text-[#14162E] font-bold shadow-[0_0_0_3px_rgba(0,219,77,0.15)] motion-safe:animate-scale-bounce'
               : 'bg-[#F5F6F7] border-[1.5px] border-[rgba(20,22,46,0.09)] text-[#14162E] hover:bg-[#EBEBEF] hover:border-[rgba(20,22,46,0.15)]',
           )}
         >

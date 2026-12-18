@@ -35,7 +35,7 @@ export default function LoginPage() {
     <AuthLayout
       variant="login"
       badge="Coach IA ativo"
-      title={<>Seu coach<br/>de corrida<br/>com <span className="text-[#00F048]">IA</span>.</>}
+      title={<>Seu coach<br/>de corrida<br/>com <span className="text-[#00DB4D]">IA</span>.</>}
       description="Conecte seu Strava e em 2 minutos você tem seu plano de treino personalizado."
       steps={[
         'Conecte sua conta',
@@ -84,11 +84,11 @@ export default function LoginPage() {
 
       <p className="text-center mt-6 text-xs text-[#A8ADBE]">
         Ao entrar, você concorda com nossos{' '}
-        <Link href="/terms" className="text-[#14162E] font-semibold border-b-[1.5px] border-[#00F048]">
+        <Link href="/terms" className="text-[#14162E] font-semibold border-b-[1.5px] border-[#00DB4D]">
           Termos de Uso
         </Link>
         {' '}e{' '}
-        <Link href="/privacy" className="text-[#14162E] font-semibold border-b-[1.5px] border-[#00F048]">
+        <Link href="/privacy" className="text-[#14162E] font-semibold border-b-[1.5px] border-[#00DB4D]">
           Privacidade
         </Link>
       </p>
