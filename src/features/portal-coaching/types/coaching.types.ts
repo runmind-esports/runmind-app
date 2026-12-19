@@ -53,3 +53,8 @@ export interface RuleInput {
   exceptions?: string
   example?: RuleExample
 }
+
+export interface ProfileInput {
+  name: string
+  description: string
+}

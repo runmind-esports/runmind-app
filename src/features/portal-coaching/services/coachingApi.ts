@@ -1,10 +1,24 @@
 import { portalApiClient } from '@/shared/lib/apiClient'
-import type { AthleteDetail, AthleteSummary, CoachingProfile, Rule, RuleInput } from '../types/coaching.types'
+import type { AthleteDetail, AthleteSummary, CoachingProfile, ProfileInput, Rule, RuleInput } from '../types/coaching.types'
 
 export const coachingApi = {
   async listProfiles(): Promise<CoachingProfile[]> {
     const { data } = await portalApiClient.get<{ profiles: CoachingProfile[] }>('/api/v1/trainer/profiles')
     return data.profiles
+  },
+
+  async createProfile(slug: string, input: ProfileInput): Promise<CoachingProfile> {
+    const { data } = await portalApiClient.post<CoachingProfile>('/api/v1/trainer/profiles', { slug, ...input })
+    return data
+  },
+
+  async updateProfile(slug: string, input: ProfileInput): Promise<CoachingProfile> {
+    const { data } = await portalApiClient.patch<CoachingProfile>(`/api/v1/trainer/profiles/${slug}`, input)
+    return data
+  },
+
+  async deleteProfile(slug: string): Promise<void> {
+    await portalApiClient.delete(`/api/v1/trainer/profiles/${slug}`)
   },
 
   async createProfileRule(slug: string, input: RuleInput): Promise<Rule> {
@@ -34,6 +48,10 @@ export const coachingApi = {
   async updateRule(id: string, input: RuleInput): Promise<Rule> {
     const { data } = await portalApiClient.patch<Rule>(`/api/v1/trainer/rules/${id}`, input)
     return data
+  },
+
+  async deleteRule(id: string): Promise<void> {
+    await portalApiClient.delete(`/api/v1/trainer/rules/${id}`)
   },
 
   async confirmRule(id: string): Promise<Rule> {

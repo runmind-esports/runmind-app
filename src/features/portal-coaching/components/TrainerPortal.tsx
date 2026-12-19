@@ -1,11 +1,14 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Loader2, Search } from 'lucide-react'
+import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useCoachingAthletes, useCoachingProfiles, useAthleteDetail } from '../hooks/useCoaching'
 import { RuleCard } from './RuleCard'
 import { RuleModal } from './RuleModal'
-import type { Rule, RuleInput } from '../types/coaching.types'
+import { ProfileFormModal, ProfileFormValues } from './ProfileFormModal'
+import { ConfirmModal } from './ConfirmModal'
+import { DeleteProfileModal } from './DeleteProfileModal'
+import type { CoachingProfile, Rule, RuleInput } from '../types/coaching.types'
 
 type Mode = 'profiles' | 'athletes'
 
@@ -13,6 +16,11 @@ interface ModalState {
   isOpen: boolean
   mode: 'create' | 'edit'
   rule?: Rule | null
+}
+
+interface ProfileModalState {
+  mode: 'create' | 'edit'
+  profile?: CoachingProfile | null
 }
 
 const CLOSED_MODAL: ModalState = { isOpen: false, mode: 'create', rule: null }
@@ -23,9 +31,33 @@ export function TrainerPortal() {
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState<ModalState>(CLOSED_MODAL)
+  const [profileModal, setProfileModal] = useState<ProfileModalState | null>(null)
+  const [profileToDelete, setProfileToDelete] = useState<CoachingProfile | null>(null)
+  const [ruleToDelete, setRuleToDelete] = useState<Rule | null>(null)
 
-  const { profiles, isLoading: isLoadingProfiles, createRule, isCreating, updateRule, isUpdating, confirmRule } =
-    useCoachingProfiles()
+  const {
+    profiles,
+    isLoading: isLoadingProfiles,
+    createRule,
+    isCreating,
+    updateRule,
+    isUpdating,
+    deleteRule,
+    isDeletingRule,
+    confirmRule,
+    createProfile,
+    isCreatingProfile,
+    updateProfile,
+    isUpdatingProfile,
+    profileFormError,
+    clearProfileFormError,
+    deleteProfile,
+    isDeletingProfile,
+    deleteProfileError,
+    reassignAndDeleteProfile,
+    isReassigningAndDeleting,
+    reassignAndDeleteError,
+  } = useCoachingProfiles()
   const { athletes, isLoading: isLoadingAthletes } = useCoachingAthletes()
   const {
     athlete,
@@ -33,12 +65,23 @@ export function TrainerPortal() {
     createOverride,
     isCreating: isCreatingOverride,
     updateRule: updateOverride,
+    deleteRule: deleteOverride,
+    isDeletingRule: isDeletingOverride,
     confirmRule: confirmOverride,
     setProfile,
   } = useAthleteDetail(selectedAthleteId)
 
   const activeProfileSlug = selectedProfileSlug ?? profiles[0]?.slug ?? null
   const activeProfile = profiles.find((p) => p.slug === activeProfileSlug) ?? null
+
+  const affectedAthletes = useMemo(
+    () => (profileToDelete ? athletes.filter((a) => a.profileSlug === profileToDelete.slug) : []),
+    [athletes, profileToDelete]
+  )
+  const otherProfiles = useMemo(
+    () => profiles.filter((p) => p.slug !== profileToDelete?.slug),
+    [profiles, profileToDelete]
+  )
 
   const filteredAthletes = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -61,6 +104,62 @@ export function TrainerPortal() {
       createRule({ slug: activeProfileSlug, input }, { onSuccess: closeModal })
     } else if (mode === 'athletes' && selectedAthleteId) {
       createOverride(input, { onSuccess: closeModal })
+    }
+  }
+
+  const closeProfileModal = () => {
+    clearProfileFormError()
+    setProfileModal(null)
+  }
+
+  const handleSubmitProfile = (values: ProfileFormValues) => {
+    if (profileModal?.mode === 'edit' && profileModal.profile) {
+      updateProfile(
+        { slug: profileModal.profile.slug, input: { name: values.name, description: values.description } },
+        { onSuccess: () => setProfileModal(null) }
+      )
+    } else {
+      createProfile(
+        { slug: values.slug, input: { name: values.name, description: values.description } },
+        {
+          onSuccess: (newProfile) => {
+            setProfileModal(null)
+            setSelectedProfileSlug(newProfile.slug)
+          },
+        }
+      )
+    }
+  }
+
+  const handleConfirmDeleteProfile = () => {
+    if (!profileToDelete) return
+    deleteProfile(profileToDelete.slug, {
+      onSuccess: () => {
+        if (activeProfileSlug === profileToDelete.slug) setSelectedProfileSlug(null)
+        setProfileToDelete(null)
+      },
+    })
+  }
+
+  const handleReassignAndDeleteProfile = (targetSlug: string) => {
+    if (!profileToDelete) return
+    reassignAndDeleteProfile(
+      { slug: profileToDelete.slug, athleteIds: affectedAthletes.map((a) => a.userId), targetSlug },
+      {
+        onSuccess: () => {
+          if (activeProfileSlug === profileToDelete.slug) setSelectedProfileSlug(null)
+          setProfileToDelete(null)
+        },
+      }
+    )
+  }
+
+  const handleConfirmDeleteRule = () => {
+    if (!ruleToDelete) return
+    if (mode === 'profiles') {
+      deleteRule(ruleToDelete.id, { onSuccess: () => setRuleToDelete(null) })
+    } else {
+      deleteOverride(ruleToDelete.id, { onSuccess: () => setRuleToDelete(null) })
     }
   }
 
@@ -133,23 +232,60 @@ export function TrainerPortal() {
             </div>
           </>
         ) : (
-          <div className="flex-1 px-2 space-y-1 pb-4">
-            {profiles.map((p) => (
+          <>
+            <div className="px-4 mb-2">
               <button
-                key={p.slug}
-                onClick={() => setSelectedProfileSlug(p.slug)}
-                className={`w-full flex flex-col gap-1 px-3.5 py-3 rounded-lg text-left transition-colors ${activeProfileSlug === p.slug ? 'bg-accent/10' : 'hover:bg-background-secondary'}`}
+                onClick={() => setProfileModal({ mode: 'create' })}
+                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-background-secondary border border-border text-xs font-bold text-foreground hover:bg-background-tertiary transition-colors"
               >
-                <span className="flex items-center justify-between text-xs font-bold text-foreground">
-                  {p.name}
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-background-tertiary text-foreground-muted">
-                    {p.rules.length}
-                  </span>
-                </span>
-                <span className="text-[11px] text-foreground-muted leading-snug">{p.description}</span>
+                <Plus className="w-3.5 h-3.5" />
+                Novo perfil
               </button>
-            ))}
-          </div>
+            </div>
+            <div className="flex-1 px-2 space-y-1 pb-4">
+              {profiles.map((p) => (
+                <div
+                  key={p.slug}
+                  className={`group w-full flex items-start rounded-lg transition-colors ${activeProfileSlug === p.slug ? 'bg-accent/10' : 'hover:bg-background-secondary'}`}
+                >
+                  <button
+                    onClick={() => setSelectedProfileSlug(p.slug)}
+                    className="flex-1 min-w-0 flex flex-col gap-1 px-3.5 py-3 text-left"
+                  >
+                    <span className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                      <span className="truncate">{p.name}</span>
+                      <span className="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-background-tertiary text-foreground-muted">
+                        {p.rules.length}
+                      </span>
+                    </span>
+                    <span className="text-[11px] text-foreground-muted leading-snug">{p.description}</span>
+                  </button>
+                  <div className="flex flex-col gap-1 pt-3 pr-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setProfileModal({ mode: 'edit', profile: p })
+                      }}
+                      className="text-foreground-muted hover:text-foreground transition-colors"
+                      title="Editar perfil"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setProfileToDelete(p)
+                      }}
+                      className="text-foreground-muted hover:text-red-500 transition-colors"
+                      title="Excluir perfil"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </aside>
 
@@ -184,13 +320,16 @@ export function TrainerPortal() {
                       key={r.id}
                       rule={r}
                       onEdit={() => setModal({ isOpen: true, mode: 'edit', rule: r })}
+                      onDelete={() => setRuleToDelete(r)}
                       onConfirm={() => confirmRule(r.id)}
                     />
                   ))
                 )}
               </div>
             </>
-          ) : null
+          ) : (
+            <p className="text-sm text-foreground-muted">Nenhum perfil cadastrado ainda. Crie um na lista ao lado.</p>
+          )
         ) : selectedAthleteId ? (
           isLoadingAthlete || !athlete ? (
             <Loader2 className="w-5 h-5 animate-spin text-foreground-muted" />
@@ -241,6 +380,7 @@ export function TrainerPortal() {
                       key={r.id}
                       rule={r}
                       onEdit={() => setModal({ isOpen: true, mode: 'edit', rule: r })}
+                      onDelete={() => setRuleToDelete(r)}
                       onConfirm={() => confirmOverride(r.id)}
                     />
                   ))
@@ -260,6 +400,40 @@ export function TrainerPortal() {
         isSubmitting={isCreating || isUpdating || isCreatingOverride}
         onSubmit={handleSubmitRule}
         onClose={closeModal}
+      />
+
+      <ProfileFormModal
+        isOpen={profileModal !== null}
+        mode={profileModal?.mode ?? 'create'}
+        profile={profileModal?.profile}
+        isSubmitting={isCreatingProfile || isUpdatingProfile}
+        formError={profileFormError}
+        onSubmit={handleSubmitProfile}
+        onClose={closeProfileModal}
+      />
+
+      <DeleteProfileModal
+        isOpen={profileToDelete !== null}
+        profile={profileToDelete}
+        affectedAthletes={affectedAthletes}
+        otherProfiles={otherProfiles}
+        isSubmitting={isDeletingProfile || isReassigningAndDeleting}
+        errorMessage={deleteProfileError ?? reassignAndDeleteError}
+        onConfirmDelete={handleConfirmDeleteProfile}
+        onReassignAndDelete={handleReassignAndDeleteProfile}
+        onClose={() => setProfileToDelete(null)}
+      />
+
+      <ConfirmModal
+        isOpen={ruleToDelete !== null}
+        title="Excluir orientação?"
+        description={
+          ruleToDelete ? `A orientação "${ruleToDelete.title}" será removida. Essa ação não pode ser desfeita.` : ''
+        }
+        confirmLabel="Excluir orientação"
+        isSubmitting={isDeletingRule || isDeletingOverride}
+        onConfirm={handleConfirmDeleteRule}
+        onClose={() => setRuleToDelete(null)}
       />
     </div>
   )

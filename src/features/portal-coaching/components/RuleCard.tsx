@@ -5,10 +5,11 @@ import type { Rule } from '../types/coaching.types'
 interface RuleCardProps {
   rule: Rule
   onEdit: () => void
+  onDelete: () => void
   onConfirm?: () => void
 }
 
-export function RuleCard({ rule, onEdit, onConfirm }: RuleCardProps) {
+export function RuleCard({ rule, onEdit, onDelete, onConfirm }: RuleCardProps) {
   return (
     <div className="bg-background-secondary border border-border rounded-2xl overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-border">
@@ -57,6 +58,9 @@ export function RuleCard({ rule, onEdit, onConfirm }: RuleCardProps) {
         <div className="flex items-center gap-3">
           <button onClick={onEdit} className="text-xs font-bold text-foreground-muted hover:text-foreground transition-colors">
             Editar
+          </button>
+          <button onClick={onDelete} className="text-xs font-bold text-foreground-muted hover:text-red-500 transition-colors">
+            Excluir
           </button>
           {rule.status === 'review' && onConfirm && (
             <button

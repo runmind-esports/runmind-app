@@ -1,4 +1,6 @@
 export { TrainerPortal } from './components/TrainerPortal'
+export { RuleCard } from './components/RuleCard'
+export { RuleModal } from './components/RuleModal'
 export { useCoachingProfiles, useCoachingAthletes, useAthleteDetail } from './hooks/useCoaching'
 export { coachingApi } from './services/coachingApi'
-export type { Rule, CoachingProfile, AthleteSummary, AthleteDetail, RuleInput } from './types/coaching.types'
+export type { Rule, CoachingProfile, AthleteSummary, AthleteDetail, RuleInput, ProfileInput } from './types/coaching.types'

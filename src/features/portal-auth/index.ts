@@ -1,3 +1,6 @@
+// Components
+export { PortalSidebar } from './components/PortalSidebar'
+
 // Hooks
 export { usePortalAuth } from './hooks/usePortalAuth'
 
