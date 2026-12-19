@@ -1,0 +1,177 @@
+# Reverse Engineering Timestamp
+
+## Run Record
+
+- Date: 2026-12-19
+- Commit: f279df4433e23dbb24938ef5bad78ad8af8da8fb
+
+## Scope of Analysis
+
+```yaml
+scope_version: 1
+kind: full
+intent: portal-treinador
+fingerprint: 4b837d7dc7efe2bf1bce59fe94af2037487c8ad4
+analyzed:
+  paths:
+    - ./
+  components:
+    - PortalSidebar
+    - usePortalAuth
+    - portalAuthApi
+    - TrainerPortal
+    - RuleCard
+    - RuleModal
+    - ProfileFormModal
+    - DeleteProfileModal
+    - ConfirmModal
+    - useCoachingProfiles
+    - useCoachingAthletes
+    - useAthleteDetail
+    - coachingApi
+    - AccountsSection
+    - PortalAccountFormModal
+    - DeletePortalAccountModal
+    - PortalAccountsTable
+    - usePortalAccountsAdmin
+    - portalAccountsApi
+    - PromoCodesSection
+    - CreatePromoCodeModal
+    - PromoCodesTable
+    - usePromoCodesAdmin
+    - promoCodeAdminApi
+    - AuthLayout
+    - LoginDivider
+    - PlatformButton
+    - SocialLoginButton
+    - useAuth
+    - authApi
+    - Chat
+    - ChatHeader
+    - ChatInput
+    - AttachmentButton
+    - ImagePreview
+    - MessageBubble
+    - MessageList
+    - MessageSkeleton
+    - TypingIndicator
+    - WelcomeScreen
+    - Sidebar
+    - SidebarHeader
+    - SidebarContent
+    - ConversationItem
+    - ProjectItem
+    - ProjectSection
+    - FolderItem
+    - IconPicker
+    - CreateProjectModal
+    - useChat
+    - useChatInput
+    - useChatScroll
+    - useConversations
+    - useProjects
+    - useImageAttachments
+    - useSidebar
+    - useTypingEffect
+    - chatApi
+    - projectsApi
+    - imageValidation
+    - OnboardingFlow
+    - WelcomeStep
+    - QuestionStep
+    - ProgressBar
+    - OnboardingNavigation
+    - PlanilhaScreen
+    - OptionButton
+    - ScaleInput
+    - YesNoInput
+    - ChipSelect
+    - TextareaInput
+    - SuccessScreen
+    - useOnboarding
+    - useSpreadsheetDownload
+    - onboardingApi
+    - stravaApi
+    - stravaActivitiesApi
+    - useStrava
+    - useStravaActivities
+    - oauth
+    - useGoogleHealth
+    - googleHealthApi
+    - WhatsAppCTA
+    - WhatsAppCTAButton
+    - WhatsAppQR
+    - useWhatsAppInitToken
+    - whatsappCtaApi
+    - WhatsAppDeviceSection
+    - WhatsAppDeviceCard
+    - UnlinkConfirmModal
+    - useWhatsAppDevice
+    - whatsappDeviceApi
+    - TrainingLayout
+    - TrainingHeader
+    - TrainingTabs
+    - FAB
+    - DashboardScreen
+    - MetricCard
+    - LastActivityCard
+    - StravaConnectCTA
+    - HistoryScreen
+    - ActivityDetailScreen
+    - ActivityListItem
+    - ActivityFilters
+    - SplitsTable
+    - HRZonesChart
+    - WeekScreen
+    - WeekSelector
+    - DayCard
+    - WeekSummary
+    - WorkoutScreen
+    - WorkoutParts
+    - WorkoutSummary
+    - DashboardPlaceholder
+    - WeekPlaceholder
+    - HistoryPlaceholder
+    - useDraggable
+    - useFABPosition
+    - useInfiniteActivities
+    - useWeekNavigation
+    - formatters
+    - DeleteAccountSection
+    - DeleteAccountModal
+    - useDeleteAccount
+    - accountApi
+    - useSubscription
+    - useUserTier
+    - subscriptionApi
+    - PromoCodeInput
+    - usePromoCode
+    - promoCodeApi
+    - ConsumptionSection
+    - CircularGauge
+    - LowRunPointsCard
+    - WeeklyBarChart
+    - useRunPointsStatus
+    - runPointsApi
+    - IntegrationsSection
+    - IntegrationCard
+    - PlansSection
+    - InstallAppSection
+shallow:
+  paths:
+    - src/features/chat/
+    - src/features/training/
+    - src/features/onboarding/
+    - src/features/whatsapp-cta/
+    - src/features/whatsapp-device/
+    - src/features/google-health/
+    - src/features/subscription/
+    - src/features/promoCode/
+    - src/features/runPoints/
+    - src/features/settings/
+    - src/components/ui/
+    - public/
+    - docs/
+    - .planning/
+    - Product-Definition/
+```

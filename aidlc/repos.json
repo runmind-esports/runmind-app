@@ -1,0 +1,14 @@
+{
+  "repos": [
+    {
+      "name": "runmid-api",
+      "path": "/Users/douglas.mesquita/Documents/runmid/runmid-api",
+      "url": "git@github.com:runmind-esports/runmind-api.git"
+    },
+    {
+      "name": "runmid-app",
+      "path": ".",
+      "url": "git@github.com:runmind-esports/runmind-app.git"
+    }
+  ]
+}

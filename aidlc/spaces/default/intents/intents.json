@@ -1,0 +1,14 @@
+[
+  {
+    "uuid": "01a28b28-b521-74cf-8b0b-4b5a51dedf3f",
+    "slug": "portal-treinador",
+    "dirName": "261218-portal-treinador",
+    "scope": "express",
+    "status": "in-flight",
+    "request": "90223a6a",
+    "repos": [
+      "runmid-api",
+      "runmid-app"
+    ]
+  }
+]
