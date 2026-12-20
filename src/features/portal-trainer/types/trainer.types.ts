@@ -8,6 +8,9 @@ export interface Grupo {
   distancia: Distancia
   status: GrupoStatus
   planoBase: string
+  // Only populated by GET /trainer/groups (the Grupos table) — absent
+  // (undefined) on GroupDetail, which never computes it.
+  corredoresCount?: number
 }
 
 export interface AtribuicaoManual {

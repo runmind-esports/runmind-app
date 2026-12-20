@@ -13,10 +13,10 @@ const adminNavItems = [
 ] as const
 
 // Trainer-role nav — FR1/AC1.1.1: 4 items replacing TrainerPortal's old
-// internal tabs. "Dashboard" and "Grupos" both land on the single
-// grid+counter page (there is no separate grupos-listing screen, per
-// code-generation-plan.md Step 8) but highlight independently: Dashboard
-// only at the exact root, Grupos while browsing any group detail page.
+// internal tabs. "Dashboard" is the overview + exceptions counter;
+// "Grupos" is the sortable headcount table (GroupsListPage) — the two
+// used to both land on the same grid, which made them look redundant.
+// Grupos stays active while browsing any group detail page too.
 const trainerNavItems = [
   {
     href: '/portal/trainer',
@@ -25,7 +25,7 @@ const trainerNavItems = [
     isActive: (pathname: string) => pathname === '/portal/trainer',
   },
   {
-    href: '/portal/trainer',
+    href: '/portal/trainer/groups',
     label: 'Grupos',
     icon: FolderKanban,
     isActive: (pathname: string) => pathname.startsWith('/portal/trainer/groups'),

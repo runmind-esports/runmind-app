@@ -1,5 +1,6 @@
 // Components
 export { GroupsDashboard } from './components/GroupsDashboard'
+export { GroupsListPage } from './components/GroupsListPage'
 export { GroupDetailPage } from './components/GroupDetailPage'
 export { TriagePage } from './components/TriagePage'
 export { ExceptionsQueuePage } from './components/ExceptionsQueuePage'
