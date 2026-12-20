@@ -1,7 +1,12 @@
 'use client'
 
+import { Suspense } from 'react'
 import { OnboardingFlow } from '@/features/onboarding'
 
 export default function OnboardingPage() {
-  return <OnboardingFlow />
+  return (
+    <Suspense fallback={null}>
+      <OnboardingFlow />
+    </Suspense>
+  )
 }

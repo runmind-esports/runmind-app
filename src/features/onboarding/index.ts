@@ -6,8 +6,7 @@ export { ProgressBar } from './components/ProgressBar'
 export { OnboardingNavigation } from './components/OnboardingNavigation'
 export { PlanilhaScreen } from './components/PlanilhaScreen'
 export { OptionButton } from './components/OptionButton'
-export { ScaleInput } from './components/ScaleInput'
-export { YesNoInput } from './components/YesNoInput'
+export { TimeInput } from './components/TimeInput'
 
 // Hooks
 export { useOnboarding } from './hooks/useOnboarding'

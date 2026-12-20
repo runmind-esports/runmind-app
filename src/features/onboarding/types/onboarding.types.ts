@@ -5,6 +5,11 @@ export interface SaveProfileRequest {
   weeklyKmCapacity: number
   longestRunKm?: number
   pace5kSeconds: number
+  // FR2 — automatic classification (Portal do Treinador), run right after
+  // onboarding saves: the corredor's literal 3km test result, in seconds.
+  // 0 means they skipped the test (no result available yet).
+  teste3kmSegundos?: number
+  distanciaObjetivo?: string
   preferredDays: string[]
   longRunDay?: string
   injuriesHistory?: Record<string, unknown>

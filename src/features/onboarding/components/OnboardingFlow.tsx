@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { cn } from '@/lib/utils'
 import { useOnboarding } from '../hooks/useOnboarding'
@@ -12,8 +12,19 @@ import { ProgressBar } from './ProgressBar'
 import { OnboardingNavigation } from './OnboardingNavigation'
 import { SuccessScreen } from './SuccessScreen'
 
+// Maps the landing page's `?objetivo=` link param (A1) to a `goal` answer
+// key — pre-selects the goal question so the runner doesn't retype what
+// they already told the landing page.
+const OBJETIVO_PARAM_TO_GOAL_KEY: Record<string, string> = {
+  '5k': 'run5k',
+  '10k': 'run10k',
+  '21k': 'run21k',
+  '42k': 'run42k',
+}
+
 export function OnboardingFlow() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { isAuthenticated, isLoading: authLoading } = useAuth()
   const {
     currentStep,
@@ -39,6 +50,14 @@ export function OnboardingFlow() {
       router.push('/login')
     }
   }, [authLoading, isAuthenticated, router])
+
+  useEffect(() => {
+    if (answers.goal) return
+    const objetivo = searchParams.get('objetivo')
+    const goalKey = objetivo ? OBJETIVO_PARAM_TO_GOAL_KEY[objetivo] : undefined
+    if (goalKey) setAnswer('goal', goalKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
 
   if (authLoading || !isAuthenticated) return null
 
@@ -76,14 +95,6 @@ export function OnboardingFlow() {
                 questionIndex={currentStep - 1}
                 value={(answers[QUESTIONS[currentStep - 1].key] as string | boolean | number | null) ?? null}
                 onChange={setAnswer}
-                conditionalValue={currentStep === 3 ? (answers.weeklyKm as string | null) : undefined}
-                onConditionalChange={currentStep === 3 ? (v) => setAnswer('weeklyKm', v) : undefined}
-                paceDistance={currentStep === 5 ? (answers.paceDistance as string | null) ?? null : undefined}
-                onPaceDistanceChange={currentStep === 5 ? (v) => setAnswer('paceDistance', v) : undefined}
-                multiValue={currentStep === 7 ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
-                onMultiChange={currentStep === 7 ? (v) => setAnswer('otherActivities', v) : undefined}
-                detailsValue={currentStep === 8 ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
-                onDetailsChange={currentStep === 8 ? (v) => setAnswer('injuryDetails', v) : undefined}
               />
             )}
           </div>

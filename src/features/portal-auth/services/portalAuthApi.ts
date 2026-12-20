@@ -55,4 +55,10 @@ export const portalAuthApi = {
     if (!token) return null
     return decodeJwtPayload(token)?.email ?? null
   },
+
+  getId(): string | null {
+    const token = portalTokenStorage.getAccessToken()
+    if (!token) return null
+    return decodeJwtPayload(token)?.sub ?? null
+  },
 }

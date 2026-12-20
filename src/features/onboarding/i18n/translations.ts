@@ -11,52 +11,28 @@ export const translations = {
     questions: {
       goal: {
         question: 'Qual e o seu objetivo principal?',
-        options: ['Correr 5km', 'Correr 10km', 'Melhorar tempo nos 5km', 'Melhorar tempo nos 10km'],
+        options: [
+          'Correr 5km',
+          'Correr 10km',
+          'Correr 21km',
+          'Correr 42km',
+          'Melhorar tempo nos 5km',
+          'Melhorar tempo nos 10km',
+          'Melhorar tempo nos 21km',
+          'Melhorar tempo nos 42km',
+        ],
       },
-      fitness: {
-        question: 'Como Você avalia seu condicionamento fisico?',
-        labels: ['Sedentario', 'Pouco ativo', 'Moderado', 'Ativo', 'Muito ativo'],
-      },
-      running: {
-        question: 'Você já corre regularmente?',
-        options: ['Ate 5km', 'Ate 10km', '11 a 20km', '21 a 30km', 'Mais de 30km'],
-      },
-      raced: {
-        question: 'Ja participou de alguma prova oficial?',
-      },
-      pace: {
-        question: 'Qual e o seu pace medio atual?',
-        distanceLabel: 'Pace de referência para qual distância?',
-        distanceOptions: ['5km', '10km', '21km', '42km'],
-        options: ['Nao sei', 'Acima de 7:00/km', '6:00 a 7:00/km', '5:00 a 6:00/km', 'Abaixo de 5:00/km'],
-      },
-      days: {
-        question: 'Quantos dias por semana voce pode treinar?',
-        options: ['2 dias', '3 dias', '4 dias', '5 ou mais dias'],
-      },
-      otherActivities: {
-        question: 'Você pratica outras atividades físicas?',
-        hint: 'Selecione todas que pratica (ou nenhuma)',
-        options: ['Ciclismo', 'Natação', 'Musculação', 'Funcional', 'Yoga / Pilates', 'Caminhada', 'Trilha', 'Capoeira', 'Futebol', 'Outro'],
-      },
-      injury: {
-        question: 'Possui alguma lesão ou restrição médica?',
-        detailsLabel: 'Conta um pouco sobre a lesão',
-        detailsPlaceholder: 'Ex: dor no joelho direito há 2 meses, em fisioterapia, libera corrida leve…',
-      },
-      preference: {
-        question: 'Qual sua preferencia de treino?',
-        options: ['Curtos e intensos', 'Longos e moderados', 'Tanto faz'],
-      },
-      strength: {
-        question: 'Quer incluir treinos de forca na planilha?',
+      teste3km: {
+        question: 'Qual foi o seu tempo no teste de 3km?',
+        hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. É esse resultado que define seu grupo de treino.',
+        skipLabel: 'Ainda não fiz o teste',
       },
     },
     navigation: {
       next: 'Continuar',
       back: 'Voltar',
       submit: 'Finalizar perfil',
-      progress: 'Pergunta {n} de 10',
+      progress: 'Pergunta {n} de 2',
     },
     states: {
       submitting: 'Salvando seu perfil...',
@@ -66,6 +42,8 @@ export const translations = {
     options: {
       yes: 'Sim',
       no: 'Nao',
+      minutes: 'Minutos',
+      seconds: 'Segundos',
     },
     planilha: {
       heading: 'Seu plano esta pronto!',
@@ -80,6 +58,10 @@ export const translations = {
       subtitle: 'Seu coach de IA esta pronto. Onde voce quer continuar?',
       whatsappHint: 'Fala com o coach agora mesmo no WhatsApp',
       webCta: 'Continuar no navegador',
+      planLoading: 'Montando seu plano...',
+      planLabel: 'Seu grupo',
+      planCta: 'Ver plano completo',
+      planPending: 'Seu plano está quase pronto — a Kili avisa assim que estiver disponível.',
     },
   },
   en: {
@@ -94,52 +76,28 @@ export const translations = {
     questions: {
       goal: {
         question: 'What is your main goal?',
-        options: ['Run 5km', 'Run 10km', 'Improve 5km time', 'Improve 10km time'],
+        options: [
+          'Run 5km',
+          'Run 10km',
+          'Run 21km',
+          'Run 42km',
+          'Improve 5km time',
+          'Improve 10km time',
+          'Improve 21km time',
+          'Improve 42km time',
+        ],
       },
-      fitness: {
-        question: 'How do you rate your fitness level?',
-        labels: ['Sedentary', 'Slightly active', 'Moderate', 'Active', 'Very active'],
-      },
-      running: {
-        question: 'Do you already run regularly?',
-        options: ['Up to 5km', 'Up to 10km', '11 to 20km', '21 to 30km', '+30km'],
-      },
-      raced: {
-        question: 'Have you participated in any official race?',
-      },
-      pace: {
-        question: 'What is your current average pace?',
-        distanceLabel: 'Reference pace for which distance?',
-        distanceOptions: ['5km', '10km', '21km', '42km'],
-        options: ["I don't know", 'Above 7:00/km', '6:00 to 7:00/km', '5:00 to 6:00/km', 'Below 5:00/km'],
-      },
-      days: {
-        question: 'How many days per week can you train?',
-        options: ['2 days', '3 days', '4 days', '5+ days'],
-      },
-      otherActivities: {
-        question: 'Do you practice other physical activities?',
-        hint: 'Select all that apply (or none)',
-        options: ['Cycling', 'Swimming', 'Weight training', 'Functional', 'Yoga / Pilates', 'Walking', 'Trail', 'Capoeira', 'Soccer', 'Other'],
-      },
-      injury: {
-        question: 'Do you have any injury or medical restriction?',
-        detailsLabel: 'Tell us a bit about the injury',
-        detailsPlaceholder: 'E.g. right knee pain for 2 months, in physio, light runs allowed…',
-      },
-      preference: {
-        question: 'What is your training preference?',
-        options: ['Short and intense', 'Long and moderate', 'No preference'],
-      },
-      strength: {
-        question: 'Want to include strength training in your plan?',
+      teste3km: {
+        question: 'What was your time on the 3km test?',
+        hint: 'Run 3km at your strongest effort and enter the total time. This result defines your training group.',
+        skipLabel: "I haven't done the test yet",
       },
     },
     navigation: {
       next: 'Continue',
       back: 'Back',
       submit: 'Finish profile',
-      progress: 'Question {n} of 10',
+      progress: 'Question {n} of 2',
     },
     states: {
       submitting: 'Saving your profile...',
@@ -149,6 +107,8 @@ export const translations = {
     options: {
       yes: 'Yes',
       no: 'No',
+      minutes: 'Minutes',
+      seconds: 'Seconds',
     },
     planilha: {
       heading: 'Your plan is ready!',
@@ -163,6 +123,10 @@ export const translations = {
       subtitle: 'Your AI coach is ready. Where do you want to continue?',
       whatsappHint: 'Talk to your coach right now on WhatsApp',
       webCta: 'Continue in the browser',
+      planLoading: 'Putting your plan together...',
+      planLabel: 'Your group',
+      planCta: 'See full plan',
+      planPending: "Your plan is almost ready — Kili will let you know when it's available.",
     },
   },
 }

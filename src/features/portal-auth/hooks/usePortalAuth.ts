@@ -42,5 +42,6 @@ export function usePortalAuth() {
     isAuthenticated: portalAuthApi.isAuthenticated(),
     role: portalAuthApi.getRole(),
     email: portalAuthApi.getEmail(),
+    id: portalAuthApi.getId(),
   }
 }
