@@ -95,6 +95,12 @@ export function OnboardingFlow() {
                 questionIndex={currentStep - 1}
                 value={(answers[QUESTIONS[currentStep - 1].key] as string | boolean | number | null) ?? null}
                 onChange={setAnswer}
+                conditionalValue={currentStep === 3 ? (answers.weeklyKm as string | null) : undefined}
+                onConditionalChange={currentStep === 3 ? (v) => setAnswer('weeklyKm', v) : undefined}
+                multiValue={currentStep === 7 ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
+                onMultiChange={currentStep === 7 ? (v) => setAnswer('otherActivities', v) : undefined}
+                detailsValue={currentStep === 8 ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
+                onDetailsChange={currentStep === 8 ? (v) => setAnswer('injuryDetails', v) : undefined}
               />
             )}
           </div>

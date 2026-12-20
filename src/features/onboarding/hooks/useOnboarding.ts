@@ -5,10 +5,17 @@ import { tokenStorage } from '@/shared/lib/apiClient'
 import { onboardingApi } from '../services/onboardingApi'
 import type { SaveProfileRequest } from '../types/onboarding.types'
 
-// FR2 — kept to exactly what ClassifyUseCase consumes: the goal distance
-// (`goal`) and the 3km test result (`teste3km`). `hasRacedBefore` isn't
-// read anywhere in the classification path, so that question was dropped.
-const QUESTION_KEYS = ['goal', 'teste3km'] as const
+const QUESTION_KEYS = [
+  'goal',
+  'fitness',
+  'running',
+  'raced',
+  'teste3km',
+  'days',
+  'otherActivities',
+  'injury',
+  'strength',
+] as const
 
 type AnswerValue = string | boolean | number | string[] | null
 type Answers = Record<string, AnswerValue>
@@ -38,27 +45,63 @@ function getInitialUserName(): string {
 }
 
 function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
+  const fitnessValue = answers.fitness as number
+  let fitnessLevel = 'beginner'
+  if (fitnessValue === 3) fitnessLevel = 'intermediate'
+  else if (fitnessValue >= 4) fitnessLevel = 'advanced'
+
+  const weeklyKmMap: Record<string, number> = {
+    upTo5: 2.5,
+    upTo10: 7.5,
+    '11to20': 15.5,
+    '21to30': 25.5,
+    over30: 40.0,
+  }
+  const weeklyKmCapacity = answers.running === false
+    ? 0
+    : weeklyKmMap[answers.weeklyKm as string] ?? 0
+
   const teste3kmSegundos = typeof answers.teste3km === 'number' && answers.teste3km > 0 ? answers.teste3km : 0
   const distanciaObjetivo = GOAL_TO_DISTANCIA[answers.goal as string] ?? ''
 
+  const daysMap: Record<string, string[]> = {
+    '2days': ['tuesday', 'thursday'],
+    '3days': ['monday', 'wednesday', 'friday'],
+    '4days': ['monday', 'tuesday', 'thursday', 'saturday'],
+    '5plus': ['monday', 'tuesday', 'wednesday', 'thursday', 'saturday'],
+  }
+  const preferredDays = daysMap[answers.days as string] ?? []
+
+  const otherActivitiesArr = Array.isArray(answers.otherActivities) ? (answers.otherActivities as string[]) : []
+  const otherActivities = otherActivitiesArr.reduce<Record<string, boolean>>((acc, key) => {
+    acc[key] = true
+    return acc
+  }, {})
+
+  const injuriesHistory: Record<string, unknown> = {
+    hasInjury: answers.injury === true,
+  }
+  if (answers.injury === true && typeof answers.injuryDetails === 'string' && answers.injuryDetails.trim()) {
+    injuriesHistory.details = (answers.injuryDetails as string).trim()
+  }
+
   return {
     goals: [answers.goal as string],
-    // The legacy weeklyKmCapacity-based planilha generator used to read
-    // fitnessLevel/weeklyKmCapacity/pace5kSeconds/preferredDays/
-    // otherActivities/injuriesHistory/includeStrengthTraining from this
-    // same onboarding — those questions were dropped (FR2 doesn't need
-    // them), so neutral defaults go here instead.
-    fitnessLevel: '',
-    weeklyKmCapacity: 0,
+    fitnessLevel,
+    weeklyKmCapacity,
+    // No generic pace question anymore — the 3km test result is the real
+    // signal and is what FR2's classification reads.
     pace5kSeconds: 0,
     teste3kmSegundos,
     distanciaObjetivo,
-    preferredDays: [],
-    otherActivities: {},
-    injuriesHistory: {},
-    hasRacedBefore: false,
+    preferredDays,
+    otherActivities,
+    injuriesHistory,
+    hasRacedBefore: answers.raced as boolean,
+    // No training-preference question anymore (dropped per team decision);
+    // 'any' keeps the field's backend contract satisfied without biasing it.
     trainingPreference: 'any',
-    includeStrengthTraining: false,
+    includeStrengthTraining: answers.strength as boolean,
   }
 }
 
@@ -81,7 +124,23 @@ export function useOnboarding() {
     const questionKey = QUESTION_KEYS[currentStep - 1]
     const answer = answers[questionKey]
 
-    return answer !== null && answer !== undefined
+    if (questionKey === 'otherActivities') {
+      // Multi-select: zero selections is a valid answer ("nenhuma")
+      return Array.isArray(answer)
+    }
+
+    if (answer === null || answer === undefined) return false
+
+    if (questionKey === 'running' && answer === true) {
+      return answers.weeklyKm !== null && answers.weeklyKm !== undefined
+    }
+
+    if (questionKey === 'injury' && answer === true) {
+      const details = answers.injuryDetails
+      return typeof details === 'string' && details.trim().length > 0
+    }
+
+    return true
   }, [currentStep, userName, answers])
 
   const submitProfile = useCallback(async () => {
@@ -118,7 +177,16 @@ export function useOnboarding() {
   }, [currentStep])
 
   const setAnswer = useCallback((key: string, value: AnswerValue) => {
-    setAnswers((prev) => ({ ...prev, [key]: value }))
+    setAnswers((prev) => {
+      const next = { ...prev, [key]: value }
+      if (key === 'running' && value === false) {
+        delete next.weeklyKm
+      }
+      if (key === 'injury' && value === false) {
+        delete next.injuryDetails
+      }
+      return next
+    })
   }, [])
 
   const confirmName = useCallback((name: string) => {

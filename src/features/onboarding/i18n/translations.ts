@@ -22,17 +22,45 @@ export const translations = {
           'Melhorar tempo nos 42km',
         ],
       },
+      fitness: {
+        question: 'Como Você avalia seu condicionamento fisico?',
+        labels: ['Sedentario', 'Pouco ativo', 'Moderado', 'Ativo', 'Muito ativo'],
+      },
+      running: {
+        question: 'Você já corre regularmente?',
+        options: ['Ate 5km', 'Ate 10km', '11 a 20km', '21 a 30km', 'Mais de 30km'],
+      },
+      raced: {
+        question: 'Ja participou de alguma prova oficial?',
+      },
       teste3km: {
         question: 'Qual foi o seu tempo no teste de 3km?',
         hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. É esse resultado que define seu grupo de treino.',
         skipLabel: 'Ainda não fiz o teste',
+      },
+      days: {
+        question: 'Quantos dias por semana voce pode treinar?',
+        options: ['2 dias', '3 dias', '4 dias', '5 ou mais dias'],
+      },
+      otherActivities: {
+        question: 'Você pratica outras atividades físicas?',
+        hint: 'Selecione todas que pratica (ou nenhuma)',
+        options: ['Ciclismo', 'Natação', 'Musculação', 'Funcional', 'Yoga / Pilates', 'Caminhada', 'Trilha', 'Capoeira', 'Futebol', 'Outro'],
+      },
+      injury: {
+        question: 'Possui alguma lesão ou restrição médica?',
+        detailsLabel: 'Conta um pouco sobre a lesão',
+        detailsPlaceholder: 'Ex: dor no joelho direito há 2 meses, em fisioterapia, libera corrida leve…',
+      },
+      strength: {
+        question: 'Quer incluir treinos de forca na planilha?',
       },
     },
     navigation: {
       next: 'Continuar',
       back: 'Voltar',
       submit: 'Finalizar perfil',
-      progress: 'Pergunta {n} de 2',
+      progress: 'Pergunta {n} de 9',
     },
     states: {
       submitting: 'Salvando seu perfil...',
@@ -87,17 +115,45 @@ export const translations = {
           'Improve 42km time',
         ],
       },
+      fitness: {
+        question: 'How do you rate your fitness level?',
+        labels: ['Sedentary', 'Slightly active', 'Moderate', 'Active', 'Very active'],
+      },
+      running: {
+        question: 'Do you already run regularly?',
+        options: ['Up to 5km', 'Up to 10km', '11 to 20km', '21 to 30km', '+30km'],
+      },
+      raced: {
+        question: 'Have you participated in any official race?',
+      },
       teste3km: {
         question: 'What was your time on the 3km test?',
         hint: 'Run 3km at your strongest effort and enter the total time. This result defines your training group.',
         skipLabel: "I haven't done the test yet",
+      },
+      days: {
+        question: 'How many days per week can you train?',
+        options: ['2 days', '3 days', '4 days', '5+ days'],
+      },
+      otherActivities: {
+        question: 'Do you practice other physical activities?',
+        hint: 'Select all that apply (or none)',
+        options: ['Cycling', 'Swimming', 'Weight training', 'Functional', 'Yoga / Pilates', 'Walking', 'Trail', 'Capoeira', 'Soccer', 'Other'],
+      },
+      injury: {
+        question: 'Do you have any injury or medical restriction?',
+        detailsLabel: 'Tell us a bit about the injury',
+        detailsPlaceholder: 'E.g. right knee pain for 2 months, in physio, light runs allowed…',
+      },
+      strength: {
+        question: 'Want to include strength training in your plan?',
       },
     },
     navigation: {
       next: 'Continue',
       back: 'Back',
       submit: 'Finish profile',
-      progress: 'Question {n} of 2',
+      progress: 'Question {n} of 9',
     },
     states: {
       submitting: 'Saving your profile...',
