@@ -14,24 +14,32 @@ const NIVEL_LABELS: Record<string, string> = {
 
 interface GroupCardProps {
   grupo: Grupo
+  // Carried over from the dashboard's own ?corredorId= (set when Joelson
+  // arrives here from a failed-classification exceptions queue item) so
+  // GroupDetailPage can pre-fill the assign-manual form for whichever
+  // group he picks.
+  pendingCorredorId?: string | null
 }
 
 // GroupCard — Dashboard grid card (FR1.2/AC1.1.3). Status is never shown
 // by color alone: an icon + text label accompanies it (design-system
 // accessibility requirement, interaction-spec.md).
-export function GroupCard({ grupo }: GroupCardProps) {
+export function GroupCard({ grupo, pendingCorredorId }: GroupCardProps) {
   const router = useRouter()
   const aprovado = grupo.status === 'aprovado'
+  const href = pendingCorredorId
+    ? `/portal/trainer/groups/${grupo.id}?corredorId=${encodeURIComponent(pendingCorredorId)}`
+    : `/portal/trainer/groups/${grupo.id}`
 
   return (
     <Card
       role="button"
       tabIndex={0}
-      onClick={() => router.push(`/portal/trainer/groups/${grupo.id}`)}
+      onClick={() => router.push(href)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
-          router.push(`/portal/trainer/groups/${grupo.id}`)
+          router.push(href)
         }
       }}
       className="cursor-pointer transition-colors hover:bg-background-tertiary focus:outline-none focus:ring-2 focus:ring-accent"

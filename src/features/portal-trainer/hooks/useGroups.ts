@@ -75,5 +75,10 @@ export function useGroupDetail(id: string | null) {
       : null,
     assignManual: assignManualMutation.mutate,
     isAssigningManual: assignManualMutation.isPending,
+    assignManualError: assignManualMutation.isError
+      ? errorMessage(assignManualMutation.error, 'Erro ao atribuir o corredor. Tente novamente.')
+      : null,
+    assignManualSuccess: assignManualMutation.isSuccess,
+    resetAssignManual: assignManualMutation.reset,
   }
 }

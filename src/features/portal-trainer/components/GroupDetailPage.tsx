@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, Loader2, Pencil } from 'lucide-react'
+import { useState, FormEvent } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { ArrowLeft, Loader2, Pencil, UserPlus } from 'lucide-react'
 import { Shimmer } from '@/components/ui/shimmer'
 import { useGroupDetail } from '../hooks/useGroups'
 import { useExceptionsQueue } from '../hooks/useExceptionsQueue'
@@ -25,13 +25,39 @@ type Tab = 'plano' | 'classificacao' | 'casos'
 export function GroupDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const groupId = params.id
-  const [tab, setTab] = useState<Tab>('plano')
+  // A corredor arriving here from the exceptions queue (classificação com
+  // falha — that item has no grupoId, only a corredorId) lands with the
+  // classificação tab already open and the assign-manual field pre-filled.
+  const pendingCorredorId = searchParams.get('corredorId')
+  const [tab, setTab] = useState<Tab>(pendingCorredorId ? 'classificacao' : 'plano')
   const [isPlanModalOpen, setPlanModalOpen] = useState(false)
+  const [assignCorredorId, setAssignCorredorId] = useState(pendingCorredorId ?? '')
 
-  const { detail, isLoading, isError, errorMessage, refetch, updatePlan, isUpdatingPlan, updatePlanError } =
-    useGroupDetail(groupId)
+  const {
+    detail,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch,
+    updatePlan,
+    isUpdatingPlan,
+    updatePlanError,
+    assignManual,
+    isAssigningManual,
+    assignManualError,
+    assignManualSuccess,
+    resetAssignManual,
+  } = useGroupDetail(groupId)
   const { items: exceptionItems, isLoading: isLoadingExceptions } = useExceptionsQueue({ grupoId: groupId })
+
+  const handleAssignManual = (e: FormEvent) => {
+    e.preventDefault()
+    const corredorId = assignCorredorId.trim()
+    if (!corredorId) return
+    assignManual(corredorId, { onSuccess: () => setAssignCorredorId('') })
+  }
 
   if (isLoading) {
     return (
@@ -132,21 +158,54 @@ export function GroupDetailPage() {
       )}
 
       {tab === 'classificacao' && (
-        <div className="bg-background-secondary border border-border rounded-2xl overflow-hidden">
-          {manual.length === 0 && automatic.length === 0 ? (
-            <p className="text-sm text-foreground-muted px-4 py-6 text-center">
-              Nenhum corredor classificado neste grupo ainda.
-            </p>
-          ) : (
-            <>
-              {automatic.map((c) => (
-                <AthleteRow key={`auto-${c.corredorId}`} corredorId={c.corredorId} origem="automatico" metodo={c.metodo} criadoEm={c.criadoEm} />
-              ))}
-              {manual.map((a) => (
-                <AthleteRow key={`manual-${a.id}`} corredorId={a.corredorId} origem="manual" criadoEm={a.criadoEm} />
-              ))}
-            </>
-          )}
+        <div className="space-y-4">
+          <form
+            onSubmit={handleAssignManual}
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-background-secondary p-4 sm:flex-row sm:items-end"
+          >
+            <div className="flex-1">
+              <label htmlFor="assign-corredor-id" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-foreground-muted">
+                Atribuir corredor manualmente a este grupo
+              </label>
+              <input
+                id="assign-corredor-id"
+                value={assignCorredorId}
+                onChange={(e) => {
+                  setAssignCorredorId(e.target.value)
+                  resetAssignManual()
+                }}
+                placeholder="ID do corredor"
+                className="w-full rounded-lg border border-border bg-background-tertiary px-3 py-2 text-sm text-foreground outline-none focus:border-accent"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isAssigningManual || !assignCorredorId.trim()}
+              className="flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-bold text-background transition-all hover:opacity-90 disabled:opacity-50"
+            >
+              {isAssigningManual ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
+              Atribuir
+            </button>
+          </form>
+          {assignManualError && <p className="text-xs text-red-400">{assignManualError}</p>}
+          {assignManualSuccess && <p className="text-xs text-accent">Corredor atribuído a este grupo.</p>}
+
+          <div className="bg-background-secondary border border-border rounded-2xl overflow-hidden">
+            {manual.length === 0 && automatic.length === 0 ? (
+              <p className="text-sm text-foreground-muted px-4 py-6 text-center">
+                Nenhum corredor classificado neste grupo ainda.
+              </p>
+            ) : (
+              <>
+                {automatic.map((c) => (
+                  <AthleteRow key={`auto-${c.corredorId}`} corredorId={c.corredorId} origem="automatico" metodo={c.metodo} criadoEm={c.criadoEm} />
+                ))}
+                {manual.map((a) => (
+                  <AthleteRow key={`manual-${a.id}`} corredorId={a.corredorId} origem="manual" criadoEm={a.criadoEm} />
+                ))}
+              </>
+            )}
+          </div>
         </div>
       )}
 

@@ -40,11 +40,17 @@ export function ExceptionsQueueList({
   const router = useRouter()
 
   const openAtOrigin = (item: ExceptionItem) => {
-    if (item.origem === 'plano' || item.origem === 'classificacao') {
-      if (item.grupoId) {
-        router.push(`/portal/trainer/groups/${item.grupoId}`)
-        return
-      }
+    if (item.origem === 'plano' && item.grupoId) {
+      router.push(`/portal/trainer/groups/${item.grupoId}`)
+      return
+    }
+    if (item.origem === 'classificacao') {
+      // A failed classification never has a grupoId (the corredor never
+      // made it into one) — referenceId here is the corredorId instead.
+      // Send Joelson to the dashboard to pick a group, carrying the
+      // corredorId so GroupDetailPage can pre-fill the assign-manual form.
+      router.push(`/portal/trainer?corredorId=${encodeURIComponent(item.referenceId)}`)
+      return
     }
     if (item.origem === 'triagem') {
       router.push('/portal/trainer/triage')
