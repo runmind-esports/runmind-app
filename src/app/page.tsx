@@ -92,7 +92,8 @@ function PricingCard({
   subtitle,
   features,
   featured = false,
-  isFreeForCohort = false,
+  disabled = false,
+  onSelect,
 }: {
   badge: string
   name: string
@@ -101,10 +102,17 @@ function PricingCard({
   subtitle: string
   features: { text: string; included: boolean }[]
   featured?: boolean
-  isFreeForCohort?: boolean
+  disabled?: boolean
+  onSelect?: () => void
 }) {
   return (
-    <div className={`flex flex-col rounded-[20px] p-6 sm:p-7 border-[1.5px] relative overflow-hidden transition-all hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)] ${
+    <div
+      aria-disabled={disabled || undefined}
+      className={`flex flex-col rounded-[20px] p-6 sm:p-7 border-[1.5px] relative overflow-hidden transition-all ${
+      disabled
+        ? 'opacity-50 grayscale select-none cursor-not-allowed'
+        : 'hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)]'
+    } ${
       featured
         ? 'bg-[#14162E] border-[#14162E]'
         : 'bg-white border-[rgba(20,22,46,0.08)]'
@@ -141,10 +149,14 @@ function PricingCard({
           </li>
         ))}
       </ul>
-      {isFreeForCohort && (
-        <div className={`mt-auto rounded-xl py-3 text-center ${featured ? 'bg-[#00DB4D] text-[#14162E]' : 'bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)] text-[#14162E]'}`}>
-          <span className="font-display text-[18px] font-extrabold">Gratuito*</span>
-        </div>
+      {onSelect && !disabled && (
+        <button
+          type="button"
+          onClick={onSelect}
+          className="mt-auto w-full rounded-xl bg-[#00DB4D] py-3 text-center font-display text-[18px] font-extrabold text-[#14162E] transition-colors hover:bg-[#00C445] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14162E] focus-visible:ring-offset-2"
+        >
+          Gratuito
+        </button>
       )}
     </div>
   )
@@ -849,7 +861,7 @@ export default function LandingPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
             <PricingCard
               badge="Grátis"
-              name="Iniciante"
+              name="Primeiro Pelotão"
               price="R$ 0"
               subtitle="Para começar a correr com IA"
               features={[
@@ -858,6 +870,7 @@ export default function LandingPage() {
                 { text: 'Conecte seus dados com a Runmind', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
+              onSelect={handleOpenWaitlist}
             />
             {proPlans.map((plan) => (
               <PricingCard
@@ -868,14 +881,10 @@ export default function LandingPage() {
                 subtitle={plan.subtitle}
                 features={proFeatures}
                 featured={plan.featured}
-                isFreeForCohort
+                disabled
               />
             ))}
           </div>
-
-          <p className="mt-5 text-center text-[13px] text-[#6B7088]">
-            *Gratuito por tempo limitado para quem fizer parte do primeiro pelotão.
-          </p>
 
           <PelotaoCTA onClick={handleOpenWaitlist} />
         </div>
