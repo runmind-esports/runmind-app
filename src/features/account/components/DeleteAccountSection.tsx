@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, LogOut } from 'lucide-react'
+import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useDeleteAccount } from '../hooks/useDeleteAccount'
 import { DeleteAccountModal } from './DeleteAccountModal'
 
@@ -15,6 +16,7 @@ import { DeleteAccountModal } from './DeleteAccountModal'
 export function DeleteAccountSection() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const searchParams = useSearchParams()
+  const { logout } = useAuth()
   const {
     email,
     deleteAccount,
@@ -54,6 +56,22 @@ export function DeleteAccountSection() {
         <p className="text-sm text-foreground-muted">
           Gerencie dados pessoais da sua conta RunMind.
         </p>
+      </div>
+
+      <div className="p-5 rounded-2xl border border-border space-y-3">
+        <div>
+          <h3 className="font-display font-bold text-sm text-foreground mb-1">Sessão</h3>
+          <p className="text-sm text-foreground-muted">
+            Sair da sua conta neste dispositivo.
+          </p>
+        </div>
+        <button
+          onClick={logout}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-background-tertiary text-foreground text-xs font-bold transition-colors hover:text-red-400 hover:bg-red-500/10"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Sair
+        </button>
       </div>
 
       <div className="p-5 rounded-2xl border border-red-500/20 bg-red-500/5 space-y-4">

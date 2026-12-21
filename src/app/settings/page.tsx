@@ -3,14 +3,13 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Link2, CreditCard, Zap, CheckCircle2, X, LogOut, MessageCircle, Download, UserCircle } from 'lucide-react'
+import { ArrowLeft, Link2, CreditCard, Zap, CheckCircle2, X, MessageCircle, Download, UserCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { IntegrationsSection } from '@/features/settings/components/IntegrationsSection'
 import { PlansSection } from '@/features/settings/components/PlansSection'
 import { InstallAppSection } from '@/features/settings/components/InstallAppSection'
 import { ConsumptionSection } from '@/features/runPoints/components/ConsumptionSection'
 import { useUserTier } from '@/features/subscription'
-import { useAuth } from '@/features/auth/hooks/useAuth'
 import { WhatsAppCTA } from '@/features/whatsapp-cta'
 import { WhatsAppDeviceSection } from '@/features/whatsapp-device'
 import { DeleteAccountSection } from '@/features/account'
@@ -41,7 +40,6 @@ function SettingsContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { invalidateTier } = useUserTier()
-  const { logout } = useAuth()
 
   useEffect(() => {
     // Deep-link into a specific tab, e.g. /settings?tab=plans from the
@@ -151,13 +149,6 @@ function SettingsContent() {
             <h1 className="font-display font-bold text-sm text-foreground flex-1">
               Configurações
             </h1>
-            <button
-              onClick={logout}
-              className="p-1.5 rounded-lg text-foreground-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
-              title="Sair"
-            >
-              <LogOut className="w-4.5 h-4.5" />
-            </button>
           </div>
 
           <nav className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar px-2 pb-3 md:px-3 md:pb-4">

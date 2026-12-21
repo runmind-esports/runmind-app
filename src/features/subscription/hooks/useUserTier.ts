@@ -1,16 +1,24 @@
 'use client'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { tokenStorage } from '@/shared/lib/apiClient'
 import { subscriptionApi } from '../services/subscriptionApi'
 import { UserTier, TierResponse } from '../types/subscription.types'
 
-const TIER_QUERY_KEY = ['user-tier']
+// Scoped by the access token itself (not username — two different accounts
+// can share the same display username, e.g. two Strava logins both named
+// after the athlete) so switching accounts in the same browser without
+// going through the explicit logout() cache-clear can't serve a previous
+// account's cached tier/"current plan" state as if it were the new one's.
+function tierQueryKey() {
+  return ['user-tier', tokenStorage.getAccessToken()] as const
+}
 
 export function useUserTier() {
   const queryClient = useQueryClient()
 
   const { data, isLoading, error } = useQuery<TierResponse>({
-    queryKey: TIER_QUERY_KEY,
+    queryKey: tierQueryKey(),
     queryFn: () => subscriptionApi.getUserTier(),
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: false,
@@ -23,7 +31,7 @@ export function useUserTier() {
   const customerId = data?.customerId || null
 
   const invalidateTier = () => {
-    queryClient.invalidateQueries({ queryKey: TIER_QUERY_KEY })
+    queryClient.invalidateQueries({ queryKey: tierQueryKey() })
   }
 
   return {
