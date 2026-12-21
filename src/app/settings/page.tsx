@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect, Suspense } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Link2, CreditCard, Zap, CheckCircle2, X, MessageCircle, Download, UserCircle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Link2, CreditCard, Zap, CheckCircle2, X, Download, UserCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { IntegrationsSection } from '@/features/settings/components/IntegrationsSection'
 import { PlansSection } from '@/features/settings/components/PlansSection'
@@ -15,7 +15,6 @@ import { WhatsAppDeviceSection } from '@/features/whatsapp-device'
 import { DeleteAccountSection } from '@/features/account'
 
 const TABS = [
-  { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { id: 'integrations', label: 'Integrações', icon: Link2 },
   { id: 'plans', label: 'Planos', icon: CreditCard },
   { id: 'consumption', label: 'Consumo', icon: Zap },
@@ -26,7 +25,6 @@ const TABS = [
 type TabId = typeof TABS[number]['id']
 
 const TAB_TITLES: Record<TabId, string> = {
-  whatsapp: 'WhatsApp',
   integrations: 'Integrações',
   plans: 'Planos',
   consumption: 'Consumo',
@@ -35,10 +33,9 @@ const TAB_TITLES: Record<TabId, string> = {
 }
 
 function SettingsContent() {
-  const [activeTab, setActiveTab] = useState<TabId>('whatsapp')
+  const [activeTab, setActiveTab] = useState<TabId>('integrations')
   const [showSuccessModal, setShowSuccessModal] = useState(false)
   const searchParams = useSearchParams()
-  const router = useRouter()
   const { invalidateTier } = useUserTier()
 
   useEffect(() => {
@@ -64,8 +61,9 @@ function SettingsContent() {
     // Google/Strava login after a REAUTH_REQUIRED response and landed
     // back here via /settings?retry_unlink=1 (see
     // .planning/fixes/whatsapp-unlink-reauth-redesign.md). The
-    // "integrations" tab hosts WhatsAppDeviceSection, which reads this
-    // same param to auto-retry the unlink call; it also strips the param.
+    // "integrations" tab hosts WhatsAppDeviceSection (device linking) and
+    // IntegrationsSection, and reads this same param to auto-retry the
+    // unlink call; it also strips the param.
     if (searchParams.get('retry_unlink') === '1') {
       setActiveTab('integrations')
     }
@@ -107,7 +105,8 @@ function SettingsContent() {
               Seu plano foi atualizado com sucesso.
             </p>
 
-            {/* WhatsApp CTA — pós-checkout Stripe (D-F3).
+            {/* WhatsApp CTA — pós-checkout Stripe (D-F3). The single primary
+                action: continuing on WhatsApp is the product's main channel.
                 showQR={false} é deliberado: modal é max-w-sm (~320px de área útil),
                 QR side-by-side estouraria o layout. Desktop users pegam o QR na
                 PlanilhaScreen (onboarding) ou em surfaces fullscreen futuras. */}
@@ -117,20 +116,17 @@ function SettingsContent() {
             </p>
             <WhatsAppCTA variant="primary" showQR={false} className="mb-5" />
 
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => router.push('/chat')}
-                className="w-full px-4 py-2.5 rounded-full bg-accent text-background text-sm font-bold hover:bg-accent/90 transition-colors"
-              >
-                Voltar ao chat
-              </button>
-              <button
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full px-4 py-2.5 rounded-full bg-background-tertiary text-foreground text-sm font-bold hover:bg-background-tertiary/80 transition-colors"
-              >
-                Ver meu plano
-              </button>
-            </div>
+            {/* One quiet secondary escape hatch — closing here already puts
+                the person back on the Planos tab they just upgraded on, so
+                a separate "Ver meu plano" button was a dead-end duplicate
+                of this same action. */}
+            <button
+              onClick={() => setShowSuccessModal(false)}
+              className="mx-auto flex items-center gap-1 text-sm text-foreground-muted hover:text-foreground transition-colors"
+            >
+              Continuar no navegador
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
@@ -182,20 +178,6 @@ function SettingsContent() {
             </h2>
           </div>
           <main className="flex-1 overflow-y-auto px-5 py-6 md:px-8">
-            {activeTab === 'whatsapp' && (
-              <section className="space-y-4">
-                <div>
-                  <h2 className="font-display font-bold text-lg text-foreground mb-1">
-                    Conversar no WhatsApp
-                  </h2>
-                  <p className="text-sm text-foreground-muted">
-                    O Runmind funciona via WhatsApp. Toque no botão pra abrir uma conversa
-                    com o coach — depois disso é só mandar áudio ou texto.
-                  </p>
-                </div>
-                <WhatsAppCTA variant="primary" showQR={true} />
-              </section>
-            )}
             {activeTab === 'integrations' && (
               <div className="space-y-8">
                 <WhatsAppDeviceSection />
