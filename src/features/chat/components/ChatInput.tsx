@@ -106,7 +106,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
 
             <Button
               onClick={submitMessage}
-              disabled={isDisabled || !canSubmit}
+              disabled={disabled || !canSubmit}
               size="icon"
               className={cn(
                 'h-9 w-9 shrink-0 rounded-full',
