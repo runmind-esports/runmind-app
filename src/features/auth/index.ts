@@ -2,6 +2,7 @@
 export { AuthLayout } from './components/AuthLayout'
 export { SocialLoginButton } from './components/SocialLoginButton'
 export { LoginDivider } from './components/LoginDivider'
+export { LoginPage } from './components/LoginPage'
 
 // Hooks
 export { useAuth, authKeys } from './hooks/useAuth'
