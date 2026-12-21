@@ -37,7 +37,7 @@ export function PromoCodeInput({ tier, mode = 'validate', onApplied, className }
       <button
         type="button"
         onClick={() => setExpanded(true)}
-        className={`flex items-center gap-1.5 text-xs font-bold text-foreground-muted hover:text-foreground transition-colors ${className ?? ''}`}
+        className={`flex items-center gap-2 px-4 py-2.5 rounded-full border border-dashed border-accent/40 bg-accent/5 text-xs font-bold text-accent hover:bg-accent/10 hover:border-accent/60 transition-colors ${className ?? ''}`}
       >
         <Tag className="w-3.5 h-3.5" />
         Tenho um código promocional

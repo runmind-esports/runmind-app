@@ -14,8 +14,8 @@ const suggestions = [
   'Que treino devo fazer hoje?',
   'Mostra meus treinos da semana',
   'Como melhorar meu pace?',
-  'Monta um treino para 10km',
-  'Quais rotas populares perto de mim?',
+  'Sinto uma dor, o que eu faço?',
+  'Posso adiantar o treino de amanhã?',
 ]
 
 export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
