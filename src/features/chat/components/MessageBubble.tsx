@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { Copy, Share2, Check, Loader2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Copy, Share2, Check } from 'lucide-react'
 import { Message } from '../types'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
-import { useSubscription } from '@/features/subscription'
 
 // Convert basic markdown to HTML (bold, italic, line breaks)
 function markdownToHtml(text: string): string {
@@ -63,19 +63,17 @@ function MessageActions({ content }: { content: string }) {
 }
 
 function UpgradeButton({ label }: { label: string }) {
-  const { checkout, isCheckingOut } = useSubscription()
+  const router = useRouter()
 
-  const handleUpgrade = useCallback(async () => {
-    await checkout('pro_monthly')
-  }, [checkout])
+  const handleUpgrade = useCallback(() => {
+    router.push('/settings?tab=plans')
+  }, [router])
 
   return (
     <button
       onClick={handleUpgrade}
-      disabled={isCheckingOut}
-      className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-60"
+      className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-90"
     >
-      {isCheckingOut && <Loader2 className="h-4 w-4 animate-spin" />}
       {label}
     </button>
   )

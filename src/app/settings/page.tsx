@@ -44,6 +44,14 @@ function SettingsContent() {
   const { logout } = useAuth()
 
   useEffect(() => {
+    // Deep-link into a specific tab, e.g. /settings?tab=plans from the
+    // chat's "Fazer upgrade" button so it lands on Planos instead of just
+    // opening Settings on its default tab.
+    const tab = searchParams.get('tab')
+    if (tab && TABS.some((t) => t.id === tab)) {
+      setActiveTab(tab as TabId)
+    }
+
     const subscription = searchParams.get('subscription')
     if (subscription === 'success') {
       invalidateTier()
@@ -176,7 +184,7 @@ function SettingsContent() {
         </aside>
 
         {/* Content */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0">
           <div className="hidden md:flex items-center h-14 px-6 border-b border-border shrink-0">
             <h2 className="font-display font-semibold text-sm text-foreground-muted">
               {TAB_TITLES[activeTab]}
