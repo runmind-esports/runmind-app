@@ -23,12 +23,14 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+# .env.production is intentionally tracked — Dockerfile reads it directly
+# at build time for NEXT_PUBLIC_* values (see Dockerfile comment); it must
+# only ever hold public values, never a secret.
 .env*.local
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-.env.production
 
 # vercel
 .vercel
@@ -47,3 +49,41 @@ next-env.d.ts
 strava_icon.png
 runmind_brand.html
 runmind_landing.html
+
+# BEGIN AI-DLC:gitignore
+# AI-DLC: local working files
+aidlc/active-space
+aidlc/spaces/*/intents/active-intent
+aidlc/.aidlc-clone-id
+aidlc.settings.local.json
+repos.local.json
+aidlc/.aidlc-unit-scope.json
+aidlc/.aidlc-unit-parked
+aidlc/.aidlc-claim-generations.json
+aidlc/.aidlc-unit-participant
+aidlc/.aidlc-claim-registry.json
+aidlc/.aidlc-unit-releases/
+aidlc/.aidlc-unit-merges/
+aidlc/.aidlc-active-space-*.tmp
+aidlc/active-memory/
+aidlc/.aidlc-sessions/
+aidlc/.aidlc-request-text/
+aidlc/spaces/*/intents/.aidlc-*
+**/aidlc/spaces/*/intents/**/.aidlc-engine/
+**/aidlc/spaces/*/intents/**/.aidlc-sensors/
+aidlc/spaces/*/knowledge/documentkb/.journal/
+aidlc/spaces/*/knowledge/.sources.local.json
+aidlc/spaces/*/intents/*/runtime-graph.json
+aidlc/spaces/*/intents/*/.aidlc-*
+aidlc/diagnostics/
+.aidlc/worktree-meta.json
+.aidlc/base-source-listing.tsv
+.claude/settings.local.json
+# END AI-DLC:gitignore
+
+# Child code repos are cloned in as siblings, each with its own git + origin.
+# The workspace tracks only the AI-DLC records under aidlc/, not the child source.
+# >>> aidlc workspace-sync managed (do not edit inside; regenerated from repos.json) >>>
+/.aidlc-workspace-sync-recovery-*/
+/.aidlc-workspace-sync-txn-*/
+# <<< aidlc workspace-sync managed <<<
