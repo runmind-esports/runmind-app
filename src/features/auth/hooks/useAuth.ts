@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { authApi } from '../services/authApi'
 import { buildStravaAuthUrl } from '@/features/strava/utils/oauth'
+import { buildGarminAuthUrl } from '@/features/garmin/utils/oauth'
 import type { UserProfile } from '../types/auth.types'
 
 export const authKeys = {
@@ -16,6 +17,7 @@ export function useAuth() {
   const router = useRouter()
   const [isConnectingGoogle, setIsConnectingGoogle] = useState(false)
   const [isConnectingStrava, setIsConnectingStrava] = useState(false)
+  const [isConnectingGarmin, setIsConnectingGarmin] = useState(false)
   const [socialLoginError, setSocialLoginError] = useState<string | null>(null)
 
   const tokenValid = authApi.isAuthenticated()
@@ -51,6 +53,22 @@ export function useAuth() {
     window.location.href = url
   }, [])
 
+  // Async unlike loginWithStrava — PKCE's code_challenge needs a SHA256
+  // digest (Web Crypto) before the redirect can fire.
+  const loginWithGarmin = useCallback(async () => {
+    try {
+      setIsConnectingGarmin(true)
+      setSocialLoginError(null)
+      const redirectUri = `${window.location.origin}/auth/garmin/callback`
+      const url = await buildGarminAuthUrl(redirectUri)
+      window.location.href = url
+    } catch (err) {
+      console.error('Error building Garmin auth URL:', err)
+      setSocialLoginError('Erro ao conectar com Garmin. Tente novamente.')
+      setIsConnectingGarmin(false)
+    }
+  }, [])
+
   const logout = () => {
     authApi.logout()
     queryClient.setQueryData(authKeys.profile, null)
@@ -68,6 +86,9 @@ export function useAuth() {
 
     loginWithStrava,
     isConnectingStrava,
+
+    loginWithGarmin,
+    isConnectingGarmin,
 
     socialLoginError,
 

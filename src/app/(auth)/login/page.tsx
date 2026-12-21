@@ -18,6 +18,8 @@ function LoginContent() {
     isConnectingGoogle,
     loginWithStrava,
     isConnectingStrava,
+    loginWithGarmin,
+    isConnectingGarmin,
     socialLoginError,
     isAuthenticated,
     isLoading,
@@ -89,6 +91,14 @@ function LoginContent() {
         onClick={loginWithStrava}
         isLoading={isConnectingStrava}
       />
+
+      <div className="mt-3">
+        <SocialLoginButton
+          provider="garmin"
+          onClick={loginWithGarmin}
+          isLoading={isConnectingGarmin}
+        />
+      </div>
 
       <p className="text-center mt-6 text-xs text-[#A8ADBE]">
         Ao entrar, você concorda com nossos{' '}

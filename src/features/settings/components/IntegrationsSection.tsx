@@ -1,6 +1,7 @@
 'use client'
 
 import { useStrava } from '@/features/strava/hooks/useStrava'
+import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 import { useGoogleHealth } from '@/features/google-health/hooks/useGoogleHealth'
 import { IntegrationCard } from './IntegrationCard'
 import { GOOGLE_INTEGRATION_ENABLED } from '@/shared/config/featureFlags'
@@ -48,6 +49,14 @@ export function IntegrationsSection() {
   } = useStrava()
 
   const {
+    isConnected: isGarminConnected,
+    isLoadingStatus: isGarminLoading,
+    connect: connectGarmin,
+    disconnect: disconnectGarmin,
+    isDisconnecting: isGarminDisconnecting,
+  } = useGarmin()
+
+  const {
     isConnected: isGoogleConnected,
     isLoadingStatus: isGoogleLoading,
     connect: connectGoogle,
@@ -75,6 +84,17 @@ export function IntegrationsSection() {
           isLoading={isStravaLoading || isStravaDisconnecting}
           onConnect={connectStrava}
           onDisconnect={disconnectStrava}
+        />
+
+        <IntegrationCard
+          name="Garmin"
+          description="Atividades, sono e VO2max do seu relógio Garmin"
+          icon={<GarminIcon />}
+          color="#007CC3"
+          isConnected={isGarminConnected}
+          isLoading={isGarminLoading || isGarminDisconnecting}
+          onConnect={connectGarmin}
+          onDisconnect={disconnectGarmin}
         />
 
         {GOOGLE_INTEGRATION_ENABLED && (

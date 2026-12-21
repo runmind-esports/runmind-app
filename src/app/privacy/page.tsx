@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Política de Privacidade</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 19 de junho de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 21 de dezembro de 2026</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Quem somos</h2>
@@ -49,8 +49,9 @@ export default function PrivacyPage() {
               ao usar o login social.
             </li>
             <li>
-              <strong>Dados de treino do Strava:</strong> atividades, ritmo, frequência cardíaca, rotas,
-              quilometragem e estatísticas agregadas, obtidos via OAuth depois do seu consentimento.
+              <strong>Dados de treino do Strava e da Garmin:</strong> atividades, ritmo, frequência
+              cardíaca, rotas, quilometragem e estatísticas agregadas, obtidos via OAuth depois do seu
+              consentimento.
             </li>
             <li>
               <strong>Dados de saúde do Google Health:</strong> passos, sono, frequência cardíaca de
@@ -90,10 +91,10 @@ export default function PrivacyPage() {
           <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
             <li><strong>Google LLC</strong> (EUA) — autenticação Google, Cloud Run (hospedagem), Secret Manager, Cloud Logging.</li>
             <li><strong>Neon Inc.</strong> (EUA) — banco de dados PostgreSQL gerenciado.</li>
-            <li><strong>DeepSeek</strong> (China) ou <strong>OpenAI, LLC</strong> (EUA) — inferência de IA usada para gerar as respostas do coach. As mensagens enviadas no WhatsApp são transmitidas ao provedor de IA configurado no momento da resposta. Não usamos seus dados para treinar modelos: ambos os contratos vigentes incluem opt-out de uso para treinamento.</li>
+            <li><strong>DeepSeek</strong> (China) ou <strong>OpenAI, LLC</strong> (EUA) — inferência de IA usada para gerar as respostas do coach. As mensagens enviadas no WhatsApp, assim como dados de atividade do Strava e da Garmin (ritmo, frequência cardíaca, quilometragem), são transmitidos ao provedor de IA configurado no momento da resposta, como contexto para gerar planos e recomendações. Não usamos seus dados para treinar, avaliar ou aprimorar modelos de IA: ambos os contratos vigentes incluem opt-out de uso para treinamento.</li>
             <li><strong>Meta Platforms, Inc.</strong> (EUA) — entrega de mensagens via WhatsApp Business Cloud API.</li>
             <li><strong>Stripe, Inc.</strong> (EUA) — processamento de pagamentos.</li>
-            <li><strong>Strava, Inc.</strong> (EUA) e <strong>Google Health</strong> (EUA) — somente quando você ativa a integração; a transferência é bidirecional e regida pelos termos de cada provedor.</li>
+            <li><strong>Strava, Inc.</strong> (EUA), <strong>Garmin Ltd.</strong> (Suíça/EUA) e <strong>Google Health</strong> (EUA) — somente quando você ativa a integração; a transferência é bidirecional e regida pelos termos de cada provedor.</li>
           </ul>
           <p className="text-[#3F4356] leading-relaxed mt-3">
             Transferências internacionais (EUA / China) ocorrem com base nas cláusulas-padrão previstas em
@@ -179,7 +180,47 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">6. Retenção</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">6. Uso de dados das APIs da Garmin</h2>
+          <p className="text-[#3F4356] leading-relaxed mb-3">
+            Esta seção descreve como o Runmind acessa e usa dados da sua conta Garmin Connect, em
+            conformidade com os requisitos de transparência do Garmin Connect Developer Program.
+          </p>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">Escopo solicitado</h3>
+          <p className="text-[#3F4356] leading-relaxed">
+            Usamos a <strong>Activity API</strong> da Garmin: atividades de corrida, distância, ritmo,
+            frequência cardíaca, rotas e duração. O acesso só é criado depois que você conecta a
+            integração em Configurações, autoriza explicitamente na tela de consentimento da própria
+            Garmin, e pode ser revogado a qualquer momento — desconectando a integração em Configurações
+            &gt; Integrações no Runmind, ou revogando o acesso diretamente na sua conta Garmin Connect.
+          </p>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">Como usamos esses dados</h3>
+          <p className="text-[#3F4356] leading-relaxed">
+            Dados recebidos da Garmin são usados para gerar planos de treino personalizados, calcular
+            cargas e ritmo-alvo, e acompanhar seu cumprimento do plano atribuído — sempre a pedido seu,
+            dentro da interface de chat do coach.
+          </p>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">Transparência sobre uso de IA</h3>
+          <p className="text-[#3F4356] leading-relaxed mb-2">
+            Diferente do tratamento dado aos dados do Google Health (seção 5), dados de atividade da
+            Garmin <strong>são enviados</strong> ao provedor de IA configurado (OpenAI ou DeepSeek, seção
+            4) como contexto para o coach gerar respostas e planos personalizados.
+          </p>
+          <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
+            <li>Dados da Garmin nunca são usados para treinar, avaliar ou aprimorar modelos de IA — nossos ou de terceiros.</li>
+            <li>Não vendemos dados da Garmin a terceiros, nem os usamos para publicidade, retargeting ou avaliação de crédito.</li>
+            <li>
+              Seu consentimento para esse processamento é obtido no momento em que você conecta a
+              integração Garmin, e pode ser retirado a qualquer momento desconectando-a — o que interrompe
+              imediatamente o envio de novos dados da Garmin a qualquer provedor de IA.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-10">
+          <h2 className="font-display font-semibold text-xl mb-3">7. Retenção</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Mantemos seus dados enquanto sua conta está ativa. Após a solicitação de exclusão (ver{' '}
             <Link href="/data-deletion" className="text-[#14162E] font-medium underline underline-offset-2">/data-deletion</Link>
@@ -189,7 +230,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">7. Seus direitos (LGPD)</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">8. Seus direitos (LGPD)</h2>
           <p className="text-[#3F4356] leading-relaxed mb-3">
             A qualquer momento você pode pedir, sem custo:
           </p>
@@ -211,7 +252,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">8. Cookies e armazenamento local</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">9. Cookies e armazenamento local</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Usamos apenas armazenamento local estritamente necessário (token JWT de sessão, preferências de
             interface). Não usamos cookies de rastreamento publicitário nem ferramentas de analytics
@@ -220,7 +261,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">9. Segurança</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">10. Segurança</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Tráfego sempre em HTTPS. Tokens armazenados criptografados. Acesso aos sistemas restrito por
             JWT + chaves de serviço. Em caso de incidente de segurança que afete seus dados, comunicaremos
@@ -229,11 +270,20 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">10. Alterações nesta política</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">11. Alterações nesta política</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Quando houver mudança material (novo processador, nova categoria de dado, nova finalidade),
             atualizamos a data acima e, se for o caso, comunicamos você por e-mail antes da vigência.
           </p>
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">Histórico</h3>
+          <ul className="list-disc list-inside text-[#3F4356] space-y-1.5 leading-relaxed">
+            <li>
+              <strong>21/12/2026:</strong> adicionada a integração com Garmin Connect (nova categoria de
+              dado e novo processador) — seção 2 atualizada, seção 4 esclarece que dados de atividade do
+              Strava e da Garmin são enviados ao provedor de IA, e nova seção 6 detalha o uso de dados da
+              API da Garmin, incluindo a declaração de transparência sobre uso de IA.
+            </li>
+          </ul>
         </section>
 
         <div className="mt-12 pt-6 border-t border-[rgba(20,22,46,0.1)] flex flex-wrap items-center gap-4 text-xs text-[#A8ADBE]">
