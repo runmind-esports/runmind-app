@@ -83,20 +83,28 @@ export function QuestionStep({
   const IconComponent = QUESTION_ICONS[config.key]
 
   return (
-    <div>
-      {IconComponent && <IconComponent size={56} className="mb-4 motion-safe:animate-fade-in-up" />}
+    <div className="rounded-[26px] border border-[var(--ob-border)] bg-[var(--ob-card)] backdrop-blur-md p-6">
+      <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--ob-muted-dim)]">
+        {t.navigation.progress.replace('{n}', String(questionIndex + 1))}
+      </span>
 
-      <h2 className="text-2xl font-bold font-display leading-[1.2] text-[#14162E]">
+      {IconComponent && (
+        <div className="w-14 h-14 rounded-2xl bg-[#F2F3F7] flex items-center justify-center mt-3 mb-4 motion-safe:animate-fade-in-up">
+          <IconComponent size={32} />
+        </div>
+      )}
+
+      <h2 className="text-xl font-bold font-display leading-[1.3] text-[var(--ob-text)] text-balance">
         {questionData.question}
       </h2>
 
       {'hint' in questionData && questionData.hint && config.type !== 'multi-select' && (
-        <p className="mt-2 text-sm text-[#6B7088]">{questionData.hint}</p>
+        <p className="mt-2 text-sm text-[var(--ob-muted)]">{questionData.hint}</p>
       )}
 
       <div className="mt-6" role="radiogroup" aria-label={questionData.question}>
         {config.type === 'single-select' && config.optionKeys && (
-          <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {'options' in questionData && (questionData.options as string[]).map((label: string, i: number) => (
               <div
                 key={config.optionKeys![i]}
@@ -144,7 +152,7 @@ export function QuestionStep({
               }`}
             >
               {'options' in questionData && (
-                <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {(questionData.options as string[]).map((label: string, i: number) => (
                     <div
                       key={config.optionKeys![i]}
@@ -178,7 +186,7 @@ export function QuestionStep({
         {config.type === 'multi-select' && config.optionKeys && (
           <div className="flex flex-col gap-3">
             {'hint' in questionData && (
-              <p className="text-sm text-[#6B7088]">{questionData.hint}</p>
+              <p className="text-sm text-[var(--ob-muted)]">{questionData.hint}</p>
             )}
             {'options' in questionData && (
               <ChipSelect

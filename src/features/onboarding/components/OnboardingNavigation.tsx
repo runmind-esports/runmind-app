@@ -1,70 +1,53 @@
 'use client'
 
+import { ArrowRight, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { getTranslations } from '../i18n/translations'
 
 export function OnboardingNavigation({
-  onBack,
   onNext,
-  isFirst,
   isLast,
   isSubmitting,
   canProceed,
 }: {
-  onBack: () => void
   onNext: () => void
-  isFirst: boolean
   isLast: boolean
   isSubmitting: boolean
   canProceed: boolean
 }) {
   const t = getTranslations()
+  const disabled = !canProceed || isSubmitting
 
   return (
     <div
-      className="flex items-center justify-between mt-auto pb-8"
+      className="flex justify-end mt-6 pb-4"
       onKeyDown={(e) => {
         if (e.key === 'Enter' && canProceed && !isSubmitting) onNext()
       }}
     >
-      {isFirst ? (
-        <div />
-      ) : (
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-[#6B7088] font-bold font-display text-sm tracking-tight active:motion-safe:animate-button-press"
-        >
-          {t.navigation.back}
-        </button>
-      )}
-
-      {isLast ? (
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={!canProceed || isSubmitting}
-          className={`rounded-xl py-4 font-bold font-display text-sm tracking-tight min-w-[160px] transition-all ${
-            !canProceed || isSubmitting
-              ? 'bg-[#00DB4D]/50 text-[#14162E]/50 cursor-not-allowed'
-              : 'bg-[#00DB4D] text-[#14162E] hover:-translate-y-px hover:shadow-lg active:motion-safe:animate-button-press'
-          }`}
-        >
-          {isSubmitting ? t.states.submitting : t.navigation.submit}
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={!canProceed}
-          className={`rounded-xl py-4 font-bold font-display text-sm tracking-tight min-w-[140px] transition-all ${
-            !canProceed
-              ? 'bg-[#14162E]/50 text-white/50 cursor-not-allowed'
-              : 'bg-[#14162E] text-white hover:-translate-y-px hover:shadow-lg active:motion-safe:animate-button-press'
-          }`}
-        >
-          {t.navigation.next}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={disabled}
+        className={cn(
+          'flex items-center justify-center gap-2 rounded-full font-bold font-display text-sm tracking-tight transition-all',
+          isLast ? 'px-7 py-4' : 'w-14 h-14',
+          disabled
+            ? 'bg-[var(--ob-chip-border)] text-[var(--ob-muted-dim)] cursor-not-allowed'
+            : 'bg-[var(--ob-green)] text-[var(--ob-bg)] shadow-[0_10px_24px_-8px_var(--ob-green-glow)] hover:-translate-y-0.5 active:motion-safe:animate-button-press',
+        )}
+      >
+        {isSubmitting ? (
+          <Loader2 size={20} className="animate-spin" />
+        ) : isLast ? (
+          <>
+            {t.navigation.submit}
+            <ArrowRight size={16} />
+          </>
+        ) : (
+          <ArrowRight size={20} />
+        )}
+      </button>
     </div>
   )
 }

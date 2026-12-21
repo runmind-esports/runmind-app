@@ -11,16 +11,16 @@ interface TextareaInputProps {
 export function TextareaInput({ label, placeholder, value, onChange, maxLength = 500 }: TextareaInputProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-sm font-semibold text-[#14162E]">{label}</label>
+      <label className="text-sm font-semibold text-[var(--ob-text)]">{label}</label>
       <textarea
         rows={4}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
-        className="w-full rounded-xl bg-[#F5F6F7] border-[1.5px] border-[rgba(20,22,46,0.09)] px-4 py-3 text-[15px] text-[#14162E] placeholder:text-[#A8ADBE] resize-none focus:outline-none focus:border-[#00DB4D] focus:bg-white focus:shadow-[0_0_0_3px_rgba(0,219,77,0.15)] transition-all"
+        className="w-full rounded-xl bg-white/[0.03] border-[1.5px] border-[var(--ob-chip-border)] px-4 py-3 text-[15px] text-[var(--ob-text)] placeholder:text-[var(--ob-muted-dim)] resize-none focus:outline-none focus:border-[var(--ob-green)] focus:shadow-[0_0_0_3px_var(--ob-green-soft)] transition-all"
       />
-      <span className="text-xs text-[#6B7088] self-end">
+      <span className="text-xs text-[var(--ob-muted)] self-end">
         {value.length} / {maxLength}
       </span>
     </div>

@@ -20,7 +20,7 @@ export function ChipSelect({ options, value, onChange, multi = true }: ChipSelec
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-2 gap-2.5">
       {options.map(({ key, label }) => {
         const selected = value.includes(key)
         return (
@@ -30,13 +30,13 @@ export function ChipSelect({ options, value, onChange, multi = true }: ChipSelec
             onClick={() => toggle(key)}
             aria-pressed={selected}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm transition-all',
+              'inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3.5 min-h-[48px] text-[13px] font-bold text-center leading-tight transition-all',
               selected
-                ? 'bg-[#00DB4D] text-[#14162E] font-bold shadow-[0_0_0_3px_rgba(0,219,77,0.15)] motion-safe:animate-scale-bounce'
-                : 'bg-[#F5F6F7] border-[1.5px] border-[rgba(20,22,46,0.09)] text-[#14162E] hover:bg-[#EBEBEF]'
+                ? 'bg-gradient-to-br from-[var(--ob-green)] to-[var(--ob-green-dark)] text-[var(--ob-bg)] shadow-[0_8px_18px_-6px_var(--ob-green-glow)] motion-safe:animate-scale-bounce'
+                : 'bg-white/[0.03] border-[1.5px] border-[var(--ob-chip-border)] text-[var(--ob-text)] hover:border-[var(--ob-chip-border-hover)] hover:bg-white/[0.06]',
             )}
           >
-            {selected && <Check size={14} strokeWidth={3} />}
+            {selected && <Check size={14} strokeWidth={3} className="flex-shrink-0" />}
             {label}
           </button>
         )
