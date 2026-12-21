@@ -2,15 +2,16 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Tag, Users, UserPlus, LogOut, LayoutDashboard, FolderKanban, ListTodo, ShieldAlert } from 'lucide-react'
+import { Tag, Users, UserPlus, LogOut, LayoutDashboard, FolderKanban, ListTodo, ShieldAlert, CalendarDays } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { usePortalAuth } from '../hooks/usePortalAuth'
 
-// Admin-role nav (/portal/promo-codes, /portal/accounts, /portal/waitlist).
+// Admin-role nav (/portal/promo-codes, /portal/accounts, /portal/waitlist, /portal/events).
 const adminNavItems = [
   { href: '/portal/promo-codes', label: 'Códigos promocionais', icon: Tag, isActive: (pathname: string) => pathname === '/portal/promo-codes' },
   { href: '/portal/accounts', label: 'Usuários', icon: Users, isActive: (pathname: string) => pathname === '/portal/accounts' },
   { href: '/portal/waitlist', label: 'Primeiro Pelotão', icon: UserPlus, isActive: (pathname: string) => pathname === '/portal/waitlist' },
+  { href: '/portal/events', label: 'Eventos', icon: CalendarDays, isActive: (pathname: string) => pathname === '/portal/events' },
 ] as const
 
 // Trainer-role nav — FR1/AC1.1.1: 4 items replacing TrainerPortal's old

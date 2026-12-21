@@ -18,7 +18,7 @@ const nextConfig = {
       key: 'Cache-Control',
       value: 'private, no-cache, no-store, max-age=0, must-revalidate',
     }
-    const authenticatedRoutes = ['/chat', '/settings', '/onboarding', '/group', '/training', '/auth', '/portal']
+    const authenticatedRoutes = ['/chat', '/settings', '/onboarding', '/group', '/training', '/auth', '/portal', '/events']
     return authenticatedRoutes.flatMap((path) => [
       { source: path, headers: [noCache] },
       { source: `${path}/:path*`, headers: [noCache] },
