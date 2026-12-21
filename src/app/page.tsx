@@ -58,38 +58,14 @@ function FeatureCard({
   title,
   description,
   tag,
-  variant = 'default',
-  onCtaClick,
 }: {
   icon: React.ReactNode
   title: string
   description: string
   tag?: string
-  variant?: 'default' | 'cta'
-  onCtaClick?: () => void
 }) {
-  if (variant === 'cta') {
-    return (
-      <div className="group relative overflow-hidden bg-[#14162E] p-6 sm:p-8 lg:p-10">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.07] border border-white/10">
-          {icon}
-        </div>
-        <h3 className="mb-2 font-display text-lg font-bold text-white">{title}</h3>
-        <p className="text-sm leading-relaxed text-white/45 mb-5">{description}</p>
-        <button
-          type="button"
-          onClick={onCtaClick}
-          className="inline-flex items-center gap-2 rounded-full bg-[#00DB4D] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5"
-        >
-          Comece seu treino de elite agora
-          <ArrowIcon color="#14162E" />
-        </button>
-      </div>
-    )
-  }
-
   return (
-    <div className="group relative overflow-hidden bg-white p-6 sm:p-8 lg:p-10 transition-all hover:-translate-y-1">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[rgba(20,22,46,0.08)] bg-white p-6 sm:p-8 lg:p-10 transition-all hover:-translate-y-1">
       <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#00DB4D] transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
       <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] transition-all group-hover:bg-[rgba(0,219,77,0.1)] group-hover:border-[rgba(0,219,77,0.3)]">
         {icon}
@@ -97,8 +73,10 @@ function FeatureCard({
       <h3 className="mb-2 font-display text-[17px] font-bold text-[#14162E]">{title}</h3>
       <p className="text-[13.5px] leading-relaxed text-[#6B7088]">{description}</p>
       {tag && (
-        <span className="mt-4 inline-block px-3 py-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] text-[10px] font-bold tracking-[0.14em] uppercase text-[#A8ADBE]">
-          {tag}
+        <span className="mt-auto self-start pt-4">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] text-[10px] font-bold tracking-[0.14em] uppercase text-[#A8ADBE]">
+            {tag}
+          </span>
         </span>
       )}
     </div>
@@ -181,21 +159,35 @@ function PricingCard({
 }
 
 // "Primeiro pelotão" call to action shown at the end of each section
-function PelotaoCTA({ onClick, dark = false }: { onClick: () => void; dark?: boolean }) {
+interface PelotaoCTAProps {
+  onClick: () => void
+  dark?: boolean
+  title?: string
+  description?: string
+  buttonText?: string
+}
+
+function PelotaoCTA({
+  onClick,
+  dark = false,
+  title = 'Faça parte do primeiro pelotão!',
+  description = 'Garanta seu lugar entre os primeiros corredores da Runmind.',
+  buttonText = 'Quero fazer parte',
+}: PelotaoCTAProps) {
   return (
     <div className={`mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-2xl px-6 py-5 sm:px-8 sm:py-6 text-center sm:text-left ${
       dark ? 'bg-white/[0.04] border border-white/10' : 'bg-[#14162E]'
     }`}>
       <div>
-        <p className="font-display font-bold text-[17px] sm:text-[19px] text-white">Faça parte do primeiro pelotão!</p>
-        <p className="mt-1 text-[13px] sm:text-[14px] font-light text-white/55">Garanta seu lugar entre os primeiros corredores da Runmind.</p>
+        <p className="font-display font-bold text-[17px] sm:text-[19px] text-white">{title}</p>
+        <p className="mt-1 text-[13px] sm:text-[14px] font-light text-white/55">{description}</p>
       </div>
       <button
         type="button"
         onClick={onClick}
         className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full bg-[#00DB4D] px-7 py-3.5 text-[14px] font-bold text-[#14162E] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)] whitespace-nowrap"
       >
-        Quero fazer parte
+        {buttonText}
         <ArrowIcon color="#14162E" />
       </button>
     </div>
@@ -614,47 +606,39 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-[2px]">
-            <div className="rounded-tl-2xl sm:rounded-tl-2xl overflow-hidden">
-              <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 H14 C15.1 3 16 3.9 16 5 V12 C16 13.1 15.1 14 14 14 H7 L3 18 V5 C3 3.9 3.9 3 5 3Z" stroke="#14162E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 8.5 H13 M7 11 H10.5" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
-                title="Suporte 24/7 Personalizado"
-                description="Tenha um coach assistente que monitora seu desenvolvimento e tira dúvidas a qualquer hora. Sempre usamos seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
-                tag="Core feature"
-              />
-            </div>
+          <div className="grid sm:grid-cols-2 gap-4 auto-rows-fr">
+            <FeatureCard
+              icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 H14 C15.1 3 16 3.9 16 5 V12 C16 13.1 15.1 14 14 14 H7 L3 18 V5 C3 3.9 3.9 3 5 3Z" stroke="#14162E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 8.5 H13 M7 11 H10.5" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+              title="Suporte 24/7 Personalizado"
+              description="Tenha um coach assistente que monitora seu desenvolvimento e tira dúvidas a qualquer hora. Sempre usamos seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
+              tag="Core feature"
+            />
             <FeatureCard
               icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="12" width="4" height="7" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="9" y="8" width="4" height="11" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="15" y="4" width="4" height="15" rx="1" stroke="#14162E" strokeWidth="1.7"/></svg>}
               title="Dashboard de Evolução"
               description="Visualize KMs semanais, pace médio, recordes pessoais e conquistas. Gamificação com badges e RunPoints para manter sua consistência alta."
               tag="Motivação"
             />
-            <div className="rounded-tr-2xl overflow-hidden">
-              <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="16" height="14" rx="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M7 3 V7 M15 3 V7 M3 10 H19" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
-                title="Eventos de Corrida"
-                description="Descubra corridas próximas com base na sua localização e interesse, e compatíveis com seu momento atual de treinamento."
-                tag="Motivação"
-              />
-            </div>
-            <div className="rounded-bl-2xl overflow-hidden">
-              <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="5.5" cy="11" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="6" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="16" r="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M8 11 C10 11 12 6 14 6 M8 11 C10 11 12 16 14 16" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
-                title="Sincronização Inteligente"
-                description="Seus dados alimentam sua evolução sem esforço manual. Importe todo o seu histórico automaticamente — seus treinos chegam direto para a nossa central de treinamento analisar."
-                tag="Automático"
-              />
-            </div>
-            <div className="rounded-br-2xl overflow-hidden sm:col-span-1 lg:col-span-2">
-              <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3 L14 9 L21 10 L16 15 L17.5 22 L11 18.5 L4.5 22 L6 15 L1 10 L8 9 Z" stroke="#00DB4D" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                title="Pronto para correr?"
-                description="Comece grátis agora e converse com seu coach no WhatsApp em menos de 2 minutos."
-                variant="cta"
-                onCtaClick={handleOpenWaitlist}
-              />
-            </div>
+            <FeatureCard
+              icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="16" height="14" rx="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M7 3 V7 M15 3 V7 M3 10 H19" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+              title="Eventos de Corrida"
+              description="Descubra corridas próximas com base na sua localização e interesse, e compatíveis com seu momento atual de treinamento."
+              tag="Motivação"
+            />
+            <FeatureCard
+              icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="5.5" cy="11" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="6" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="16" r="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M8 11 C10 11 12 6 14 6 M8 11 C10 11 12 16 14 16" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+              title="Sincronização Inteligente"
+              description="Seus dados alimentam sua evolução sem esforço manual. Importe todo o seu histórico automaticamente — seus treinos chegam direto para a nossa central de treinamento analisar."
+              tag="Automático"
+            />
           </div>
+
+          <PelotaoCTA
+            onClick={handleOpenWaitlist}
+            title="Pronto para correr?"
+            description="Converse com seu coach no WhatsApp em menos de 2 minutos."
+            buttonText="Faça parte do primeiro pelotão"
+          />
         </div>
       </section>
 
