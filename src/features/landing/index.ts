@@ -1,4 +1,5 @@
 // Components
+export { LandingPage } from './components/LandingPage'
 export { LandingHeader } from './components/LandingHeader'
 export { HeroSection } from './components/HeroSection'
 export { TrainerSection } from './components/TrainerSection'

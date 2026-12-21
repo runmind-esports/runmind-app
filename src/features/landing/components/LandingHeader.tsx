@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { InstallPWAButton } from '@/components/InstallPWAButton'
 
 interface LandingHeaderProps {
-  onOpenLogin: () => void
+  // Absent on the public production domain, where the page is
+  // waitlist-only and there is no "Entrar" button to wire up.
+  onOpenLogin?: () => void
 }
 
 const NAV_LINKS = [
@@ -33,13 +35,15 @@ export function LandingHeader({ onOpenLogin }: LandingHeaderProps) {
           </nav>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-4">
-            <button
-              type="button"
-              onClick={onOpenLogin}
-              className="min-h-[46px] px-1.5 text-[15px] sm:px-2 sm:text-[17px] font-medium hover:underline hover:underline-offset-4"
-            >
-              Entrar
-            </button>
+            {onOpenLogin && (
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="min-h-[46px] px-1.5 text-[15px] sm:px-2 sm:text-[17px] font-medium hover:underline hover:underline-offset-4"
+              >
+                Entrar
+              </button>
+            )}
             <InstallPWAButton className="min-h-[46px] whitespace-nowrap bg-[#00DB4D] px-2.5 text-[15px] text-navy hover:bg-[#00C244] sm:px-5 sm:text-[17px]" />
           </div>
         </div>
