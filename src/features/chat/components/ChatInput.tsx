@@ -110,7 +110,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
               size="icon"
               className={cn(
                 'h-9 w-9 shrink-0 rounded-full',
-                canSubmit
+                !disabled && canSubmit
                   ? 'bg-foreground text-background hover:bg-foreground/90'
                   : 'bg-background-tertiary text-foreground-muted'
               )}
