@@ -20,6 +20,11 @@ const config: Config = {
           DEFAULT: 'var(--foreground)',
           muted: 'var(--foreground-muted)',
         },
+        track: {
+          DEFAULT: '#D2675F',
+          line: '#F6DDD9',
+        },
+        navy: '#14162E',
         border: 'var(--border)',
         accent: {
           DEFAULT: 'var(--accent)',
@@ -38,6 +43,8 @@ const config: Config = {
         sans: ['Manrope', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         body: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         display: ['Poppins', 'sans-serif'],
+        landing: ['Barlow', 'sans-serif'],
+        condensed: ['"Barlow Condensed"', 'sans-serif'],
       },
       fontSize: {
         'message': ['15px', '1.6'],
