@@ -1,5 +1,6 @@
 // Components
 export { WaitlistModal } from './components/WaitlistModal'
+export { LoginModal } from './components/LoginModal'
 export { LaunchCountdown, LAUNCH_DATE } from './components/LaunchCountdown'
 
 // Services

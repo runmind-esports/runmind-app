@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { InstallPWAButton } from '@/components/InstallPWAButton'
-import { LaunchCountdown, WaitlistModal } from '@/features/waitlist'
+import { LaunchCountdown, LoginModal, WaitlistModal } from '@/features/waitlist'
 
 // Runmind Logo
 function RunmindLogo({ size = 40 }: { size?: number }) {
@@ -394,6 +394,13 @@ export default function LandingPage() {
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false)
   const handleCloseWaitlist = useCallback(() => setIsWaitlistOpen(false), [])
   const handleOpenWaitlist = useCallback(() => setIsWaitlistOpen(true), [])
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const handleCloseLogin = useCallback(() => setIsLoginOpen(false), [])
+  const handleOpenLogin = useCallback(() => setIsLoginOpen(true), [])
+  const handleLoginToSignUp = useCallback(() => {
+    setIsLoginOpen(false)
+    setIsWaitlistOpen(true)
+  }, [])
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -417,6 +424,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-white text-[#14162E]">
       <InstallPWAButton />
       <WaitlistModal isOpen={isWaitlistOpen} onClose={handleCloseWaitlist} />
+      <LoginModal isOpen={isLoginOpen} onClose={handleCloseLogin} onSignUp={handleLoginToSignUp} />
       {/* Navigation */}
       <nav className={`fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-4 sm:px-6 lg:px-12 bg-white/95 backdrop-blur-xl border-b border-[rgba(20,22,46,0.08)] transition-shadow ${isScrolled ? 'shadow-[0_4px_24px_rgba(20,22,46,0.07)]' : ''}`} style={{ height: 'calc(68px + env(safe-area-inset-top, 0px))', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <Link href="/" className="flex items-center gap-2 sm:gap-3">
@@ -435,7 +443,7 @@ export default function LandingPage() {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={handleOpenWaitlist}
+            onClick={handleOpenLogin}
             className="rounded-full bg-[#14162E] px-4 sm:px-6 py-2 sm:py-2.5 text-[12px] sm:text-[13.5px] font-semibold text-white transition-all hover:bg-[#1C2040] hover:-translate-y-0.5"
           >
             Entrar
