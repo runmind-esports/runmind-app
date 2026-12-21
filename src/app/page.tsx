@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { InstallPWAButton } from '@/components/InstallPWAButton'
+import { WaitlistModal, LoginModal, LaunchCountdown, PelotaoCTA } from '@/features/waitlist'
 
 // Runmind Logo
 function RunmindLogo({ size = 40 }: { size?: number }) {
@@ -27,15 +28,6 @@ function XIcon() {
   )
 }
 
-// Arrow icon
-function ArrowIcon({ color = 'white' }: { color?: string }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <path d="M3 8 H13 M9 4 L13 8 L9 12" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  )
-}
-
 // Play icon
 function PlayIcon() {
   return (
@@ -46,55 +38,27 @@ function PlayIcon() {
   )
 }
 
-// WhatsApp logo
-function WhatsAppIcon({ size = 18, color = '#14162E' }: { size?: number; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.464 3.488"/>
-    </svg>
-  )
-}
-
 // Star icon
 function StarIcon() {
   return <span className="text-[#00DB4D] text-sm">★</span>
 }
 
-// Feature Card Component
+// Feature Card Component -- all four cards render the same shape so a
+// grid with auto-rows-fr keeps them equal height, tag pinned to the
+// bottom via mt-auto regardless of description length.
 function FeatureCard({
   icon,
   title,
   description,
   tag,
-  variant = 'default'
 }: {
   icon: React.ReactNode
   title: string
   description: string
   tag?: string
-  variant?: 'default' | 'cta'
 }) {
-  if (variant === 'cta') {
-    return (
-      <div className="group relative overflow-hidden bg-[#14162E] p-6 sm:p-8 lg:p-10">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.07] border border-white/10">
-          {icon}
-        </div>
-        <h3 className="mb-2 font-display text-lg font-bold text-white">{title}</h3>
-        <p className="text-sm leading-relaxed text-white/45 mb-5">{description}</p>
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2 rounded-full bg-[#00DB4D] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5"
-        >
-          Comece seu treino de elite agora
-          <ArrowIcon color="#14162E" />
-        </Link>
-      </div>
-    )
-  }
-
   return (
-    <div className="group relative overflow-hidden bg-white p-6 sm:p-8 lg:p-10 transition-all hover:-translate-y-1">
+    <div className="group relative h-full flex flex-col overflow-hidden bg-white p-6 sm:p-8 lg:p-10 transition-all hover:-translate-y-1">
       <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#00DB4D] transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
       <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] transition-all group-hover:bg-[rgba(0,219,77,0.1)] group-hover:border-[rgba(0,219,77,0.3)]">
         {icon}
@@ -102,7 +66,7 @@ function FeatureCard({
       <h3 className="mb-2 font-display text-[17px] font-bold text-[#14162E]">{title}</h3>
       <p className="text-[13.5px] leading-relaxed text-[#6B7088]">{description}</p>
       {tag && (
-        <span className="mt-4 inline-block px-3 py-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] text-[10px] font-bold tracking-[0.14em] uppercase text-[#A8ADBE]">
+        <span className="mt-auto pt-4 w-fit inline-block px-3 py-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] text-[10px] font-bold tracking-[0.14em] uppercase text-[#A8ADBE]">
           {tag}
         </span>
       )}
@@ -119,7 +83,8 @@ function PricingCard({
   subtitle,
   features,
   buttonText,
-  featured = false
+  disabled = false,
+  onButtonClick,
 }: {
   badge: string
   name: string
@@ -127,57 +92,50 @@ function PricingCard({
   intervalLabel?: string
   subtitle: string
   features: { text: string; included: boolean }[]
-  buttonText: string
-  featured?: boolean
+  buttonText?: string
+  disabled?: boolean
+  onButtonClick?: () => void
 }) {
   return (
-    <div className={`rounded-[20px] p-6 sm:p-7 lg:p-9 border-[1.5px] relative overflow-hidden transition-all hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)] ${
-      featured
-        ? 'bg-[#14162E] border-[#14162E] lg:scale-[1.03] hover:lg:scale-[1.03] hover:-translate-y-1 order-first md:order-none'
-        : 'bg-white border-[rgba(20,22,46,0.08)]'
-    }`}>
-      <span className={`inline-block mb-5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase ${
-        featured
-          ? 'bg-[rgba(0,219,77,0.15)] text-[#00DB4D] border border-[rgba(0,219,77,0.3)]'
-          : 'bg-[rgba(0,219,77,0.1)] text-[#14162E] border border-[rgba(0,219,77,0.3)]'
-      }`}>
+    <div
+      aria-disabled={disabled || undefined}
+      className={`rounded-[20px] p-6 sm:p-7 lg:p-9 border-[1.5px] bg-white border-[rgba(20,22,46,0.08)] relative overflow-hidden transition-all ${
+        disabled ? 'opacity-50 grayscale cursor-not-allowed' : 'hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)]'
+      }`}
+    >
+      <span className="inline-block mb-5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase bg-[rgba(0,219,77,0.1)] text-[#14162E] border border-[rgba(0,219,77,0.3)]">
         {badge}
       </span>
-      <h3 className={`font-display font-bold text-xl mb-1 ${featured ? 'text-white' : 'text-[#14162E]'}`}>{name}</h3>
-      <div className={`font-display font-extrabold text-[40px] tracking-tight leading-none mt-5 mb-1 ${featured ? 'text-white' : 'text-[#14162E]'}`}>
+      <h3 className="font-display font-bold text-xl mb-1 text-[#14162E]">{name}</h3>
+      <div className="font-display font-extrabold text-[40px] tracking-tight leading-none mt-5 mb-1 text-[#14162E]">
         {price}
-        <span className={`text-sm font-normal ml-0.5 ${featured ? 'text-white/40' : 'text-[#6B7088]'}`}>{intervalLabel}</span>
+        <span className="text-sm font-normal ml-0.5 text-[#6B7088]">{intervalLabel}</span>
       </div>
-      <p className={`text-xs mb-7 ${featured ? 'text-white/35' : 'text-[#A8ADBE]'}`}>{subtitle}</p>
-      <div className={`h-px mb-6 ${featured ? 'bg-white/[0.08]' : 'bg-[rgba(20,22,46,0.08)]'}`} />
+      <p className="text-xs mb-7 text-[#A8ADBE]">{subtitle}</p>
+      <div className="h-px mb-6 bg-[rgba(20,22,46,0.08)]" />
       <ul className="flex flex-col gap-3 mb-8">
         {features.map((feature, i) => (
-          <li key={i} className={`flex items-start gap-2.5 text-[13px] leading-relaxed ${
-            feature.included
-              ? (featured ? 'text-white/75' : 'text-[#14162E]')
-              : 'text-[#A8ADBE]'
-          }`}>
+          <li key={i} className={`flex items-start gap-2.5 text-[13px] leading-relaxed ${feature.included ? 'text-[#14162E]' : 'text-[#A8ADBE]'}`}>
             <div className={`w-[18px] h-[18px] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
               feature.included
-                ? (featured ? 'bg-[rgba(0,219,77,0.15)] border border-[rgba(0,219,77,0.3)]' : 'bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)]')
+                ? 'bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)]'
                 : 'bg-[rgba(0,0,0,0.04)] border border-[rgba(20,22,46,0.08)]'
             }`}>
-              {feature.included ? <CheckIcon color={featured ? '#00DB4D' : '#14162E'} /> : <XIcon />}
+              {feature.included ? <CheckIcon color="#14162E" /> : <XIcon />}
             </div>
             {feature.text}
           </li>
         ))}
       </ul>
-      <Link
-        href="/login"
-        className={`block w-full text-center py-3.5 rounded-full text-sm font-bold transition-all ${
-          featured
-            ? 'bg-white text-[#14162E] hover:shadow-[0_4px_20px_rgba(255,255,255,0.2)]'
-            : 'border-[1.5px] border-[rgba(20,22,46,0.08)] text-[#14162E] hover:border-[#14162E] hover:bg-[#F5F6F7]'
-        }`}
-      >
-        {buttonText}
-      </Link>
+      {!disabled && buttonText && (
+        <button
+          type="button"
+          onClick={onButtonClick}
+          className="block w-full text-center py-3.5 rounded-full text-sm font-bold transition-all bg-[#00DB4D] text-[#14162E] hover:shadow-[0_4px_20px_rgba(0,219,77,0.3)] hover:-translate-y-0.5"
+        >
+          {buttonText}
+        </button>
+      )}
     </div>
   )
 }
@@ -257,19 +215,86 @@ function FAQItem({
 const howItWorksSteps = [
   {
     num: 1,
-    title: 'Conecte sua plataforma',
-    desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
+    title: 'Conecte seus dados com a Runmind',
+    desc: 'Conecte seus dados com a Runmind em poucos cliques. Seu histórico de corridas — pace, distância, frequência cardíaca e muito mais — passa a alimentar seu plano.',
   },
   {
     num: 2,
-    title: 'Converse com a IA',
-    desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". A IA usa seus dados reais para criar uma estratégia personalizada.',
+    title: 'Converse com seu Coach',
+    desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". Seu Coach usa seus dados reais para criar uma estratégia personalizada.',
   },
   {
     num: 3,
     title: 'Receba seu plano e treine',
-    desc: 'Plano semanal com treinos detalhados. A cada corrida completa, a IA ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
+    desc: 'Plano semanal com treinos detalhados. A cada corrida completa, seu Coach ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
   }
+]
+
+// Brand glyphs from simple-icons (CC0) -- https://simpleicons.org. Garmin
+// uses a cropped viewBox (just the horizontal band of its square mark) so
+// it reads as a wordmark at a wider, shorter aspect than the other icons.
+const integrationBrands: {
+  name: string
+  color: string
+  viewBox: string
+  width: number
+  height: number
+  path: string
+}[] = [
+  {
+    name: 'WhatsApp',
+    color: '#25D366',
+    viewBox: '0 0 24 24',
+    width: 26,
+    height: 26,
+    path: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
+  },
+  {
+    name: 'Strava',
+    color: '#FC4C02',
+    viewBox: '0 0 24 24',
+    width: 26,
+    height: 26,
+    path: 'M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169',
+  },
+  {
+    name: 'Google Health',
+    color: '#4285F4',
+    viewBox: '0 0 24 24',
+    width: 26,
+    height: 26,
+    path: 'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z',
+  },
+  {
+    name: 'Garmin',
+    color: '#000000',
+    viewBox: '0 8.6 24 6.8',
+    width: 104,
+    height: 30,
+    path: 'M6.265 12.024a.289.289 0 0 0-.236-.146h-.182a.289.289 0 0 0-.234.146l-1.449 3.025c-.041.079.004.138.094.138h.335c.132 0 .193-.061.228-.134.037-.073.116-.234.13-.266.02-.045.083-.071.175-.071h1.559c.089 0 .148.016.175.071.018.035.098.179.136.256a.24.24 0 0 0 .234.142h.486c.089 0 .13-.069.098-.132-.034-.061-1.549-3.029-1.549-3.029zm-.914 2.224c-.089 0-.132-.067-.094-.148l.571-1.222c.039-.081.1-.081.136 0l.555 1.222c.037.081-.006.148-.096.148H5.351zm12.105-2.201v3.001c0 .083.073.138.163.138h.396c.089 0 .163-.057.163-.146v-2.998c0-.089-.059-.163-.148-.163h-.411c-.09-.001-.163.054-.163.168zm-6.631 1.88c-.051-.073-.022-.154.063-.181 0 0 .342-.102.506-.25.165-.146.246-.36.246-.636a1 1 0 0 0-.096-.457.787.787 0 0 0-.27-.303 1.276 1.276 0 0 0-.423-.171c-.165-.035-.386-.047-.386-.047a8.81 8.81 0 0 0-.325-.008H8.495a.164.164 0 0 0-.163.163v2.998c0 .089.073.146.163.146h.388c.089 0 .163-.057.163-.146v-1.193s.002 0 .002-.002l.738-.002c.089 0 .205.061.258.134l.766 1.077c.071.096.138.132.228.132h.508c.089 0 .104-.085.073-.128-.032-.038-.794-1.126-.794-1.126zm-.311-.61a1.57 1.57 0 0 1-.213.028 8.807 8.807 0 0 1-.325.006h-.763a.164.164 0 0 1-.163-.163v-.608c0-.089.073-.163.163-.163h.762c.089 0 .236.004.325.006 0 0 .114.004.213.028a.629.629 0 0 1 .24.098.358.358 0 0 1 .126.148.473.473 0 0 1 0 .374.352.352 0 0 1-.126.148.617.617 0 0 1-.239.098zm11.803-1.439c-.089 0-.163.059-.163.146v1.919c0 .089-.051.11-.114.047l-1.921-1.992a.376.376 0 0 0-.276-.118h-.362c-.114 0-.163.061-.163.122v3.068c0 .061.059.12.148.12h.362c.089 0 .152-.049.152-.132l.002-2.021c0-.089.051-.11.114-.045l2.004 2.082a.36.36 0 0 0 .279.116h.272a.164.164 0 0 0 .163-.163v-2.986a.164.164 0 0 0-.163-.163h-.334zm-7.835 1.87c-.043.079-.116.077-.159 0l-.939-1.724a.262.262 0 0 0-.236-.146h-.51a.164.164 0 0 0-.163.163v2.996c0 .089.059.15.163.15h.317c.089 0 .154-.057.154-.142 0-.041.002-2.179.004-2.179.004 0 1.173 2.177 1.173 2.177a.105.105 0 0 0 .189 0s1.179-2.173 1.181-2.173c.004 0 .002 2.11.002 2.173 0 .087.069.142.159.142h.364c.089 0 .163-.045.163-.163V12.04a.164.164 0 0 0-.163-.163h-.488a.265.265 0 0 0-.244.142l-.967 1.729zM0 13.529c0 1.616 1.653 1.697 1.984 1.697 1.098 0 1.561-.297 1.58-.309a.29.29 0 0 0 .152-.264v-1.116a.186.186 0 0 0-.187-.187H2.151c-.104 0-.171.083-.171.187v.116c0 .104.067.187.171.187h.797a.14.14 0 0 1 .14.14v.52c-.157.065-.874.274-1.451.136-.836-.199-.901-.89-.901-1.096 0-.173.053-1.043 1.079-1.13.831-.071 1.378.264 1.384.268.098.051.199.014.254-.089l.104-.209c.043-.085.028-.175-.077-.246-.006-.004-.59-.319-1.494-.319C.055 11.813 0 13.354 0 13.529zm22.134-2.478h-2.165c-.079 0-.148-.039-.187-.108s-.039-.146 0-.215l1.084-1.874a.21.21 0 0 1 .187-.108.21.21 0 0 1 .187.108l1.084 1.874a.203.203 0 0 1 0 .215.22.22 0 0 1-.19.108zm1.488 3.447c.207 0 .378.169.378.378a.379.379 0 0 1-.378.378.379.379 0 0 1-.378-.378.38.38 0 0 1 .378-.378zm.002.7c.173 0 .305-.14.305-.321s-.13-.321-.305-.321-.307.14-.307.321c0 .18.13.321.307.321zm-.146-.543h.169c.102 0 .152.041.152.124 0 .071-.045.122-.114.122l.126.195h-.077l-.124-.195h-.061v.195h-.073v-.441h.002zm.073.189h.085c.055 0 .091-.012.091-.069 0-.051-.045-.065-.091-.065h-.085v.134z',
+  },
+  {
+    name: 'Apple Health',
+    color: '#000000',
+    viewBox: '0 0 24 24',
+    width: 26,
+    height: 26,
+    path: 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701',
+  },
+]
+
+const pelotaoPlanFeatures = [
+  { text: '20 RunPoints por dia', included: true },
+  { text: '2 anexos por dia', included: true },
+  { text: 'Conecte seus dados com a Runmind', included: true },
+  { text: 'Modelo inteligente', included: true },
+]
+
+const proPlanFeatures = [
+  { text: '100 RunPoints por dia', included: true },
+  { text: '10 anexos por dia', included: true },
+  { text: 'Conecte seus dados com a Runmind', included: true },
+  { text: 'Modelo inteligente', included: true },
 ]
 
 const faqs: { question: string; answer: React.ReactNode }[] = [
@@ -323,17 +348,12 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   }
 ]
 
-const proPlansByCycle = {
-  monthly: { badge: 'Mensal', price: 'R$ 39,90', intervalLabel: '/mês', subtitle: 'Cobrado mensalmente' },
-  semestral: { badge: 'Mais popular', price: 'R$ 29,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 179,40 a cada 6 meses' },
-  yearly: { badge: 'Melhor oferta', price: 'R$ 19,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 238,80 anualmente' },
-} as const
-
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const [activeStep, setActiveStep] = useState(1)
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'semestral' | 'yearly'>('semestral')
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false)
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -349,8 +369,16 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  const handleOpenWaitlist = () => {
+    setIsLoginOpen(false)
+    setIsWaitlistOpen(true)
+  }
+  const handleCloseWaitlist = () => setIsWaitlistOpen(false)
+  const handleOpenLogin = () => setIsLoginOpen(true)
+  const handleCloseLogin = () => setIsLoginOpen(false)
+
   const tickerItems = [
-    'Strava conectado', 'Garmin — em breve', 'Apple Health — em breve', 'Coach com IA 24/7', 'Seus dados, seu plano'
+    'Conecte seus dados com a Runmind', 'Converse com seu Coach', 'Coach 24/7 no WhatsApp', 'Seus dados, seu plano', 'Faça parte do primeiro pelotão'
   ]
 
   return (
@@ -372,15 +400,13 @@ export default function LandingPage() {
         </ul>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/login" className="hidden sm:block text-[13.5px] font-semibold text-[#14162E] px-4 py-2">
-            Entrar
-          </Link>
-          <Link
-            href="/login"
-            className="rounded-full bg-[#14162E] px-4 sm:px-6 py-2 sm:py-2.5 text-[12px] sm:text-[13.5px] font-semibold text-white transition-all hover:bg-[#1C2040] hover:-translate-y-0.5"
+          <button
+            type="button"
+            onClick={handleOpenLogin}
+            className="rounded-full border-[1.5px] border-[rgba(20,22,46,0.12)] px-4 sm:px-6 py-2 sm:py-2.5 text-[12px] sm:text-[13.5px] font-semibold text-[#14162E] transition-all hover:border-[#14162E] hover:bg-[#F5F6F7]"
           >
-            Começar grátis
-          </Link>
+            Entrar
+          </button>
         </div>
       </nav>
 
@@ -396,6 +422,11 @@ export default function LandingPage() {
             maskImage: 'radial-gradient(ellipse 80% 80% at 75% 40%, black 0%, transparent 70%)',
           }}
         />
+
+        {/* Launch countdown banner -- auto-hides once launch has passed */}
+        <div className="relative flex justify-center px-4 pt-5 sm:pt-6">
+          <LaunchCountdown />
+        </div>
 
         <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12 min-h-[calc(100vh-68px)] flex items-center">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full py-12 lg:py-20">
@@ -419,18 +450,18 @@ export default function LandingPage() {
 
               {/* Subtitle */}
               <p className="text-[15px] sm:text-[17px] font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088] max-w-[480px] mb-7 sm:mb-10">
-                Conecte Strava uma vez. Depois é só perguntar: <em className="not-italic text-[#14162E] font-medium">&ldquo;que treino faço hoje?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;confere meus passos da semana&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;cria um plano pra meia maratona&rdquo;</em>. A IA responde com seus dados reais.
+                Conecte seu dispositivo uma vez. Depois é só perguntar: <em className="not-italic text-[#14162E] font-medium">&ldquo;que treino faço hoje?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;terei apenas 30 min, o que fazer?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;cria um plano pra meia maratona&rdquo;</em>. Seu coach IA responde com base nos seus dados pessoais.
               </p>
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5 items-stretch sm:items-center">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#00DB4D] px-6 sm:px-8 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-bold text-[#14162E] transition-all shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,219,77,0.45)]"
+                <button
+                  type="button"
+                  onClick={handleOpenWaitlist}
+                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#00DB4D] px-6 sm:px-8 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-bold text-[#14162E] transition-all shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,219,77,0.45)] whitespace-nowrap"
                 >
-                  <WhatsAppIcon size={18} />
-                  Conversar no WhatsApp
-                </Link>
+                  Faça parte do primeiro pelotão →
+                </button>
                 <a
                   href="#how"
                   className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[rgba(20,22,46,0.08)] px-5 sm:px-6 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-semibold text-[#14162E] transition-all hover:border-[#14162E] hover:bg-[#F5F6F7]"
@@ -583,46 +614,48 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-[2px]">
-            <div className="rounded-tl-2xl sm:rounded-tl-2xl overflow-hidden">
+          <div className="grid sm:grid-cols-2 auto-rows-fr gap-[2px]">
+            <div className="h-full rounded-tl-2xl overflow-hidden">
               <FeatureCard
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 H14 C15.1 3 16 3.9 16 5 V12 C16 13.1 15.1 14 14 14 H7 L3 18 V5 C3 3.9 3.9 3 5 3Z" stroke="#14162E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 8.5 H13 M7 11 H10.5" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Suporte 24/7 Personalizado"
-                description="O cérebro que monitora seu desenvolvimento e tira dúvidas a qualquer hora. A IA usa seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
+                description="Tenha um coach assistente que monitora seu desenvolvimento e tira dúvidas a qualquer hora. Sempre usamos seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
                 tag="Core feature"
               />
             </div>
-            <FeatureCard
-              icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="12" width="4" height="7" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="9" y="8" width="4" height="11" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="15" y="4" width="4" height="15" rx="1" stroke="#14162E" strokeWidth="1.7"/></svg>}
-              title="Dashboard de Evolução"
-              description="Visualize KMs semanais, pace médio, recordes pessoais e conquistas. Gamificação com badges e streaks para manter sua consistência alta."
-              tag="Motivação"
-            />
-            <div className="rounded-tr-2xl overflow-hidden">
+            <div className="h-full rounded-tr-2xl overflow-hidden">
               <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="16" height="14" rx="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M7 3 V7 M15 3 V7 M3 10 H19" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
-                title="Eventos de Corrida"
-                description="Descubra corridas próximas com base na sua localização e distância favorita. A IA sugere provas compatíveis com seu nível atual de treinamento."
+                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="12" width="4" height="7" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="9" y="8" width="4" height="11" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="15" y="4" width="4" height="15" rx="1" stroke="#14162E" strokeWidth="1.7"/></svg>}
+                title="Dashboard de Evolução"
+                description="Visualize KMs semanais, pace médio, recordes pessoais e conquistas. Gamificação com badges e RunPoints para manter sua consistência alta."
                 tag="Motivação"
               />
             </div>
-            <div className="rounded-bl-2xl overflow-hidden">
+            <div className="h-full rounded-bl-2xl overflow-hidden">
+              <FeatureCard
+                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="16" height="14" rx="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M7 3 V7 M15 3 V7 M3 10 H19" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+                title="Eventos de Corrida"
+                description="Descubra corridas próximas com base na sua localização e interesse, e compatíveis com seu momento atual de treinamento."
+                tag="Motivação"
+              />
+            </div>
+            <div className="h-full rounded-br-2xl overflow-hidden">
               <FeatureCard
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="5.5" cy="11" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="6" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="16" r="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M8 11 C10 11 12 6 14 6 M8 11 C10 11 12 16 14 16" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Sincronização Inteligente"
-                description="Seus dados do Strava alimentam sua evolução sem esforço manual. Importe todo o seu histórico automaticamente — seus treinos chegam direto para a IA analisar."
+                description="Seus dados alimentam sua evolução sem esforço manual. Importe todo o seu histórico automaticamente — seus treinos chegam direto para a nossa central de treinamento analisar."
                 tag="Automático"
               />
             </div>
-            <div className="rounded-br-2xl overflow-hidden sm:col-span-1 lg:col-span-2">
-              <FeatureCard
-                icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3 L14 9 L21 10 L16 15 L17.5 22 L11 18.5 L4.5 22 L6 15 L1 10 L8 9 Z" stroke="#00DB4D" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                title="Pronto para correr?"
-                description="Comece grátis agora e converse com seu coach no WhatsApp em menos de 2 minutos."
-                variant="cta"
-              />
-            </div>
           </div>
+
+          <PelotaoCTA
+            title="Pronto para correr?"
+            text="Converse com seu coach no WhatsApp em menos de 2 minutos."
+            buttonText="Faça parte do primeiro pelotão"
+            onOpen={handleOpenWaitlist}
+            className="mt-6 sm:mt-8"
+          />
         </div>
       </section>
 
@@ -728,7 +761,7 @@ export default function LandingPage() {
                   </svg>
                 </div>
                 <div>
-                  <div className="text-[7px] sm:text-[8px] font-bold tracking-[0.2em] uppercase text-[#00DB4D] mb-0.5 sm:mb-1">Coach IA</div>
+                  <div className="text-[7px] sm:text-[8px] font-bold tracking-[0.2em] uppercase text-[#00DB4D] mb-0.5 sm:mb-1">Seu Coach</div>
                   <p className="text-[9px] sm:text-[10.5px] font-normal leading-relaxed text-white/55">
                     Você está evoluindo muito bem! Semana que vem aumentamos o volume para 48km.
                   </p>
@@ -736,6 +769,8 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+
+          <PelotaoCTA onOpen={handleOpenWaitlist} className="mt-10 sm:mt-14" />
         </div>
       </section>
 
@@ -748,51 +783,28 @@ export default function LandingPage() {
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Integrações</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1] mb-3">
-              Conecta onde você já treina
+              Conecte seus dados com a Runmind
             </h2>
             <p className="text-[14px] sm:text-base font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088] max-w-[500px]">
-              Sem migrar histórico, sem entrada manual. Seus dados chegam direto para a IA no momento em que você cria sua conta.
+              Sem migrar histórico, sem entrada manual. Seus dados chegam direto para o seu Coach no momento em que você conecta.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,219,77,0.4)] hover:shadow-[0_8px_32px_rgba(0,219,77,0.08)]">
-            <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6 mb-6 sm:mb-8">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)]">
-                <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="#FC4C02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            {integrationBrands.map((brand) => (
+              <div
+                key={brand.name}
+                className="flex flex-col items-center justify-center gap-3 bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] px-4 py-6 sm:py-7 transition-all hover:border-[rgba(0,219,77,0.4)] hover:shadow-[0_8px_32px_rgba(0,219,77,0.08)]"
+              >
+                <svg width={brand.width} height={brand.height} viewBox={brand.viewBox} fill={brand.color} aria-hidden="true">
+                  <path d={brand.path} />
+                </svg>
+                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#14162E] text-center">{brand.name}</span>
               </div>
-              <div>
-                <div className="flex items-center gap-1.5 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#A8ADBE]">Fonte de dados</span>
-                </div>
-                <h3 className="font-display font-bold text-xl sm:text-2xl text-[#14162E] mb-2">Strava</h3>
-                <p className="text-[13px] sm:text-[14px] font-light leading-relaxed text-[#6B7088] max-w-[560px]">
-                  Você conecta sua própria conta Strava e autoriza o acesso aos seus dados — atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-px bg-[rgba(20,22,46,0.08)] rounded-xl overflow-hidden border border-[rgba(20,22,46,0.08)]">
-              {[
-                { label: 'Pace', value: 'Em tempo real' },
-                { label: 'Frequência cardíaca', value: 'Monitorada' },
-                { label: 'Histórico completo', value: 'Sincronizado' }
-              ].map((stat) => (
-                <div key={stat.label} className="bg-white p-3 sm:p-4 text-center">
-                  <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase text-[#A8ADBE] mb-1">{stat.label}</div>
-                  <div className="text-[12px] sm:text-[13px] font-semibold text-[#14162E]">{stat.value}</div>
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
 
-          <div className="mt-4 flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-[rgba(20,22,46,0.14)] p-5 sm:p-6">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] flex items-center justify-center flex-shrink-0 text-[#A8ADBE] text-lg font-light">
-              +
-            </div>
-            <p className="text-[13px] sm:text-[13.5px] font-medium text-[#6B7088]">
-              Garmin e Apple Health — chegando em breve
-            </p>
-          </div>
+          <PelotaoCTA onOpen={handleOpenWaitlist} className="mt-10 sm:mt-14" />
         </div>
       </section>
 
@@ -815,59 +827,43 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="flex justify-center mb-8 sm:mb-10">
-            <div className="inline-flex p-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] gap-1">
-              {([
-                { key: 'monthly', label: 'Mensal' },
-                { key: 'semestral', label: 'Semestral' },
-                { key: 'yearly', label: 'Anual' },
-              ] as const).map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setBillingCycle(opt.key)}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-sm font-bold transition-all ${
-                    billingCycle === opt.key
-                      ? 'bg-[#14162E] text-white shadow-[0_2px_8px_rgba(20,22,46,0.15)]'
-                      : 'text-[#6B7088] hover:text-[#14162E]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5 max-w-2xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <PricingCard
               badge="Grátis"
-              name="Iniciante"
+              name="Primeiro Pelotão"
               price="R$ 0"
               subtitle="Para começar a correr com IA"
-              features={[
-                { text: '20 RunPoints por dia', included: true },
-                { text: '2 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Começar grátis"
+              features={pelotaoPlanFeatures}
+              buttonText="Gratuito"
+              onButtonClick={handleOpenWaitlist}
             />
             <PricingCard
-              badge={proPlansByCycle[billingCycle].badge}
-              name="Pro"
-              price={proPlansByCycle[billingCycle].price}
-              intervalLabel={proPlansByCycle[billingCycle].intervalLabel}
-              subtitle={proPlansByCycle[billingCycle].subtitle}
-              features={[
-                { text: '100 RunPoints por dia', included: true },
-                { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Assinar Pro"
-              featured
+              badge="Mensal"
+              name="Pro Mensal"
+              price="R$ 39,90"
+              subtitle="Cobrado mensalmente"
+              features={proPlanFeatures}
+              disabled
+            />
+            <PricingCard
+              badge="Economize 25%"
+              name="Pro Semestral"
+              price="R$ 29,90"
+              subtitle="R$ 179,40 a cada 6 meses"
+              features={proPlanFeatures}
+              disabled
+            />
+            <PricingCard
+              badge="Maior economia"
+              name="Pro Anual"
+              price="R$ 19,90"
+              subtitle="R$ 238,80 por ano · metade do preço do mensal"
+              features={proPlanFeatures}
+              disabled
             />
           </div>
+
+          <PelotaoCTA onOpen={handleOpenWaitlist} className="mt-10 sm:mt-14" />
         </div>
       </section>
 
@@ -910,6 +906,8 @@ export default function LandingPage() {
               gradientTo="#252952"
             />
           </div>
+
+          <PelotaoCTA theme="dark" onOpen={handleOpenWaitlist} className="mt-10 sm:mt-14" />
         </div>
       </section>
 
@@ -931,36 +929,45 @@ export default function LandingPage() {
               <FAQItem key={faq.question} question={faq.question} answer={faq.answer} />
             ))}
           </div>
+
+          <PelotaoCTA onOpen={handleOpenWaitlist} className="max-w-[760px] mx-auto mt-10 sm:mt-14" />
         </div>
       </section>
 
       {/* CTA Banner */}
       <section className="py-12 sm:py-16 lg:py-24 bg-[#F5F6F7]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="bg-[#14162E] rounded-2xl sm:rounded-3xl px-6 sm:px-10 lg:px-20 py-10 sm:py-14 lg:py-[72px] flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16 relative overflow-hidden text-center lg:text-left">
+          <div className="bg-[#14162E] rounded-2xl sm:rounded-3xl px-6 sm:px-10 lg:px-20 py-10 sm:py-14 lg:py-[72px] relative overflow-hidden text-center lg:text-left">
             {/* Glow */}
             <div className="absolute -right-20 -top-20 w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] rounded-full bg-[radial-gradient(circle,rgba(0,219,77,0.1)_0%,transparent_70%)]" />
 
-            <div className="relative z-10">
-              <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#00DB4D] mb-3.5">Comece hoje</div>
-              <h2 className="font-display font-bold text-[24px] sm:text-[28px] lg:text-[clamp(28px,3.5vw,40px)] text-white tracking-tight leading-[1.15] mb-3.5">
-                Você está a 2 minutos
-                <br />
-                do seu próximo PR.
-              </h2>
-              <p className="text-[14px] sm:text-[15px] font-light leading-relaxed text-white/45 max-w-[400px] mx-auto lg:mx-0">
-                Conecte seu Strava, conte seu objetivo para a IA e receba seu plano de treino personalizado agora mesmo.
-              </p>
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16 relative z-10">
+              <div className="relative z-10">
+                <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#00DB4D] mb-3.5">Comece hoje</div>
+                <h2 className="font-display font-bold text-[24px] sm:text-[28px] lg:text-[clamp(28px,3.5vw,40px)] text-white tracking-tight leading-[1.15] mb-3.5">
+                  Você está a 2 minutos
+                  <br />
+                  do seu próximo PR.
+                </h2>
+                <p className="text-[14px] sm:text-[15px] font-light leading-relaxed text-white/45 max-w-[400px] mx-auto lg:mx-0">
+                  Conecte seus dados com a Runmind, converse com seu Coach e receba seu plano de treino personalizado.
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center gap-3 flex-shrink-0 relative z-10">
+                <button
+                  type="button"
+                  onClick={handleOpenWaitlist}
+                  className="px-8 sm:px-10 py-3.5 sm:py-4 bg-[#00DB4D] text-[#14162E] rounded-full text-[14px] sm:text-[15px] font-bold transition-all hover:shadow-[0_4px_24px_rgba(0,219,77,0.4)] hover:-translate-y-0.5 whitespace-nowrap"
+                >
+                  Comece seu treino de elite agora →
+                </button>
+                <span className="text-[10px] sm:text-[11.5px] text-white/30">Sem cartão de crédito. Cancele quando quiser.</span>
+              </div>
             </div>
 
-            <div className="flex flex-col items-center gap-3 flex-shrink-0 relative z-10">
-              <Link
-                href="/login"
-                className="px-8 sm:px-10 py-3.5 sm:py-4 bg-[#00DB4D] text-[#14162E] rounded-full text-[14px] sm:text-[15px] font-bold transition-all hover:shadow-[0_4px_24px_rgba(0,219,77,0.4)] hover:-translate-y-0.5 whitespace-nowrap"
-              >
-                Comece seu treino de elite agora →
-              </Link>
-              <span className="text-[10px] sm:text-[11.5px] text-white/30">Sem cartão de crédito. Cancele quando quiser.</span>
+            <div className="relative z-10 flex justify-center mt-8 sm:mt-10">
+              <LaunchCountdown theme="dark" />
             </div>
           </div>
         </div>
@@ -1069,6 +1076,9 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={handleCloseWaitlist} />
+      <LoginModal isOpen={isLoginOpen} onClose={handleCloseLogin} onSwitchToWaitlist={handleOpenWaitlist} />
 
       <style jsx>{`
         @keyframes float {
