@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { MessageSquare, BarChart3, Dumbbell, Users, Settings, X } from 'lucide-react'
+import { MessageSquare, BarChart3, Dumbbell, CalendarDays, Settings, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { SidebarContent } from './SidebarContent'
@@ -98,9 +98,9 @@ export function Sidebar({
     },
     {
       id: 'group',
-      label: 'Meu Grupo',
+      label: 'Plano de treino',
       href: '/group',
-      icon: <Users className="h-5 w-5" />,
+      icon: <CalendarDays className="h-5 w-5" />,
       isActive: pathname === '/group',
     },
   ]

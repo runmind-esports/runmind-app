@@ -3,36 +3,52 @@
 import { useState } from 'react'
 import { AlertTriangle, Check, Loader2, SkipForward } from 'lucide-react'
 import { useReportSinal } from '@/features/triage'
-import type { SemanaTreino } from '../types/myGroup.types'
+import type { DiaTreino, SemanaTreino } from '../types/myGroup.types'
 import { DOW, TYPE_META, typeMeta } from '../utils/workoutType'
-import { useSkipDia } from '../hooks/useSkipDia'
 
 interface GroupCalendarProps {
   semanas: SemanaTreino[]
 }
 
+function todayISODate(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// The plan carries every week, but the corredor should only ever see the
+// one they're currently in — never the full multi-week plan at once. If
+// today falls between plan weeks (e.g. the plan hasn't caught up yet),
+// this falls forward to the next upcoming week, and finally to the last
+// week if the whole plan is already in the past.
+function findCurrentWeek(ordered: SemanaTreino[]): SemanaTreino | undefined {
+  const today = todayISODate()
+  for (const semana of ordered) {
+    const lastDated = [...semana.dias].reverse().find((d) => d.data)
+    if (lastDated?.data && lastDated.data >= today) return semana
+  }
+  return ordered[ordered.length - 1]
+}
+
+function findTodayDayIndex(dias: DiaTreino[]): number {
+  const today = todayISODate()
+  const idx = dias.findIndex((d) => d.data === today)
+  return idx >= 0 ? idx : 0
+}
+
 export function GroupCalendar({ semanas }: GroupCalendarProps) {
   const ordered = [...semanas].sort((a, b) => a.numero - b.numero)
-  const [weekIndex, setWeekIndex] = useState(0)
-  const [dayIndex, setDayIndex] = useState<number | null>(0)
+  const semana = findCurrentWeek(ordered)
+  const dias = semana?.dias ?? []
+
+  const [dayIndex, setDayIndex] = useState<number | null>(() => findTodayDayIndex(dias))
   const [panelOpen, setPanelOpen] = useState(false)
   const [note, setNote] = useState('')
   const [justReportedKey, setJustReportedKey] = useState<string | null>(null)
   const { reportSinal, reportedCase, isReporting, reportError, reset } = useReportSinal()
-  const { skipDia, isSkipping } = useSkipDia()
 
-  const semana = ordered[weekIndex]
-  const dias = semana?.dias ?? []
   const day = dayIndex !== null ? dias[dayIndex] : null
   const dayKey = `${semana?.numero}-${dayIndex}`
   const justReported = justReportedKey === dayKey ? reportedCase : null
-
-  function selectWeek(index: number) {
-    setWeekIndex(index)
-    setDayIndex(0)
-    setPanelOpen(false)
-    reset()
-  }
 
   function selectDay(index: number) {
     setDayIndex(index)
@@ -42,7 +58,7 @@ export function GroupCalendar({ semanas }: GroupCalendarProps) {
 
   function submitSinal() {
     if (!day || dayIndex === null) return
-    const contexto = `Semana ${semana.numero} · ${DOW[dayIndex]} (${day.titulo}): ${note.trim() || 'sem detalhes informados'}`
+    const contexto = `Semana ${semana?.numero} · ${DOW[dayIndex]} (${day.titulo}): ${note.trim() || 'sem detalhes informados'}`
     reportSinal(contexto, {
       onSuccess: () => {
         setJustReportedKey(dayKey)
@@ -52,44 +68,12 @@ export function GroupCalendar({ semanas }: GroupCalendarProps) {
     })
   }
 
-  function handleSkip() {
-    if (dayIndex === null || !semana) return
-    skipDia({ semana: semana.numero, diaIndex: dayIndex })
-  }
-
   return (
     <div className="space-y-5">
       <div className="bg-background-secondary border border-border rounded-2xl p-5">
         <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-3">
-          Calendário de treino
+          Treino da semana {semana ? `· Semana ${semana.numero}` : ''}
         </p>
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-          {ordered.map((s, index) => {
-            const firstType = s.dias.find((d) => d.tipo !== 'descanso')?.tipo ?? 'facil'
-            const isActive = index === weekIndex
-            return (
-              <button
-                key={s.numero}
-                type="button"
-                onClick={() => selectWeek(index)}
-                className={`flex w-12 shrink-0 flex-col items-center gap-1 rounded-2xl border py-2 transition-colors ${
-                  isActive ? 'border-foreground bg-foreground' : 'border-border bg-background'
-                }`}
-              >
-                <span className={`text-[11px] font-bold ${isActive ? 'text-background' : 'text-foreground-muted'}`}>
-                  S{s.numero}
-                </span>
-                <span className="h-[7px] w-[7px] rounded-full" style={{ background: typeMeta(firstType).color }} />
-              </button>
-            )
-          })}
-        </div>
-        <p className="mt-2 text-sm text-foreground-muted">
-          Semana {semana?.numero ?? '-'} de {ordered.length}
-        </p>
-      </div>
-
-      <div className="bg-background-secondary border border-border rounded-2xl p-5">
         <div className="grid grid-cols-7 gap-1.5">
           {dias.map((d, i) => (
             <button
@@ -168,18 +152,8 @@ export function GroupCalendar({ semanas }: GroupCalendarProps) {
               Você marcou esse treino como pulado
             </div>
           ) : (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleSkip}
-                disabled={isSkipping}
-                className="flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-[13px] font-bold text-foreground transition-colors disabled:opacity-60"
-              >
-                {isSkipping ? <Loader2 className="h-4 w-4 animate-spin" /> : <SkipForward className="h-4 w-4" />}
-                Pular treino
-              </button>
-
-              {!justReported && (
+            !justReported && (
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setPanelOpen((v) => !v)}
@@ -189,8 +163,8 @@ export function GroupCalendar({ semanas }: GroupCalendarProps) {
                   <AlertTriangle className="h-4 w-4" />
                   Senti dor / lesão
                 </button>
-              )}
-            </div>
+              </div>
+            )
           )}
 
           {justReported && (

@@ -25,7 +25,7 @@ export function MyGroupScreen() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <span className="font-display font-bold text-sm text-foreground tracking-tight">Meu Grupo</span>
+        <span className="font-display font-bold text-sm text-foreground tracking-tight">Plano de treino</span>
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 py-6">
