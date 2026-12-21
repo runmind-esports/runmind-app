@@ -34,6 +34,8 @@ const emptyForm = {
   location: '',
   distances: '',
   registrationUrl: '',
+  discountEnabled: false,
+  discountLabel: '',
   active: true,
 }
 
@@ -52,6 +54,8 @@ export function EventFormModal({ isOpen, isSubmitting, formError, editingEvent, 
             location: editingEvent.location,
             distances: editingEvent.distances.join(', '),
             registrationUrl: editingEvent.registrationUrl,
+            discountEnabled: editingEvent.discountEnabled,
+            discountLabel: editingEvent.discountLabel ?? '',
             active: editingEvent.active,
           }
         : emptyForm
@@ -73,6 +77,8 @@ export function EventFormModal({ isOpen, isSubmitting, formError, editingEvent, 
         .map((d) => d.trim())
         .filter(Boolean),
       registrationUrl: form.registrationUrl.trim(),
+      discountEnabled: form.discountEnabled,
+      discountLabel: form.discountLabel.trim(),
       active: form.active,
     })
   }
@@ -177,6 +183,27 @@ export function EventFormModal({ isOpen, isSubmitting, formError, editingEvent, 
               placeholder="https://..."
               className="w-full px-3 py-2 rounded-lg bg-background-tertiary border border-border text-sm text-foreground outline-none focus:border-accent"
             />
+          </div>
+
+          <div className="space-y-2 rounded-xl border border-border bg-background-tertiary/50 p-3">
+            <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.discountEnabled}
+                onChange={(e) => setForm((f) => ({ ...f, discountEnabled: e.target.checked }))}
+                className="rounded border-border"
+              />
+              Tem desconto de parceiro?
+            </label>
+            {form.discountEnabled && (
+              <input
+                value={form.discountLabel}
+                onChange={(e) => setForm((f) => ({ ...f, discountLabel: e.target.value }))}
+                required
+                placeholder="10% OFF"
+                className="w-full px-3 py-2 rounded-lg bg-background-tertiary border border-border text-sm text-foreground outline-none focus:border-accent"
+              />
+            )}
           </div>
 
           <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">

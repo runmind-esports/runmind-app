@@ -7,4 +7,6 @@ export interface EventItem {
   location: string
   distances: string[]
   registrationUrl: string
+  discountEnabled: boolean
+  discountLabel?: string
 }

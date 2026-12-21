@@ -7,6 +7,8 @@ export interface EventAdmin {
   location: string
   distances: string[]
   registrationUrl: string
+  discountEnabled: boolean
+  discountLabel?: string
   active: boolean
   createdBy?: string
   createdAt: string
@@ -20,5 +22,7 @@ export interface EventFormInput {
   location: string
   distances: string[]
   registrationUrl: string
+  discountEnabled: boolean
+  discountLabel: string
   active: boolean
 }

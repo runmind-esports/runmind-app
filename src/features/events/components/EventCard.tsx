@@ -1,6 +1,6 @@
 'use client'
 
-import { Calendar, ExternalLink, MapPin } from 'lucide-react'
+import { Calendar, ExternalLink, MapPin, Tag } from 'lucide-react'
 import type { EventItem } from '../types/event.types'
 
 interface EventCardProps {
@@ -17,6 +17,12 @@ export function EventCard({ event }: EventCardProps) {
       <div className="relative aspect-[16/9] w-full bg-background-tertiary">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={event.coverImageUrl} alt="" className="h-full w-full object-cover" />
+        {event.discountEnabled && (
+          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-background">
+            <Tag className="h-3 w-3" />
+            {event.discountLabel}
+          </span>
+        )}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent p-4 pt-12">
           <p className="font-display text-lg font-bold leading-tight text-white">{event.title}</p>
         </div>
@@ -43,6 +49,13 @@ export function EventCard({ event }: EventCardProps) {
             </span>
           ))}
         </div>
+
+        {event.discountEnabled && (
+          <p className="flex items-center gap-1.5 text-[12px] font-bold text-amber-500">
+            <Tag className="h-3.5 w-3.5" />
+            {event.discountLabel} na inscrição com a Runmind
+          </p>
+        )}
 
         <a
           href={event.registrationUrl}

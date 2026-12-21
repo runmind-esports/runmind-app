@@ -42,6 +42,7 @@ export function EventsTable({ events, isLoading, onEdit, onDelete, deletingId }:
             <th className="px-4 py-3 font-semibold">Data</th>
             <th className="px-4 py-3 font-semibold">Local</th>
             <th className="px-4 py-3 font-semibold">Distâncias</th>
+            <th className="px-4 py-3 font-semibold">Desconto</th>
             <th className="px-4 py-3 font-semibold">Status</th>
             <th className="px-4 py-3 font-semibold"></th>
           </tr>
@@ -63,6 +64,15 @@ export function EventsTable({ events, isLoading, onEdit, onDelete, deletingId }:
               <td className="px-4 py-3 text-foreground-muted whitespace-nowrap">{formatDate(event.eventDate)}</td>
               <td className="px-4 py-3 text-foreground-muted">{event.location}</td>
               <td className="px-4 py-3 text-foreground-muted">{event.distances.join(' · ')}</td>
+              <td className="px-4 py-3">
+                {event.discountEnabled ? (
+                  <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-amber-400/15 text-amber-500">
+                    {event.discountLabel}
+                  </span>
+                ) : (
+                  <span className="text-foreground-muted">—</span>
+                )}
+              </td>
               <td className="px-4 py-3">
                 <span
                   className={
