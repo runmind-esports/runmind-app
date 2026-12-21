@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { InstallPWAButton } from '@/components/InstallPWAButton'
+import { WaitlistModal } from '@/features/waitlist'
 
 // Runmind Logo
 function RunmindLogo({ size = 40 }: { size?: number }) {
@@ -333,6 +334,8 @@ export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const [activeStep, setActiveStep] = useState(1)
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false)
+  const handleCloseWaitlist = useCallback(() => setIsWaitlistOpen(false), [])
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'semestral' | 'yearly'>('semestral')
 
   useEffect(() => {
@@ -356,6 +359,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-[#14162E]">
       <InstallPWAButton />
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={handleCloseWaitlist} />
       {/* Navigation */}
       <nav className={`fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-4 sm:px-6 lg:px-12 bg-white/95 backdrop-blur-xl border-b border-[rgba(20,22,46,0.08)] transition-shadow ${isScrolled ? 'shadow-[0_4px_24px_rgba(20,22,46,0.07)]' : ''}`} style={{ height: 'calc(68px + env(safe-area-inset-top, 0px))', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <Link href="/" className="flex items-center gap-2 sm:gap-3">
@@ -372,15 +376,13 @@ export default function LandingPage() {
         </ul>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/login" className="hidden sm:block text-[13.5px] font-semibold text-[#14162E] px-4 py-2">
-            Entrar
-          </Link>
-          <Link
-            href="/login"
+          <button
+            type="button"
+            onClick={() => setIsWaitlistOpen(true)}
             className="rounded-full bg-[#14162E] px-4 sm:px-6 py-2 sm:py-2.5 text-[12px] sm:text-[13.5px] font-semibold text-white transition-all hover:bg-[#1C2040] hover:-translate-y-0.5"
           >
-            Começar grátis
-          </Link>
+            Entrar
+          </button>
         </div>
       </nav>
 
@@ -419,7 +421,7 @@ export default function LandingPage() {
 
               {/* Subtitle */}
               <p className="text-[15px] sm:text-[17px] font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088] max-w-[480px] mb-7 sm:mb-10">
-                Conecte Strava uma vez. Depois é só perguntar: <em className="not-italic text-[#14162E] font-medium">&ldquo;que treino faço hoje?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;confere meus passos da semana&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;cria um plano pra meia maratona&rdquo;</em>. A IA responde com seus dados reais.
+                Conecte seu dispositivo uma vez. Depois é só perguntar: <em className="not-italic text-[#14162E] font-medium">&ldquo;que treino faço hoje?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;terei apenas 30 min, o que fazer?&rdquo;</em>, <em className="not-italic text-[#14162E] font-medium">&ldquo;cria um plano pra meia maratona&rdquo;</em>. Seu coach IA responde com base nos seus dados pessoais.
               </p>
 
               {/* CTA Buttons */}
