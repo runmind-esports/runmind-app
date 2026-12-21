@@ -414,6 +414,10 @@ export default function LandingPage() {
           }}
         />
 
+        <div className="relative border-b border-[rgba(20,22,46,0.06)] bg-white/80 px-4 py-4 sm:py-5">
+          <LaunchCountdown align="center" />
+        </div>
+
         <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12 min-h-[calc(100vh-68px)] flex items-center">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full py-12 lg:py-20">
             {/* Left Content */}
@@ -462,10 +466,6 @@ export default function LandingPage() {
               <p className="text-[12px] sm:text-[13px] text-[#6B7088] mt-3.5 sm:mt-4">
                 Grátis pra começar · Sem cartão · Conecta em 2 minutos
               </p>
-
-              <div className="mt-6 sm:mt-7">
-                <LaunchCountdown />
-              </div>
 
             </div>
 
