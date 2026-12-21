@@ -1,31 +1,65 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { subscribePWAInstall, triggerPWAInstall, type BeforeInstallPromptEvent } from '@/shared/lib/pwaInstall'
 
-export function InstallPWAButton() {
+type Platform = 'ios' | 'android' | 'desktop'
+
+interface InstallPWAButtonProps {
+  className?: string
+}
+
+const INSTALL_STEPS: Record<Platform, string[]> = {
+  ios: [
+    'Abra esta página no Safari e toque em Compartilhar',
+    'Escolha Adicionar à Tela de Início',
+    'Toque em Adicionar',
+  ],
+  android: [
+    'Abra esta página no Chrome e toque no menu de três pontos',
+    'Escolha Instalar app ou Adicionar à tela inicial',
+    'Confirme em Instalar',
+  ],
+  desktop: [
+    'No celular, abra runmind.com.br no navegador',
+    'Toque em Instalar app no topo da página',
+    'Siga as instruções que aparecem na tela',
+  ],
+}
+
+function detectPlatform(): Platform {
+  const { userAgent, maxTouchPoints } = navigator
+  // iPadOS reports itself as a Mac, so touch support tells them apart.
+  if (/iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return 'ios'
+  if (/Android/.test(userAgent)) return 'android'
+  return 'desktop'
+}
+
+export function InstallPWAButton({ className = '' }: InstallPWAButtonProps) {
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
-  const [isIOS, setIsIOS] = useState(false)
-  const [showIOSModal, setShowIOSModal] = useState(false)
+  const [platform, setPlatform] = useState<Platform | null>(null)
 
-  useEffect(() => {
-    setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent))
-    return subscribePWAInstall((p, installed) => {
-      setPrompt(p)
-      setIsInstalled(installed)
-    })
-  }, [])
+  useEffect(
+    () =>
+      subscribePWAInstall((nextPrompt, installed) => {
+        setPrompt(nextPrompt)
+        setIsInstalled(installed)
+      }),
+    [],
+  )
 
   if (isInstalled) return null
-  if (!prompt && !isIOS) return null
 
   const handleInstall = async () => {
     if (prompt) {
       await triggerPWAInstall()
       return
     }
-    setShowIOSModal(true)
+    // No native prompt available (iOS, Firefox, prompt already used):
+    // explain how to install instead of hiding the button.
+    setPlatform(detectPlatform())
   }
 
   return (
@@ -33,27 +67,23 @@ export function InstallPWAButton() {
       <button
         type="button"
         onClick={handleInstall}
-        aria-label="Instalar app Runmind"
-        className="fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-[#14162E] pl-2 pr-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_28px_rgba(20,22,46,0.3)] transition-all hover:-translate-y-0.5 hover:bg-[#252952]"
+        className={`inline-flex items-center justify-center gap-1.5 sm:gap-2.5 font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-navy ${className}`}
       >
-        <span className="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#00DB4D] text-[#14162E]">
-          <span className="absolute inset-0 rounded-full bg-[#00DB4D] animate-ping opacity-60" />
-          <DownloadArrow />
-        </span>
+        <DownloadArrow />
         Instalar app
       </button>
 
-      {showIOSModal && <IOSInstructionsModal onClose={() => setShowIOSModal(false)} />}
+      {platform && <InstallInstructionsModal platform={platform} onClose={() => setPlatform(null)} />}
     </>
   )
 }
 
 function DownloadArrow() {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="relative">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M8 2.5V10.5M4.5 7L8 10.5L11.5 7M3 13H13"
-        stroke="#14162E"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -62,45 +92,44 @@ function DownloadArrow() {
   )
 }
 
-function IOSInstructionsModal({ onClose }: { onClose: () => void }) {
+function InstallInstructionsModal({ platform, onClose }: { platform: Platform; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 font-landing"
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl"
+        className="w-full max-w-sm bg-white p-7 text-navy"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="ios-install-title"
+        aria-labelledby="install-title"
       >
-        <h3
-          id="ios-install-title"
-          className="font-display font-bold text-[18px] text-[#14162E] mb-4"
-        >
-          Adicionar à Tela de Início
-        </h3>
-        <ol className="space-y-3 text-[14px] text-[#14162E] mb-6">
-          <li><strong>1.</strong> Toque no ícone de Compartilhar na barra do Safari</li>
-          <li><strong>2.</strong> Role e escolha <strong>Adicionar à Tela de Início</strong></li>
-          <li><strong>3.</strong> Toque em <strong>Adicionar</strong> no canto superior direito</li>
+        <h2 id="install-title" className="mb-4 font-condensed text-[32px] font-bold leading-none">
+          Instale a Runmind no celular
+        </h2>
+        <ol className="mb-7 list-decimal space-y-2.5 pl-5 text-[17px] leading-snug">
+          {INSTALL_STEPS[platform].map((step) => (
+            <li key={step}>{step}</li>
+          ))}
         </ol>
         <button
           type="button"
+          autoFocus
           onClick={onClose}
-          className="w-full rounded-full bg-[#00DB4D] text-[#14162E] font-bold px-6 py-3 transition-all hover:-translate-y-0.5"
+          className="min-h-[52px] w-full bg-navy font-semibold text-white"
         >
           Entendi
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
