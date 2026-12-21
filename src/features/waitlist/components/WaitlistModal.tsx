@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { isAxiosError } from 'axios'
 import { CheckCircle2, Loader2, X } from 'lucide-react'
-import { waitlistSchema, WaitlistInput } from '../schemas/waitlist.schema'
+import { formatWhatsapp, waitlistSchema, WaitlistInput } from '../schemas/waitlist.schema'
 import { waitlistApi } from '../services/waitlistApi'
 
 interface WaitlistModalProps {
@@ -15,7 +15,7 @@ interface WaitlistModalProps {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-xl border-[1.5px] border-[rgba(20,22,46,0.12)] bg-white px-4 py-3 text-[16px] text-[#14162E] outline-none transition-colors placeholder:text-[#A8ADBE] focus:border-[#14162E]'
+  'w-full rounded-xl border-[1.5px] border-[rgba(20,22,46,0.12)] bg-white px-4 py-3 text-[16px] text-[#14162E] outline-none transition-colors placeholder:text-[#A8ADBE] focus:border-[#14162E] aria-[invalid=true]:border-red-500'
 const LABEL_CLASS = 'text-[13px] font-semibold text-[#14162E]'
 const ERROR_CLASS = 'text-[12px] text-red-600'
 
@@ -41,6 +41,7 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
   } = useForm<WaitlistInput>({
     resolver: zodResolver(waitlistSchema),
     defaultValues: DEFAULT_VALUES,
+    mode: 'onTouched',
   })
 
   useEffect(() => {
@@ -135,43 +136,48 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="waitlist-invite" className={LABEL_CLASS}>
-                  Código convite <span className="font-normal text-[#6B7088]">(se você tiver)</span>
+                  Código convite
                 </label>
-                <input id="waitlist-invite" autoComplete="off" className={`${INPUT_CLASS} uppercase`} {...register('inviteCode')} />
+                <input id="waitlist-invite" aria-invalid={errors.inviteCode ? true : undefined} autoComplete="off" placeholder="EX: PELOTAO-01" maxLength={20} className={`${INPUT_CLASS} uppercase`} {...register('inviteCode')} />
                 {errors.inviteCode && <span className={ERROR_CLASS}>{errors.inviteCode.message}</span>}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="waitlist-name" className={LABEL_CLASS}>Seu nome completo</label>
-                <input id="waitlist-name" autoComplete="name" className={INPUT_CLASS} {...register('fullName')} />
+                <input id="waitlist-name" aria-invalid={errors.fullName ? true : undefined} autoComplete="name" placeholder="Nome e sobrenome" className={INPUT_CLASS} {...register('fullName')} />
                 {errors.fullName && <span className={ERROR_CLASS}>{errors.fullName.message}</span>}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="waitlist-whatsapp" className={LABEL_CLASS}>Seu WhatsApp</label>
                 <input
-                  id="waitlist-whatsapp"
+                  id="waitlist-whatsapp" aria-invalid={errors.whatsapp ? true : undefined}
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
                   placeholder="(11) 99999-9999"
+                  maxLength={15}
                   className={INPUT_CLASS}
-                  {...register('whatsapp')}
+                  {...register('whatsapp', {
+                    onChange: (e) => {
+                      e.target.value = formatWhatsapp(e.target.value)
+                    },
+                  })}
                 />
                 {errors.whatsapp && <span className={ERROR_CLASS}>{errors.whatsapp.message}</span>}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="waitlist-email" className={LABEL_CLASS}>Seu melhor e-mail</label>
-                <input id="waitlist-email" type="email" autoComplete="email" className={INPUT_CLASS} {...register('email')} />
+                <input id="waitlist-email" aria-invalid={errors.email ? true : undefined} type="email" inputMode="email" autoComplete="email" placeholder="nome@email.com" className={INPUT_CLASS} {...register('email')} />
                 {errors.email && <span className={ERROR_CLASS}>{errors.email.message}</span>}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="waitlist-instagram" className={LABEL_CLASS}>
-                  Perfil no Instagram <span className="font-normal text-[#6B7088]">(opcional)</span>
+                  Perfil no Instagram
                 </label>
-                <input id="waitlist-instagram" autoComplete="off" placeholder="@seuperfil" className={INPUT_CLASS} {...register('instagram')} />
+                <input id="waitlist-instagram" aria-invalid={errors.instagram ? true : undefined} autoComplete="off" placeholder="@seuperfil" className={INPUT_CLASS} {...register('instagram')} />
                 {errors.instagram && <span className={ERROR_CLASS}>{errors.instagram.message}</span>}
               </div>
 

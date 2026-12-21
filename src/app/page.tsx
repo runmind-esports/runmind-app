@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { InstallPWAButton } from '@/components/InstallPWAButton'
-import { WaitlistModal } from '@/features/waitlist'
+import { LaunchCountdown, WaitlistModal } from '@/features/waitlist'
 
 // Runmind Logo
 function RunmindLogo({ size = 40 }: { size?: number }) {
@@ -91,9 +91,8 @@ function PricingCard({
   intervalLabel = '/mês',
   subtitle,
   features,
-  buttonText,
   featured = false,
-  onButtonClick,
+  isFreeForCohort = false,
 }: {
   badge: string
   name: string
@@ -101,9 +100,8 @@ function PricingCard({
   intervalLabel?: string
   subtitle: string
   features: { text: string; included: boolean }[]
-  buttonText: string
   featured?: boolean
-  onButtonClick: () => void
+  isFreeForCohort?: boolean
 }) {
   return (
     <div className={`flex flex-col rounded-[20px] p-6 sm:p-7 border-[1.5px] relative overflow-hidden transition-all hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)] ${
@@ -143,17 +141,11 @@ function PricingCard({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={onButtonClick}
-        className={`mt-auto block w-full text-center py-3.5 rounded-full text-sm font-bold transition-all ${
-          featured
-            ? 'bg-[#00DB4D] text-[#14162E] hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)]'
-            : 'border-[1.5px] border-[rgba(20,22,46,0.08)] text-[#14162E] hover:border-[#14162E] hover:bg-[#F5F6F7]'
-        }`}
-      >
-        {buttonText}
-      </button>
+      {isFreeForCohort && (
+        <div className={`mt-auto rounded-xl py-3 text-center ${featured ? 'bg-[#00DB4D] text-[#14162E]' : 'bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)] text-[#14162E]'}`}>
+          <span className="font-display text-[18px] font-extrabold">Gratuito*</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -178,9 +170,12 @@ function PelotaoCTA({
     <div className={`mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-2xl px-6 py-5 sm:px-8 sm:py-6 text-center sm:text-left ${
       dark ? 'bg-white/[0.04] border border-white/10' : 'bg-[#14162E]'
     }`}>
-      <div>
-        <p className="font-display font-bold text-[17px] sm:text-[19px] text-white">{title}</p>
-        <p className="mt-1 text-[13px] sm:text-[14px] font-light text-white/55">{description}</p>
+      <div className="flex flex-col gap-4">
+        <div>
+          <p className="font-display font-bold text-[17px] sm:text-[19px] text-white">{title}</p>
+          <p className="mt-1 text-[13px] sm:text-[14px] font-light text-white/55">{description}</p>
+        </div>
+        <LaunchCountdown dark />
       </div>
       <button
         type="button"
@@ -343,9 +338,9 @@ const proFeatures = [
 ]
 
 const proPlans = [
-  { badge: 'Mensal', name: 'Pro Mensal', price: 'R$ 39,90', subtitle: 'Cobrado mensalmente', buttonText: 'Assinar mensal', featured: false },
-  { badge: 'Economize 25%', name: 'Pro Semestral', price: 'R$ 29,90', subtitle: 'R$ 179,40 a cada 6 meses', buttonText: 'Assinar semestral', featured: false },
-  { badge: 'Maior economia', name: 'Pro Anual', price: 'R$ 19,90', subtitle: 'R$ 238,80 por ano · metade do preço do mensal', buttonText: 'Assinar anual', featured: true },
+  { badge: 'Mensal', name: 'Pro Mensal', price: 'R$ 39,90', subtitle: 'Cobrado mensalmente', featured: false },
+  { badge: 'Economize 25%', name: 'Pro Semestral', price: 'R$ 29,90', subtitle: 'R$ 179,40 a cada 6 meses', featured: false },
+  { badge: 'Maior economia', name: 'Pro Anual', price: 'R$ 19,90', subtitle: 'R$ 238,80 por ano · metade do preço do mensal', featured: true },
 ]
 
 const dataSources = ['WhatsApp', 'Strava', 'Google Health', 'Garmin', 'Apple Health']
@@ -467,6 +462,10 @@ export default function LandingPage() {
               <p className="text-[12px] sm:text-[13px] text-[#6B7088] mt-3.5 sm:mt-4">
                 Grátis pra começar · Sem cartão · Conecta em 2 minutos
               </p>
+
+              <div className="mt-6 sm:mt-7">
+                <LaunchCountdown />
+              </div>
 
             </div>
 
@@ -820,8 +819,6 @@ export default function LandingPage() {
                 { text: 'Conecte seus dados com a Runmind', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
-              buttonText="Começar grátis"
-              onButtonClick={handleOpenWaitlist}
             />
             {proPlans.map((plan) => (
               <PricingCard
@@ -831,12 +828,15 @@ export default function LandingPage() {
                 price={plan.price}
                 subtitle={plan.subtitle}
                 features={proFeatures}
-                buttonText={plan.buttonText}
                 featured={plan.featured}
-                onButtonClick={handleOpenWaitlist}
+                isFreeForCohort
               />
             ))}
           </div>
+
+          <p className="mt-5 text-center text-[13px] text-[#6B7088]">
+            *Gratuito por tempo limitado para quem fizer parte do primeiro pelotão.
+          </p>
 
           <PelotaoCTA onClick={handleOpenWaitlist} />
         </div>
@@ -937,6 +937,7 @@ export default function LandingPage() {
                 Comece seu treino de elite agora →
               </button>
               <span className="text-[10px] sm:text-[11.5px] text-white/30">Sem cartão de crédito. Cancele quando quiser.</span>
+              <LaunchCountdown dark align="center" />
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 // Components
 export { WaitlistModal } from './components/WaitlistModal'
+export { LaunchCountdown, LAUNCH_DATE } from './components/LaunchCountdown'
 
 // Services
 export { waitlistApi } from './services/waitlistApi'
