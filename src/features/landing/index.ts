@@ -1,0 +1,10 @@
+// Components
+export { LandingHeader } from './components/LandingHeader'
+export { HeroSection } from './components/HeroSection'
+export { TrainerSection } from './components/TrainerSection'
+export { ConversationSection } from './components/ConversationSection'
+export { HowItWorksSection } from './components/HowItWorksSection'
+export { PlansSection } from './components/PlansSection'
+export { FaqSection } from './components/FaqSection'
+export { ClosingSection } from './components/ClosingSection'
+export { LandingFooter } from './components/LandingFooter'

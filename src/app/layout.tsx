@@ -5,8 +5,8 @@ import { RegisterSW } from '@/components/RegisterSW'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Runmind - Seu Treinador de Corrida com IA',
-  description: 'Assistente inteligente para corredores',
+  title: 'Runmind: seu treinador de corrida no WhatsApp',
+  description: 'Plano de corrida criado e acompanhado por treinador profissional, ajustado aos dados do seu relógio.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
