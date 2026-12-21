@@ -3,9 +3,7 @@
 import Link from 'next/link'
 import { X } from 'lucide-react'
 import { SocialLoginButton } from '@/features/auth/components/SocialLoginButton'
-import { LoginDivider } from '@/features/auth/components/LoginDivider'
 import { useAuth } from '@/features/auth/hooks/useAuth'
-import { GOOGLE_INTEGRATION_ENABLED } from '@/shared/config/featureFlags'
 import { useModalDismiss } from '../hooks/useModalDismiss'
 
 interface LoginModalProps {
@@ -15,7 +13,7 @@ interface LoginModalProps {
 }
 
 export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalProps) {
-  const { loginWithStrava, isConnectingStrava, loginWithGoogle, isConnectingGoogle, socialLoginError } = useAuth()
+  const { loginWithStrava, isConnectingStrava, loginWithGarmin, isConnectingGarmin, socialLoginError } = useAuth()
 
   useModalDismiss(isOpen, onClose)
 
@@ -57,12 +55,9 @@ export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalPr
 
         <SocialLoginButton provider="strava" onClick={loginWithStrava} isLoading={isConnectingStrava} />
 
-        {GOOGLE_INTEGRATION_ENABLED && (
-          <>
-            <LoginDivider />
-            <SocialLoginButton provider="google" onClick={loginWithGoogle} isLoading={isConnectingGoogle} />
-          </>
-        )}
+        <div className="mt-3">
+          <SocialLoginButton provider="garmin" onClick={loginWithGarmin} isLoading={isConnectingGarmin} />
+        </div>
 
         <button
           type="button"
