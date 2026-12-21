@@ -47,15 +47,6 @@ function PlayIcon() {
   )
 }
 
-// WhatsApp logo
-function WhatsAppIcon({ size = 18, color = '#14162E' }: { size?: number; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.464 3.488"/>
-    </svg>
-  )
-}
-
 // Star icon
 function StarIcon() {
   return <span className="text-[#00DB4D] text-sm">★</span>
@@ -67,13 +58,15 @@ function FeatureCard({
   title,
   description,
   tag,
-  variant = 'default'
+  variant = 'default',
+  onCtaClick,
 }: {
   icon: React.ReactNode
   title: string
   description: string
   tag?: string
   variant?: 'default' | 'cta'
+  onCtaClick?: () => void
 }) {
   if (variant === 'cta') {
     return (
@@ -83,13 +76,14 @@ function FeatureCard({
         </div>
         <h3 className="mb-2 font-display text-lg font-bold text-white">{title}</h3>
         <p className="text-sm leading-relaxed text-white/45 mb-5">{description}</p>
-        <Link
-          href="/login"
+        <button
+          type="button"
+          onClick={onCtaClick}
           className="inline-flex items-center gap-2 rounded-full bg-[#00DB4D] px-6 py-3 text-sm font-semibold text-[#14162E] transition-all hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5"
         >
           Comece seu treino de elite agora
           <ArrowIcon color="#14162E" />
-        </Link>
+        </button>
       </div>
     )
   }
@@ -120,7 +114,8 @@ function PricingCard({
   subtitle,
   features,
   buttonText,
-  featured = false
+  featured = false,
+  onButtonClick,
 }: {
   badge: string
   name: string
@@ -130,14 +125,15 @@ function PricingCard({
   features: { text: string; included: boolean }[]
   buttonText: string
   featured?: boolean
+  onButtonClick: () => void
 }) {
   return (
-    <div className={`rounded-[20px] p-6 sm:p-7 lg:p-9 border-[1.5px] relative overflow-hidden transition-all hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)] ${
+    <div className={`flex flex-col rounded-[20px] p-6 sm:p-7 border-[1.5px] relative overflow-hidden transition-all hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(20,22,46,0.1)] ${
       featured
-        ? 'bg-[#14162E] border-[#14162E] lg:scale-[1.03] hover:lg:scale-[1.03] hover:-translate-y-1 order-first md:order-none'
+        ? 'bg-[#14162E] border-[#14162E]'
         : 'bg-white border-[rgba(20,22,46,0.08)]'
     }`}>
-      <span className={`inline-block mb-5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase ${
+      <span className={`self-start inline-block mb-5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase ${
         featured
           ? 'bg-[rgba(0,219,77,0.15)] text-[#00DB4D] border border-[rgba(0,219,77,0.3)]'
           : 'bg-[rgba(0,219,77,0.1)] text-[#14162E] border border-[rgba(0,219,77,0.3)]'
@@ -149,7 +145,7 @@ function PricingCard({
         {price}
         <span className={`text-sm font-normal ml-0.5 ${featured ? 'text-white/40' : 'text-[#6B7088]'}`}>{intervalLabel}</span>
       </div>
-      <p className={`text-xs mb-7 ${featured ? 'text-white/35' : 'text-[#A8ADBE]'}`}>{subtitle}</p>
+      <p className={`text-xs mb-7 min-h-[32px] ${featured ? 'text-white/35' : 'text-[#A8ADBE]'}`}>{subtitle}</p>
       <div className={`h-px mb-6 ${featured ? 'bg-white/[0.08]' : 'bg-[rgba(20,22,46,0.08)]'}`} />
       <ul className="flex flex-col gap-3 mb-8">
         {features.map((feature, i) => (
@@ -169,16 +165,39 @@ function PricingCard({
           </li>
         ))}
       </ul>
-      <Link
-        href="/login"
-        className={`block w-full text-center py-3.5 rounded-full text-sm font-bold transition-all ${
+      <button
+        type="button"
+        onClick={onButtonClick}
+        className={`mt-auto block w-full text-center py-3.5 rounded-full text-sm font-bold transition-all ${
           featured
-            ? 'bg-white text-[#14162E] hover:shadow-[0_4px_20px_rgba(255,255,255,0.2)]'
+            ? 'bg-[#00DB4D] text-[#14162E] hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)]'
             : 'border-[1.5px] border-[rgba(20,22,46,0.08)] text-[#14162E] hover:border-[#14162E] hover:bg-[#F5F6F7]'
         }`}
       >
         {buttonText}
-      </Link>
+      </button>
+    </div>
+  )
+}
+
+// "Primeiro pelotão" call to action shown at the end of each section
+function PelotaoCTA({ onClick, dark = false }: { onClick: () => void; dark?: boolean }) {
+  return (
+    <div className={`mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-2xl px-6 py-5 sm:px-8 sm:py-6 text-center sm:text-left ${
+      dark ? 'bg-white/[0.04] border border-white/10' : 'bg-[#14162E]'
+    }`}>
+      <div>
+        <p className="font-display font-bold text-[17px] sm:text-[19px] text-white">Faça parte do primeiro pelotão!</p>
+        <p className="mt-1 text-[13px] sm:text-[14px] font-light text-white/55">Garanta seu lugar entre os primeiros corredores da Runmind.</p>
+      </div>
+      <button
+        type="button"
+        onClick={onClick}
+        className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full bg-[#00DB4D] px-7 py-3.5 text-[14px] font-bold text-[#14162E] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,219,77,0.35)] whitespace-nowrap"
+      >
+        Quero fazer parte
+        <ArrowIcon color="#14162E" />
+      </button>
     </div>
   )
 }
@@ -258,18 +277,18 @@ function FAQItem({
 const howItWorksSteps = [
   {
     num: 1,
-    title: 'Conecte sua plataforma',
-    desc: 'Faça login com Strava. O Runmind importa automaticamente todo o seu histórico de corridas — pace, distância, frequência cardíaca e muito mais.',
+    title: 'Conecte seus dados com a Runmind',
+    desc: 'Conecte seus dados com a Runmind em poucos cliques. Seu histórico de corridas — pace, distância, frequência cardíaca e muito mais — passa a alimentar seu plano.',
   },
   {
     num: 2,
-    title: 'Converse com a IA',
-    desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". A IA usa seus dados reais para criar uma estratégia personalizada.',
+    title: 'Converse com seu Coach',
+    desc: 'Diga seu objetivo: "quero correr uma meia maratona em maio" ou "preciso melhorar meu pace". Seu Coach usa seus dados reais para criar uma estratégia personalizada.',
   },
   {
     num: 3,
     title: 'Receba seu plano e treine',
-    desc: 'Plano semanal com treinos detalhados. A cada corrida completa, a IA ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
+    desc: 'Plano semanal com treinos detalhados. A cada corrida completa, seu Coach ajusta o plano com base na sua evolução real. Seu coach evolui junto com você.',
   }
 ]
 
@@ -324,11 +343,20 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   }
 ]
 
-const proPlansByCycle = {
-  monthly: { badge: 'Mensal', price: 'R$ 39,90', intervalLabel: '/mês', subtitle: 'Cobrado mensalmente' },
-  semestral: { badge: 'Mais popular', price: 'R$ 29,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 179,40 a cada 6 meses' },
-  yearly: { badge: 'Melhor oferta', price: 'R$ 19,90', intervalLabel: '/mês', subtitle: 'Cobrado R$ 238,80 anualmente' },
-} as const
+const proFeatures = [
+  { text: '100 RunPoints por dia', included: true },
+  { text: '10 anexos por dia', included: true },
+  { text: 'Conecte seus dados com a Runmind', included: true },
+  { text: 'Modelo inteligente', included: true },
+]
+
+const proPlans = [
+  { badge: 'Mensal', name: 'Pro Mensal', price: 'R$ 39,90', subtitle: 'Cobrado mensalmente', buttonText: 'Assinar mensal', featured: false },
+  { badge: 'Economize 25%', name: 'Pro Semestral', price: 'R$ 29,90', subtitle: 'R$ 179,40 a cada 6 meses', buttonText: 'Assinar semestral', featured: false },
+  { badge: 'Maior economia', name: 'Pro Anual', price: 'R$ 19,90', subtitle: 'R$ 238,80 por ano · metade do preço do mensal', buttonText: 'Assinar anual', featured: true },
+]
+
+const dataSources = ['WhatsApp', 'Strava', 'Google Health', 'Garmin', 'Apple Health']
 
 export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -336,7 +364,7 @@ export default function LandingPage() {
   const [activeStep, setActiveStep] = useState(1)
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false)
   const handleCloseWaitlist = useCallback(() => setIsWaitlistOpen(false), [])
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'semestral' | 'yearly'>('semestral')
+  const handleOpenWaitlist = useCallback(() => setIsWaitlistOpen(true), [])
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -353,7 +381,7 @@ export default function LandingPage() {
   }, [])
 
   const tickerItems = [
-    'Strava conectado', 'Garmin — em breve', 'Apple Health — em breve', 'Coach com IA 24/7', 'Seus dados, seu plano'
+    'Conecte seus dados com a Runmind', 'Converse com seu Coach', 'Coach 24/7 no WhatsApp', 'Seus dados, seu plano', 'Faça parte do primeiro pelotão'
   ]
 
   return (
@@ -378,7 +406,7 @@ export default function LandingPage() {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => setIsWaitlistOpen(true)}
+            onClick={handleOpenWaitlist}
             className="rounded-full bg-[#14162E] px-4 sm:px-6 py-2 sm:py-2.5 text-[12px] sm:text-[13.5px] font-semibold text-white transition-all hover:bg-[#1C2040] hover:-translate-y-0.5"
           >
             Entrar
@@ -425,17 +453,18 @@ export default function LandingPage() {
               </p>
 
               {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5 items-stretch sm:items-center">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#00DB4D] px-6 sm:px-8 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-bold text-[#14162E] transition-all shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,219,77,0.45)]"
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-3.5 items-stretch sm:items-center">
+                <button
+                  type="button"
+                  onClick={handleOpenWaitlist}
+                  className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-[#00DB4D] px-6 sm:px-8 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-bold text-[#14162E] transition-all shadow-[0_4px_20px_rgba(0,219,77,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,219,77,0.45)]"
                 >
-                  <WhatsAppIcon size={18} />
-                  Conversar no WhatsApp
-                </Link>
+                  Faça parte do primeiro pelotão
+                  <ArrowIcon color="#14162E" />
+                </button>
                 <a
                   href="#how"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[rgba(20,22,46,0.08)] px-5 sm:px-6 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-semibold text-[#14162E] transition-all hover:border-[#14162E] hover:bg-[#F5F6F7]"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[rgba(20,22,46,0.08)] px-5 sm:px-6 py-3.5 sm:py-4 text-[14px] sm:text-[15px] font-semibold text-[#14162E] transition-all hover:border-[#14162E] hover:bg-[#F5F6F7]"
                 >
                   <PlayIcon />
                   Ver como funciona
@@ -590,21 +619,21 @@ export default function LandingPage() {
               <FeatureCard
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 H14 C15.1 3 16 3.9 16 5 V12 C16 13.1 15.1 14 14 14 H7 L3 18 V5 C3 3.9 3.9 3 5 3Z" stroke="#14162E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 8.5 H13 M7 11 H10.5" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Suporte 24/7 Personalizado"
-                description="O cérebro que monitora seu desenvolvimento e tira dúvidas a qualquer hora. A IA usa seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
+                description="Tenha um coach assistente que monitora seu desenvolvimento e tira dúvidas a qualquer hora. Sempre usamos seu histórico real para responder sobre treinos, pace, recuperação ou estratégia de prova."
                 tag="Core feature"
               />
             </div>
             <FeatureCard
               icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="12" width="4" height="7" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="9" y="8" width="4" height="11" rx="1" stroke="#14162E" strokeWidth="1.7"/><rect x="15" y="4" width="4" height="15" rx="1" stroke="#14162E" strokeWidth="1.7"/></svg>}
               title="Dashboard de Evolução"
-              description="Visualize KMs semanais, pace médio, recordes pessoais e conquistas. Gamificação com badges e streaks para manter sua consistência alta."
+              description="Visualize KMs semanais, pace médio, recordes pessoais e conquistas. Gamificação com badges e RunPoints para manter sua consistência alta."
               tag="Motivação"
             />
             <div className="rounded-tr-2xl overflow-hidden">
               <FeatureCard
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="16" height="14" rx="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M7 3 V7 M15 3 V7 M3 10 H19" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Eventos de Corrida"
-                description="Descubra corridas próximas com base na sua localização e distância favorita. A IA sugere provas compatíveis com seu nível atual de treinamento."
+                description="Descubra corridas próximas com base na sua localização e interesse, e compatíveis com seu momento atual de treinamento."
                 tag="Motivação"
               />
             </div>
@@ -612,7 +641,7 @@ export default function LandingPage() {
               <FeatureCard
                 icon={<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="5.5" cy="11" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="6" r="2.5" stroke="#14162E" strokeWidth="1.7"/><circle cx="16.5" cy="16" r="2.5" stroke="#14162E" strokeWidth="1.7"/><path d="M8 11 C10 11 12 6 14 6 M8 11 C10 11 12 16 14 16" stroke="#14162E" strokeWidth="1.5" strokeLinecap="round"/></svg>}
                 title="Sincronização Inteligente"
-                description="Seus dados do Strava alimentam sua evolução sem esforço manual. Importe todo o seu histórico automaticamente — seus treinos chegam direto para a IA analisar."
+                description="Seus dados alimentam sua evolução sem esforço manual. Importe todo o seu histórico automaticamente — seus treinos chegam direto para a nossa central de treinamento analisar."
                 tag="Automático"
               />
             </div>
@@ -622,6 +651,7 @@ export default function LandingPage() {
                 title="Pronto para correr?"
                 description="Comece grátis agora e converse com seu coach no WhatsApp em menos de 2 minutos."
                 variant="cta"
+                onCtaClick={handleOpenWaitlist}
               />
             </div>
           </div>
@@ -730,7 +760,7 @@ export default function LandingPage() {
                   </svg>
                 </div>
                 <div>
-                  <div className="text-[7px] sm:text-[8px] font-bold tracking-[0.2em] uppercase text-[#00DB4D] mb-0.5 sm:mb-1">Coach IA</div>
+                  <div className="text-[7px] sm:text-[8px] font-bold tracking-[0.2em] uppercase text-[#00DB4D] mb-0.5 sm:mb-1">Seu Coach</div>
                   <p className="text-[9px] sm:text-[10.5px] font-normal leading-relaxed text-white/55">
                     Você está evoluindo muito bem! Semana que vem aumentamos o volume para 48km.
                   </p>
@@ -738,6 +768,8 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+
+          <PelotaoCTA onClick={handleOpenWaitlist} />
         </div>
       </section>
 
@@ -750,51 +782,26 @@ export default function LandingPage() {
               <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#14162E]">Integrações</span>
             </div>
             <h2 className="font-display font-bold text-[28px] sm:text-[36px] lg:text-[clamp(32px,4vw,48px)] tracking-tight text-[#14162E] leading-[1.15] sm:leading-[1.1] mb-3">
-              Conecta onde você já treina
+              Conecte seus dados com a Runmind
             </h2>
             <p className="text-[14px] sm:text-base font-light leading-[1.7] sm:leading-[1.75] text-[#6B7088] max-w-[500px]">
-              Sem migrar histórico, sem entrada manual. Seus dados chegam direto para a IA no momento em que você cria sua conta.
+              Sem migrar histórico, sem entrada manual. Seus treinos chegam direto para a nossa central de treinamento.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] p-6 sm:p-8 lg:p-10 transition-all hover:border-[rgba(0,219,77,0.4)] hover:shadow-[0_8px_32px_rgba(0,219,77,0.08)]">
-            <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-6 mb-6 sm:mb-8">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)]">
-                <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M12 5 L17 15 L14 15 L19 25 M19 25 L24 15 L21 15 L16 5Z" stroke="#FC4C02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#A8ADBE]">Fonte de dados</span>
-                </div>
-                <h3 className="font-display font-bold text-xl sm:text-2xl text-[#14162E] mb-2">Strava</h3>
-                <p className="text-[13px] sm:text-[14px] font-light leading-relaxed text-[#6B7088] max-w-[560px]">
-                  Você conecta sua própria conta Strava e autoriza o acesso aos seus dados — atividades, rotas, pace médio, frequência cardíaca e todo o histórico de corridas. A IA analisa seus treinos para criar planos compatíveis com sua evolução real.
-                </p>
-              </div>
-            </div>
+          <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#A8ADBE] mb-4">Fontes de dados</div>
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            {dataSources.map((source) => (
+              <li
+                key={source}
+                className="flex h-[88px] items-center justify-center rounded-2xl border-[1.5px] border-[rgba(20,22,46,0.08)] bg-white px-4 text-center font-display text-[15px] sm:text-[16px] font-bold text-[#14162E]"
+              >
+                {source}
+              </li>
+            ))}
+          </ul>
 
-            <div className="grid grid-cols-3 gap-px bg-[rgba(20,22,46,0.08)] rounded-xl overflow-hidden border border-[rgba(20,22,46,0.08)]">
-              {[
-                { label: 'Pace', value: 'Em tempo real' },
-                { label: 'Frequência cardíaca', value: 'Monitorada' },
-                { label: 'Histórico completo', value: 'Sincronizado' }
-              ].map((stat) => (
-                <div key={stat.label} className="bg-white p-3 sm:p-4 text-center">
-                  <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase text-[#A8ADBE] mb-1">{stat.label}</div>
-                  <div className="text-[12px] sm:text-[13px] font-semibold text-[#14162E]">{stat.value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-4 flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-[rgba(20,22,46,0.14)] p-5 sm:p-6">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] flex items-center justify-center flex-shrink-0 text-[#A8ADBE] text-lg font-light">
-              +
-            </div>
-            <p className="text-[13px] sm:text-[13.5px] font-medium text-[#6B7088]">
-              Garmin e Apple Health — chegando em breve
-            </p>
-          </div>
+          <PelotaoCTA onClick={handleOpenWaitlist} />
         </div>
       </section>
 
@@ -817,30 +824,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="flex justify-center mb-8 sm:mb-10">
-            <div className="inline-flex p-1 rounded-full bg-[#F5F6F7] border border-[rgba(20,22,46,0.08)] gap-1">
-              {([
-                { key: 'monthly', label: 'Mensal' },
-                { key: 'semestral', label: 'Semestral' },
-                { key: 'yearly', label: 'Anual' },
-              ] as const).map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setBillingCycle(opt.key)}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-sm font-bold transition-all ${
-                    billingCycle === opt.key
-                      ? 'bg-[#14162E] text-white shadow-[0_2px_8px_rgba(20,22,46,0.15)]'
-                      : 'text-[#6B7088] hover:text-[#14162E]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5 max-w-2xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
             <PricingCard
               badge="Grátis"
               name="Iniciante"
@@ -849,27 +833,28 @@ export default function LandingPage() {
               features={[
                 { text: '20 RunPoints por dia', included: true },
                 { text: '2 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
+                { text: 'Conecte seus dados com a Runmind', included: true },
                 { text: 'Modelo inteligente', included: true },
               ]}
               buttonText="Começar grátis"
+              onButtonClick={handleOpenWaitlist}
             />
-            <PricingCard
-              badge={proPlansByCycle[billingCycle].badge}
-              name="Pro"
-              price={proPlansByCycle[billingCycle].price}
-              intervalLabel={proPlansByCycle[billingCycle].intervalLabel}
-              subtitle={proPlansByCycle[billingCycle].subtitle}
-              features={[
-                { text: '100 RunPoints por dia', included: true },
-                { text: '10 anexos por dia', included: true },
-                { text: 'Integração Strava', included: true },
-                { text: 'Modelo inteligente', included: true },
-              ]}
-              buttonText="Assinar Pro"
-              featured
-            />
+            {proPlans.map((plan) => (
+              <PricingCard
+                key={plan.name}
+                badge={plan.badge}
+                name={plan.name}
+                price={plan.price}
+                subtitle={plan.subtitle}
+                features={proFeatures}
+                buttonText={plan.buttonText}
+                featured={plan.featured}
+                onButtonClick={handleOpenWaitlist}
+              />
+            ))}
           </div>
+
+          <PelotaoCTA onClick={handleOpenWaitlist} />
         </div>
       </section>
 
@@ -912,6 +897,8 @@ export default function LandingPage() {
               gradientTo="#252952"
             />
           </div>
+
+          <PelotaoCTA onClick={handleOpenWaitlist} dark />
         </div>
       </section>
 
@@ -933,6 +920,8 @@ export default function LandingPage() {
               <FAQItem key={faq.question} question={faq.question} answer={faq.answer} />
             ))}
           </div>
+
+          <PelotaoCTA onClick={handleOpenWaitlist} />
         </div>
       </section>
 
@@ -951,17 +940,18 @@ export default function LandingPage() {
                 do seu próximo PR.
               </h2>
               <p className="text-[14px] sm:text-[15px] font-light leading-relaxed text-white/45 max-w-[400px] mx-auto lg:mx-0">
-                Conecte seu Strava, conte seu objetivo para a IA e receba seu plano de treino personalizado agora mesmo.
+                Conecte seus dados com a Runmind, converse com seu Coach e receba seu plano de treino personalizado.
               </p>
             </div>
 
             <div className="flex flex-col items-center gap-3 flex-shrink-0 relative z-10">
-              <Link
-                href="/login"
+              <button
+                type="button"
+                onClick={handleOpenWaitlist}
                 className="px-8 sm:px-10 py-3.5 sm:py-4 bg-[#00DB4D] text-[#14162E] rounded-full text-[14px] sm:text-[15px] font-bold transition-all hover:shadow-[0_4px_24px_rgba(0,219,77,0.4)] hover:-translate-y-0.5 whitespace-nowrap"
               >
                 Comece seu treino de elite agora →
-              </Link>
+              </button>
               <span className="text-[10px] sm:text-[11.5px] text-white/30">Sem cartão de crédito. Cancele quando quiser.</span>
             </div>
           </div>
