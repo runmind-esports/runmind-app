@@ -293,18 +293,26 @@ const howItWorksSteps = [
 
 const faqs: { question: string; answer: React.ReactNode }[] = [
   {
-    question: 'Como funciona o plano de treino personalizado?',
-    answer: 'A IA analisa seus dados do Strava (histórico de corridas, pace, frequência cardíaca) e cria um plano semanal adaptado ao seu nível e objetivo. A cada treino concluído, o plano é ajustado automaticamente com base na sua evolução real.'
+    question: 'Meu treino é gerado por IA?',
+    answer: 'Não só por IA. Seu treino segue o Método Runmind, criado pelo nosso head coach, treinador com registro no CREF. A IA analisa seus dados e sua evolução, e o head coach refina e aprova os treinos do seu perfil antes de serem publicados.'
   },
   {
-    question: 'Preciso ter o Strava conectado para usar o Runmind?',
-    answer: 'Sim, a conexão com o Strava é o que permite à IA acessar seus dados reais de treino. Sem essa integração, não é possível gerar planos personalizados nem fazer o acompanhamento automático da sua evolução.'
+    question: 'Qual é o papel do head coach e o da IA?',
+    answer: 'O head coach define o método, calibra e aprova os treinos. A IA acompanha seus dados no dia a dia e mostra quando é hora de ajustar o plano, para ele evoluir com você.'
   },
   {
-    question: 'Meus dados de treino ficam seguros?',
+    question: 'Funciona para quem está começando?',
+    answer: 'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você.'
+  },
+  {
+    question: 'Posso usar sem pagar?',
+    answer: 'Sim. O plano gratuito inclui treinos do Método Runmind e conversa no WhatsApp, com limite diário de RunPoints.'
+  },
+  {
+    question: 'Meus dados ficam seguros?',
     answer: (
       <>
-        Sim. Não vendemos seus dados. Compartilhamos apenas com processadores essenciais para o serviço funcionar (hospedagem, banco de dados, IA, envio de mensagens), todos sob contrato de proteção de dados — nunca para fins de publicidade. Veja a lista completa na nossa{' '}
+        Não vendemos seus dados nem usamos para publicidade. Compartilhamos apenas com os serviços essenciais para a Runmind funcionar. A lista completa está na{' '}
         <Link href="/privacy" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
           política de privacidade
         </Link>
@@ -313,32 +321,16 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
     )
   },
   {
-    question: 'O que são RunPoints?',
+    question: 'Como entro em contato?',
     answer: (
       <>
-        RunPoints são seu crédito diário de interações com a IA — cada pergunta ou treino gerado consome RunPoints, que resetam todo dia. Veja os detalhes de cada plano na seção{' '}
-        <a href="#plans" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
-          Planos
+        Pelo próprio WhatsApp ou em{' '}
+        <a href="mailto:contato@runmind.com.br" className="text-[#14162E] font-semibold underline hover:text-[#00B836]">
+          contato@runmind.com.br
         </a>
         .
       </>
     )
-  },
-  {
-    question: 'Posso usar o Runmind sem pagar nada?',
-    answer: 'Sim, o plano gratuito dá acesso ao chat com IA, criação de planos de treino e integração com Strava, com um limite diário de RunPoints. Você pode fazer upgrade a qualquer momento para ter mais interações por dia.'
-  },
-  {
-    question: 'O Runmind substitui um treinador humano?',
-    answer: 'O Runmind foi criado para ser um coach de corrida com IA disponível 24/7, acessível e orientado por dados. Para a maioria dos corredores amadores, ele entrega o nível de personalização que normalmente só um treinador humano caro ofereceria.'
-  },
-  {
-    question: 'Funciona para iniciantes ou só para corredores experientes?',
-    answer: 'Funciona para os dois. A IA adapta o plano ao seu nível atual, seja você iniciante correndo os primeiros quilômetros ou um corredor experiente buscando um PR em meia maratona ou maratona.'
-  },
-  {
-    question: 'Como entro em contato se tiver um problema?',
-    answer: 'Você pode conversar diretamente com a IA pelo chat dentro do app ou pelo WhatsApp a qualquer momento. Para outras questões, escreva para contato@runmind.com.br.'
   }
 ]
 
