@@ -26,7 +26,7 @@ const TEAM: { name: string; role: string; instagram: string; bio: string; photo?
 
 export function AboutSection() {
   return (
-    <section id="about" className="scroll-mt-[74px] px-5 pb-16 lg:px-[58px] lg:pb-28">
+    <section id="about" className="scroll-mt-[110px] px-5 pb-16 lg:px-[58px] lg:pb-28">
       <h2 className="mb-11 font-condensed text-[42px] font-bold leading-none lg:text-[68px]">Quem somos</h2>
       <ul className="grid gap-10 md:grid-cols-3">
         {TEAM.map((person) => (
