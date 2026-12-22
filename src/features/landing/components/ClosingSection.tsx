@@ -23,7 +23,7 @@ export function ClosingSection({ onOpenWaitlist }: ClosingSectionProps) {
             onClick={onOpenWaitlist}
             className="min-h-[60px] shrink-0 bg-[#00DB4D] px-8 text-xl font-semibold text-navy hover:bg-[#00C244]"
           >
-            Entrar no primeiro pelotão
+            Inscreva-se
           </button>
         </div>
       </section>
@@ -37,7 +37,16 @@ export function ClosingSection({ onOpenWaitlist }: ClosingSectionProps) {
             Instale direto do navegador, no Android ou no iPhone, e veja sua semana e sua evolução.
           </p>
         </div>
-        <InstallPWAButton className="min-h-[60px] bg-navy px-8 text-xl text-white hover:bg-black" />
+        <div className="flex shrink-0 flex-wrap items-center gap-4">
+          <InstallPWAButton className="min-h-[60px] bg-navy px-8 text-xl text-white hover:bg-black" />
+          <button
+            type="button"
+            onClick={onOpenWaitlist}
+            className="min-h-[60px] shrink-0 bg-[#00DB4D] px-8 text-xl font-semibold text-navy hover:bg-[#00C244]"
+          >
+            Inscreva-se
+          </button>
+        </div>
       </section>
     </>
   )

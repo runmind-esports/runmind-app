@@ -40,7 +40,7 @@ export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
             onClick={onOpenWaitlist}
             className="min-h-[54px] bg-navy px-7 text-[19px] font-semibold text-white hover:bg-black"
           >
-            Entrar no primeiro pelotão
+            Inscreva-se
           </button>
           <p className="font-semibold">
             {hasLaunched ? 'Grátis, sem cartão' : '100 vagas grátis, largada em 4 de janeiro de 2027'}

@@ -30,7 +30,7 @@ export function PlansSection({ onOpenWaitlist }: PlansSectionProps) {
                 onClick={onOpenWaitlist}
                 className="min-h-[52px] bg-navy font-semibold text-white hover:bg-black"
               >
-                Garantir vaga
+                Inscreva-se
               </button>
             ) : (
               <p className="font-semibold">Em breve</p>
