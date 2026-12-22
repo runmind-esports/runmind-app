@@ -5,6 +5,9 @@ import { z } from 'zod'
 // toWaitlistPayload, not here, to keep the form schema's input and
 // output types identical for zodResolver.
 const inviteCodePattern = /^[A-Z0-9-]{4,20}$/
+
+// Coupon announced for the first cohort (launch 04/01/2027)
+export const VALID_INVITE_CODES = ['PRIMEIROPELOTAO']
 const instagramPattern = /^[A-Za-z0-9._]{1,30}$/
 
 export function onlyDigits(value: string): string {
@@ -14,10 +17,16 @@ export function onlyDigits(value: string): string {
 export const waitlistSchema = z.object({
   inviteCode: z
     .string()
-    .min(1, 'Informe o código convite')
+    .min(1, 'Informe o cupom do primeiro pelotão')
     .refine((value) => inviteCodePattern.test(value.trim().toUpperCase()), {
       message: 'Use de 4 a 20 caracteres: letras, números e hífen',
-    }),
+    })
+    .refine(
+      (value) =>
+        !inviteCodePattern.test(value.trim().toUpperCase()) ||
+        VALID_INVITE_CODES.includes(value.trim().toUpperCase()),
+      { message: 'Cupom não encontrado. Confira o código divulgado no Instagram da Runmind' },
+    ),
   fullName: z
     .string()
     .min(1, 'Informe seu nome completo')

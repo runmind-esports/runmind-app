@@ -121,13 +121,14 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
               <div>
                 <label htmlFor="inviteCode" className="block text-xs font-bold text-[#14162E] mb-1.5">
-                  Código convite
+                  Código convite (cupom)
                 </label>
                 <input
                   id="inviteCode"
                   type="text"
                   autoCapitalize="characters"
-                  placeholder="EX: PELOTAO01"
+                  placeholder="Digite o cupom"
+                  spellCheck={false}
                   className={fieldClassName(!!errors.inviteCode)}
                   {...register('inviteCode')}
                 />
