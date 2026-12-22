@@ -136,9 +136,9 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="waitlist-invite" className={LABEL_CLASS}>
-                  Código convite
+                  Código convite (cupom)
                 </label>
-                <input id="waitlist-invite" aria-invalid={errors.inviteCode ? true : undefined} autoComplete="off" placeholder="EX: PELOTAO-01" maxLength={20} className={`${INPUT_CLASS} uppercase`} {...register('inviteCode')} />
+                <input id="waitlist-invite" aria-invalid={errors.inviteCode ? true : undefined} autoComplete="off" placeholder="Digite o cupom" maxLength={20} spellCheck={false} className={`${INPUT_CLASS} uppercase placeholder:normal-case`} {...register('inviteCode')} />
                 {errors.inviteCode && <span className={ERROR_CLASS}>{errors.inviteCode.message}</span>}
               </div>
 
