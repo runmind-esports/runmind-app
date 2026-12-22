@@ -1,6 +1,7 @@
 // TODO(marcos): replace the placeholder bios with the approved texts before going live.
-// The head coach card also needs Douglas's ok and the confirmed CREF number.
-const TEAM: { name: string; role: string; instagram: string; bio: string }[] = [
+// The head coach card still needs the confirmed CREF number.
+// Photos go in public/images/team/ (square JPG, at least 400x400); set `photo` once the file exists.
+const TEAM: { name: string; role: string; instagram: string; bio: string; photo?: string }[] = [
   {
     name: 'Marcos',
     role: 'Cofundador · Estratégia e produto',
@@ -28,12 +29,24 @@ export function AboutSection() {
       <ul className="grid gap-10 md:grid-cols-3">
         {TEAM.map((person) => (
           <li key={person.instagram} className="flex flex-col gap-4 border-t-4 border-navy pt-6">
-            <div
-              aria-hidden="true"
-              className="flex h-20 w-20 items-center justify-center rounded-full bg-navy font-condensed text-[34px] font-bold text-[#00DB4D]"
-            >
-              {person.name.charAt(0)}
-            </div>
+            {person.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={person.photo}
+                alt={`Foto de ${person.name}`}
+                width={96}
+                height={96}
+                loading="lazy"
+                className="h-24 w-24 rounded-full object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-24 w-24 items-center justify-center rounded-full bg-navy font-condensed text-[38px] font-bold text-[#00DB4D]"
+              >
+                {person.name.charAt(0)}
+              </div>
+            )}
             <div>
               <h3 className="text-2xl font-semibold leading-tight">{person.name}</h3>
               <p className="mt-1 font-semibold text-[#4A4D63]">{person.role}</p>
