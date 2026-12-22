@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { InstallPWAButton } from '@/components/InstallPWAButton'
 
 interface LandingHeaderProps {
   // Absent on the public production domain, where the page is
   // waitlist-only and there is no "Entrar" button to wire up.
   onOpenLogin?: () => void
+  onOpenWaitlist: () => void
 }
 
 const NAV_LINKS = [
@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { label: 'Dúvidas', href: '#faq' },
 ]
 
-export function LandingHeader({ onOpenLogin }: LandingHeaderProps) {
+export function LandingHeader({ onOpenLogin, onOpenWaitlist }: LandingHeaderProps) {
   return (
     <div className="h-[calc(74px+env(safe-area-inset-top,0px))]">
       <header className="fixed inset-x-0 top-0 z-50 bg-white pt-[env(safe-area-inset-top,0px)]">
@@ -44,7 +44,13 @@ export function LandingHeader({ onOpenLogin }: LandingHeaderProps) {
                 Entrar
               </button>
             )}
-            <InstallPWAButton className="min-h-[46px] whitespace-nowrap bg-[#00DB4D] px-2.5 text-[15px] text-navy hover:bg-[#00C244] sm:px-5 sm:text-[17px]" />
+            <button
+              type="button"
+              onClick={onOpenWaitlist}
+              className="min-h-[46px] whitespace-nowrap bg-[#00DB4D] px-2.5 text-[15px] font-semibold text-navy hover:bg-[#00C244] sm:px-5 sm:text-[17px]"
+            >
+              Inscreva-se
+            </button>
           </div>
         </div>
       </header>

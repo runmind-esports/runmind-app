@@ -43,7 +43,10 @@ export function LandingPage({ showLogin }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-white font-landing text-lg leading-normal text-navy">
-      <LandingHeader onOpenLogin={showLogin ? () => setIsLoginOpen(true) : undefined} />
+      <LandingHeader
+        onOpenLogin={showLogin ? () => setIsLoginOpen(true) : undefined}
+        onOpenWaitlist={handleOpenWaitlist}
+      />
       <main>
         <HeroSection onOpenWaitlist={handleOpenWaitlist} />
         <TrainerSection />
