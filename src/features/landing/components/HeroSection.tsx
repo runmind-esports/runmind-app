@@ -6,7 +6,7 @@ interface HeroSectionProps {
   onOpenWaitlist: () => void
 }
 
-const TITLE_LINES = ['Seu treinador', 'de corrida', 'no WhatsApp']
+const TITLE_LINES = ['Treinador real.', 'IA ao seu lado', '24/7.']
 const LANE = 'border-t-[5px] border-track-line px-5 lg:pl-[19%] lg:pr-10'
 
 export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
@@ -32,7 +32,7 @@ export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
           ))}
         </h1>
         <p className={`py-[22px] text-xl font-medium leading-snug ${LANE}`}>
-          Plano criado e acompanhado por treinador profissional, ajustado aos dados do seu relógio.
+          Treinos personalizados para o seu perfil, aprovados pelo nosso head coach. E uma assistente especialista disponível 24h.
         </p>
         <div className={`flex flex-col items-start gap-3.5 py-[22px] ${LANE} ${hasLaunched ? 'border-b-[5px]' : ''}`}>
           <button
