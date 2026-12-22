@@ -25,12 +25,11 @@ export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
   const planoDias = myGroup?.grupo.status === 'aprovado' ? myGroup.grupo.planoDias : undefined
   const semana = planoDias && planoDias.length > 0 ? findCurrentWeek(planoDias) : undefined
   const todayIdx = semana ? findTodayDayIndex(semana.dias) : -1
-  const today = todayIdx >= 0 ? semana?.dias[todayIdx] : undefined
 
   return (
     <div className="flex flex-1 flex-col px-4 py-6 overflow-y-auto">
       <div className="mx-auto w-full max-w-lg space-y-5">
-        {/* Prévia leve da semana atual — nunca o plano completo */}
+        {/* Prévia da semana atual — nunca o plano completo */}
         {isLoading ? (
           <div className="flex justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-foreground-muted" />
@@ -44,15 +43,7 @@ export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
                   Ver plano
                 </Link>
               </div>
-              <WeekDots dias={semana.dias} todayIndex={todayIdx} />
-              {today && (
-                <div className="mt-3 border-t border-border pt-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-foreground-muted">
-                    Hoje · {today.km || 'descanso'}
-                  </p>
-                  <p className="mt-0.5 text-sm font-bold text-foreground">{today.titulo}</p>
-                </div>
-              )}
+              <WeekList dias={semana.dias} todayIndex={todayIdx} />
             </div>
           )
         )}
@@ -77,28 +68,32 @@ export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
   )
 }
 
-// Compact theme-aware dot strip — unlike features/my-group's WeekPreview
-// (hardcoded light styling for the onboarding success card), this reads
-// colors from the app's own tokens so it fits the chat's dark theme.
-function WeekDots({ dias, todayIndex }: { dias: DiaTreino[]; todayIndex: number }) {
+// Readable 7-day list for the current week — each row names the day,
+// workout and distance, unlike features/my-group's WeekPreview (a dot-only
+// strip meant for the onboarding success card) or the full GroupCalendar
+// (interactive drill-down + injury-report flow, too heavy for a welcome
+// screen).
+function WeekList({ dias, todayIndex }: { dias: DiaTreino[]; todayIndex: number }) {
   return (
-    <div className="flex gap-1.5">
-      {dias.map((d, i) => (
-        <div
-          key={i}
-          className="flex flex-1 flex-col items-center gap-1.5 rounded-lg border px-1 py-1.5"
-          style={{
-            borderColor: i === todayIndex ? 'var(--accent)' : 'var(--border)',
-            background: i === todayIndex ? 'var(--accent-dim)' : 'transparent',
-          }}
-        >
-          <span className="text-[9px] font-bold tracking-wide text-foreground-muted">{DOW[i]}</span>
-          <span
-            className="h-[7px] w-[7px] rounded-full"
-            style={{ background: d.concluido ? 'var(--accent)' : typeMeta(d.tipo).color }}
-          />
-        </div>
-      ))}
+    <div className="space-y-1">
+      {dias.map((d, i) => {
+        const today = i === todayIndex
+        const meta = typeMeta(d.tipo)
+        return (
+          <div
+            key={i}
+            className="flex items-center gap-3 rounded-lg px-2 py-1.5"
+            style={{ background: today ? 'var(--accent-dim)' : 'transparent' }}
+          >
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: meta.color }} />
+            <span className="w-8 shrink-0 text-[10.5px] font-bold uppercase tracking-wide text-foreground-muted">
+              {DOW[i]}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{d.titulo}</span>
+            <span className="shrink-0 text-[11px] font-bold text-foreground-muted">{d.km || '—'}</span>
+          </div>
+        )
+      })}
     </div>
   )
 }
