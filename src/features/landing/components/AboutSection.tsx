@@ -1,11 +1,11 @@
-// TODO(marcos): Marcos's photo pending (original file); confirm surname to show.
 // The head coach card still needs the confirmed CREF number.
 // Photos go in public/images/team/ (square JPG, at least 400x400); set `photo` once the file exists.
 const TEAM: { name: string; role: string; instagram: string; bio: string; photo?: string }[] = [
   {
-    name: 'Marcos',
+    name: 'Marcos Muniz',
     role: 'Cofundador · Estratégia e produto',
     instagram: 'runmarcos',
+    photo: '/images/team/marcos.jpg',
     bio: 'De Olinda para o mundo, hoje em São Paulo. Soma 20 ultramaratonas no currículo, 10 delas com troféu.',
   },
   {
