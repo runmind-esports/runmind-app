@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { cn } from '@/lib/utils'
 import { useOnboarding } from '../hooks/useOnboarding'
+import { onboardingApi } from '../services/onboardingApi'
 import { getTranslations } from '../i18n/translations'
 import { WelcomeStep } from './WelcomeStep'
 import { QuestionStep, QUESTIONS } from './QuestionStep'
@@ -46,12 +47,39 @@ export function OnboardingFlow() {
     submitProfile,
   } = useOnboarding()
   const t = getTranslations()
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null)
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.push('/login')
     }
   }, [authLoading, isAuthenticated, router])
+
+  // Nothing in the app offers a "redo onboarding" entry point — the OAuth
+  // callbacks already check this same endpoint before ever routing here.
+  // Without this guard, someone who already finished onboarding could
+  // still reach this page directly (bookmark, back button) and resubmit
+  // the form, re-running classification for no reason. Fails open on a
+  // network error — better to let them see the form again than get stuck
+  // on a blank page.
+  useEffect(() => {
+    if (authLoading || !isAuthenticated) return
+    let cancelled = false
+    onboardingApi.hasProfile().then((exists) => {
+      if (!cancelled) setHasProfile(exists)
+    }).catch(() => {
+      if (!cancelled) setHasProfile(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [authLoading, isAuthenticated])
+
+  useEffect(() => {
+    if (hasProfile) {
+      router.replace('/chat')
+    }
+  }, [hasProfile, router])
 
   useEffect(() => {
     if (answers.goal) return
@@ -61,7 +89,7 @@ export function OnboardingFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
-  if (authLoading || !isAuthenticated) return null
+  if (authLoading || !isAuthenticated || hasProfile === null || hasProfile === true) return null
 
   if (showSuccess) {
     return <SuccessScreen />
