@@ -6,7 +6,7 @@ interface HeroSectionProps {
   onOpenWaitlist: () => void
 }
 
-const TITLE_LINES = ['Treinador real.', 'IA ao seu lado', '24/7.']
+const TITLE_LINES = ['Treinador real.', 'Assistente ao', 'seu lado, 24/7.']
 const LANE = 'border-t-[5px] border-track-line px-5 lg:pl-[19%] lg:pr-10'
 
 export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
