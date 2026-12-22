@@ -1,10 +1,7 @@
 'use client'
 
-import { MapPin, Footprints, Timer } from 'lucide-react'
-import { useStrava, useStravaStats, useStravaActivities } from '@/features/strava'
-import { MetricCard } from '@/features/training/components/dashboard/MetricCard'
-import { LastActivityCard } from '@/features/training/components/dashboard/LastActivityCard'
-import { formatDistance, formatPace } from '@/features/training/utils/formatters'
+import { Loader2 } from 'lucide-react'
+import { useMyGroup, GroupCalendar } from '@/features/my-group'
 
 interface WelcomeScreenProps {
   onSelectPrompt: (prompt: string) => void
@@ -19,52 +16,20 @@ const suggestions = [
 ]
 
 export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
-  const { isConnected, isLoadingStatus } = useStrava()
-  const { stats, isLoading: isLoadingStats } = useStravaStats()
-  const { activities, isLoading: isLoadingActivities } = useStravaActivities(1, 5)
-
-  const isLoading = isLoadingStats || isLoadingStatus
-  const recentTotals = stats?.recent_run_totals
-  const avgPaceSpeed = recentTotals && recentTotals.moving_time > 0
-    ? recentTotals.distance / recentTotals.moving_time
-    : 0
+  const { myGroup, isLoading } = useMyGroup()
 
   return (
     <div className="flex flex-1 flex-col px-4 py-6 overflow-y-auto">
       <div className="mx-auto w-full max-w-lg space-y-5">
-        {/* Metric cards — same as training dashboard */}
-        {(isConnected || isLoadingStatus) && (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              <MetricCard
-                label="Km no Mês"
-                value={recentTotals ? formatDistance(recentTotals.distance) : '--'}
-                icon={<MapPin size={24} />}
-                isLoading={isLoading}
-                accent="green"
-              />
-              <MetricCard
-                label="Corridas"
-                value={recentTotals ? String(recentTotals.count) : '--'}
-                icon={<Footprints size={24} />}
-                isLoading={isLoading}
-                accent="orange"
-              />
-              <MetricCard
-                label="Pace Médio"
-                value={avgPaceSpeed > 0 ? formatPace(avgPaceSpeed) : '--'}
-                icon={<Timer size={24} />}
-                isLoading={isLoading}
-                accent="blue"
-                className="col-span-2"
-              />
-            </div>
-
-            <LastActivityCard
-              activity={activities?.[0]}
-              isLoading={isLoadingActivities}
-            />
-          </>
+        {/* Plano da semana atual — mesma visão do /group, nunca o plano completo */}
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-foreground-muted" />
+          </div>
+        ) : (
+          myGroup?.grupo.status === 'aprovado' &&
+          myGroup.grupo.planoDias &&
+          myGroup.grupo.planoDias.length > 0 && <GroupCalendar semanas={myGroup.grupo.planoDias} />
         )}
 
         {/* Suggestion prompts — text style */}
