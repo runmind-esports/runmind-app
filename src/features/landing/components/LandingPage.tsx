@@ -6,6 +6,7 @@ import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import { useEffect, useState } from 'react'
 import {
+  AboutSection,
   ClosingSection,
   ConversationSection,
   FaqSection,
@@ -54,6 +55,7 @@ export function LandingPage({ showLogin }: LandingPageProps) {
         <HowItWorksSection />
         <PlansSection onOpenWaitlist={handleOpenWaitlist} />
         <FaqSection />
+        <AboutSection />
         <ClosingSection onOpenWaitlist={handleOpenWaitlist} />
       </main>
       <LandingFooter />

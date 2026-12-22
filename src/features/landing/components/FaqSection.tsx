@@ -4,17 +4,22 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'Meu treino é gerado por IA?',
     answer:
-      'O plano é criado e aprovado por um treinador com registro no CREF. A IA adapta o dia a dia com os seus dados e responde às suas dúvidas.',
+      'Não só por IA. Seu treino segue o Método Runmind, criado pelo nosso head coach, treinador com registro no CREF. A IA analisa seus dados e sua evolução, e o head coach refina e aprova os treinos do seu perfil antes de serem publicados.',
+  },
+  {
+    question: 'Qual é o papel do head coach e o da IA?',
+    answer:
+      'O head coach define o método, calibra e aprova os treinos. A IA acompanha seus dados no dia a dia e mostra quando é hora de ajustar o plano, para ele evoluir com você.',
   },
   {
     question: 'Funciona para quem está começando?',
     answer:
-      'Sim. O plano parte do seu nível atual, seja nos primeiros quilômetros ou buscando recorde na maratona.',
+      'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você.',
   },
   {
     question: 'Posso usar sem pagar?',
     answer:
-      'Sim. O plano gratuito tem plano de treino e conversa no WhatsApp, com limite diário de RunPoints.',
+      'Sim. O plano gratuito inclui treinos do Método Runmind e conversa no WhatsApp, com limite diário de RunPoints.',
   },
   {
     question: 'O que são RunPoints?',
