@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { label: 'Como funciona', href: '#how' },
   { label: 'Planos', href: '#plans' },
   { label: 'Dúvidas', href: '#faq' },
+  { label: 'Quem somos', href: '#about' },
 ]
 
 export function LandingHeader({ onOpenLogin, onOpenWaitlist }: LandingHeaderProps) {
