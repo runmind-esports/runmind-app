@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { MessageSquare, BarChart3, Dumbbell, CalendarDays, Flag, Settings, X } from 'lucide-react'
+import { MessageSquare, CalendarDays, Flag, Settings, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { SidebarContent } from './SidebarContent'
@@ -81,20 +81,6 @@ export function Sidebar({
       href: '/chat',
       icon: <MessageSquare className="h-5 w-5" />,
       isActive: pathname === '/chat',
-    },
-    {
-      id: 'progress',
-      label: 'Progresso',
-      href: '/training',
-      icon: <BarChart3 className="h-5 w-5" />,
-      isActive: pathname === '/training',
-    },
-    {
-      id: 'activities',
-      label: 'Atividades',
-      href: '/training/history',
-      icon: <Dumbbell className="h-5 w-5" />,
-      isActive: pathname?.startsWith('/training/history'),
     },
     {
       id: 'group',
