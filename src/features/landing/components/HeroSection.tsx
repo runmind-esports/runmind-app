@@ -6,7 +6,7 @@ interface HeroSectionProps {
   onOpenWaitlist: () => void
 }
 
-const TITLE_LINES = ['Treinador real.', 'Assistente ao', 'seu lado, 24/7.']
+const TITLE_LINES = ['Treinador real.', 'Assistente', 'inteligente 24/7.']
 const LANE = 'border-t-[5px] border-track-line px-5 lg:pl-[19%] lg:pr-10'
 
 export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
@@ -24,7 +24,7 @@ export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
       />
 
       <div className="relative flex flex-col justify-center bg-track lg:w-[48%] lg:[clip-path:polygon(15%_0,100%_0,100%_100%,0_100%)]">
-        <h1 className="font-condensed text-[clamp(56px,16vw,96px)] font-bold leading-none tracking-[-0.01em] lg:text-[clamp(70px,7.3vw,108px)]">
+        <h1 className="font-condensed text-[clamp(56px,16vw,96px)] font-bold leading-none tracking-[-0.01em] lg:text-[clamp(62px,6.5vw,96px)]">
           {TITLE_LINES.map((line) => (
             <span key={line} className={`block whitespace-nowrap pb-2.5 pt-1.5 lg:pr-0 ${LANE}`}>
               {line}{' '}
