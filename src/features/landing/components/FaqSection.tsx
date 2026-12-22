@@ -17,6 +17,11 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
       'Sim. O plano gratuito tem plano de treino e conversa no WhatsApp, com limite diário de RunPoints.',
   },
   {
+    question: 'O que são RunPoints?',
+    answer:
+      'RunPoints são seu crédito diário de conversa com o treinador no WhatsApp. Cada mensagem e cada anexo (foto, áudio, print) consomem RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. No plano gratuito você tem 20 RunPoints e 2 anexos por dia; os planos Pro têm limites maiores.',
+  },
+  {
     question: 'Meus dados ficam seguros?',
     answer: (
       <>
