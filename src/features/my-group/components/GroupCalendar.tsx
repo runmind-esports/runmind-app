@@ -5,34 +5,10 @@ import { AlertTriangle, Check, Loader2, SkipForward } from 'lucide-react'
 import { useReportSinal } from '@/features/triage'
 import type { DiaTreino, SemanaTreino } from '../types/myGroup.types'
 import { DOW, typeMeta } from '../utils/workoutType'
+import { findCurrentWeek, findTodayDayIndex, todayISODate } from '../utils/currentWeek'
 
 interface GroupCalendarProps {
   semanas: SemanaTreino[]
-}
-
-function todayISODate(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-// The plan carries every week, but the corredor should only ever see the
-// one they're currently in — never the full multi-week plan at once. If
-// today falls between plan weeks (e.g. the plan hasn't caught up yet),
-// this falls forward to the next upcoming week, and finally to the last
-// week if the whole plan is already in the past.
-function findCurrentWeek(ordered: SemanaTreino[]): SemanaTreino | undefined {
-  const today = todayISODate()
-  for (const semana of ordered) {
-    const lastDated = [...semana.dias].reverse().find((d) => d.data)
-    if (lastDated?.data && lastDated.data >= today) return semana
-  }
-  return ordered[ordered.length - 1]
-}
-
-function findTodayDayIndex(dias: DiaTreino[]): number {
-  const today = todayISODate()
-  const idx = dias.findIndex((d) => d.data === today)
-  return idx >= 0 ? idx : 0
 }
 
 function isToday(d: DiaTreino): boolean {
@@ -40,12 +16,14 @@ function isToday(d: DiaTreino): boolean {
 }
 
 export function GroupCalendar({ semanas }: GroupCalendarProps) {
-  const ordered = [...semanas].sort((a, b) => a.numero - b.numero)
-  const semana = findCurrentWeek(ordered)
+  const semana = findCurrentWeek(semanas)
   const dias = semana?.dias ?? []
   const concluidos = dias.filter((d) => d.concluido).length
 
-  const [dayIndex, setDayIndex] = useState<number | null>(() => findTodayDayIndex(dias))
+  const [dayIndex, setDayIndex] = useState<number | null>(() => {
+    const idx = findTodayDayIndex(dias)
+    return idx >= 0 ? idx : 0
+  })
   const [panelOpen, setPanelOpen] = useState(false)
   const [note, setNote] = useState('')
   const [justReportedKey, setJustReportedKey] = useState<string | null>(null)
