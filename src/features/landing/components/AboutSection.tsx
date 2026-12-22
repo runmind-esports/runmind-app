@@ -1,4 +1,4 @@
-// TODO(marcos): replace the placeholder bios with the approved texts before going live.
+// TODO(marcos): Marcos's photo pending (original file); confirm surname to show.
 // The head coach card still needs the confirmed CREF number.
 // Photos go in public/images/team/ (square JPG, at least 400x400); set `photo` once the file exists.
 const TEAM: { name: string; role: string; instagram: string; bio: string; photo?: string }[] = [
@@ -6,19 +6,21 @@ const TEAM: { name: string; role: string; instagram: string; bio: string; photo?
     name: 'Marcos',
     role: 'Cofundador · Estratégia e produto',
     instagram: 'runmarcos',
-    bio: '[Texto provisório: bio do Instagram do Marcos]',
+    bio: 'De Olinda para o mundo, hoje em São Paulo. Soma 20 ultramaratonas no currículo, 10 delas com troféu.',
   },
   {
     name: 'Douglas',
     role: 'Cofundador · Tecnologia',
     instagram: 'douglas_0.0.0',
-    bio: '[Texto provisório: bio do Instagram do Douglas]',
+    bio: 'Nordestino, desenvolvedor e capoeirista de Angola. É quem constrói a tecnologia da Runmind.',
+    photo: '/images/team/douglas.jpg',
   },
   {
-    name: 'Joelson',
+    name: 'Joelso Cordeiro',
     role: 'Head coach · CREF [nº a confirmar]',
-    instagram: 'joelson.to2',
-    bio: '[Texto provisório: bio do Instagram do Joelson]',
+    instagram: 'joelso.to2',
+    bio: 'Treinador de corrida e ultramaratonista de montanha. Transforma corredores comuns em atletas extraordinários.',
+    photo: '/images/team/joelso.jpg',
   },
 ]
 
@@ -36,7 +38,6 @@ export function AboutSection() {
                 alt={`Foto de ${person.name}`}
                 width={96}
                 height={96}
-                loading="lazy"
                 className="h-24 w-24 rounded-full object-cover"
               />
             ) : (
