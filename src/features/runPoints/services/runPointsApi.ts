@@ -1,4 +1,4 @@
-import { chatApiClient, backofficeApiClient } from '@/shared/lib/apiClient'
+import { chatApiClient } from '@/shared/lib/apiClient'
 import { RunPointsStatus, RunPointsHistoryDay } from '../types/runPoints.types'
 
 interface ManaStatusResponse {
@@ -10,8 +10,8 @@ interface ManaStatusResponse {
   tier: string
 }
 
-interface DailyTrendResponse {
-  days: { date: string; mana_cost: number }[]
+interface ManaHistoryResponse {
+  days: { date: string; manaCost: number }[]
 }
 
 const DAY_LABELS: Record<number, string> = {
@@ -32,15 +32,18 @@ export const runPointsApi = {
     }
   },
 
+  // The caller's own daily mana usage — never company-wide totals (that
+  // used to be the bug: this previously hit backoffice's admin-only
+  // analytics endpoint, with no per-user scoping at all).
   async getHistory(): Promise<RunPointsHistoryDay[]> {
-    const response = await backofficeApiClient.get<DailyTrendResponse>('/api/v1/mana/analytics/daily', {
-      params: { period: '7d' },
+    const response = await chatApiClient.get<ManaHistoryResponse>('/api/v1/mana/history', {
+      params: { days: 7 },
     })
     return response.data.days.map((d) => {
-      const date = new Date(d.date)
+      const date = new Date(d.date + 'T00:00:00Z')
       return {
         day: DAY_LABELS[date.getUTCDay()] || d.date,
-        used: d.mana_cost,
+        used: d.manaCost,
       }
     })
   },
