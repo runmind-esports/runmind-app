@@ -1,4 +1,3 @@
-// The head coach card still needs the confirmed CREF number.
 // Photos go in public/images/team/ (square JPG, at least 400x400); set `photo` once the file exists.
 const TEAM: { name: string; role: string; instagram: string; bio: string; photo?: string }[] = [
   {
@@ -17,7 +16,7 @@ const TEAM: { name: string; role: string; instagram: string; bio: string; photo?
   },
   {
     name: 'Joelso Cordeiro',
-    role: 'Head coach · CREF [nº a confirmar]',
+    role: 'Head coach · CREF 03012-G/SC',
     instagram: 'joelso.to2',
     bio: 'Treinador de corrida e ultramaratonista de montanha. Transforma corredores comuns em atletas extraordinários.',
     photo: '/images/team/joelso.jpg',
