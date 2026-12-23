@@ -14,6 +14,13 @@ const toLocalMessage = (apiMessage: ApiMessage): Message => ({
     ? parseResponseContent(apiMessage.content)
     : apiMessage.content,
   createdAt: new Date(apiMessage.created_at),
+  attachments: apiMessage.attachments
+    ?.filter((a) => !!a.imageUrl)
+    .map((a) => ({
+      id: a.id,
+      url: a.imageUrl!,
+      type: 'image' as const,
+    })),
 })
 
 // Parse API response content (may be JSON with blocks or plain text)

@@ -1,11 +1,22 @@
 import { chatApiClient } from '@/shared/lib/apiClient'
 
 // API Response Types
+export interface ApiAttachment {
+  id: string
+  fileName: string
+  fileSize: number
+  mimeType: string
+  visionAnalysis?: string
+  imageUrl?: string
+  createdAt: string
+}
+
 export interface ApiMessage {
   id: string
   content: string
   role: 'user' | 'assistant'
   created_at: string
+  attachments?: ApiAttachment[]
 }
 
 export interface ApiConversation {
