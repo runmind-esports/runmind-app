@@ -56,10 +56,11 @@ export function useImageAttachments(): UseImageAttachmentsReturn {
   }, [])
 
   const clearAttachments = useCallback(() => {
-    setAttachments((prev) => {
-      prev.forEach((a) => URL.revokeObjectURL(a.previewUrl))
-      return []
-    })
+    // Don't revoke the object URLs here: the message that was just sent
+    // still references them as its preview image, and revoking would break
+    // that render. The browser frees blob URLs on its own when the tab
+    // closes or reloads.
+    setAttachments([])
   }, [])
 
   const clearErrors = useCallback(() => {

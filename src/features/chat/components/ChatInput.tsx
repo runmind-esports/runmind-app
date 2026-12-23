@@ -70,8 +70,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         <div className="rounded-input bg-background-secondary px-3 py-1.5">
           {/* Image previews inside input container */}
           {hasAttachments && (
-            <div className="mb-2 flex flex-col items-center gap-1">
-              <div className="flex flex-wrap justify-center gap-1.5">
+            <div className="mb-2 flex flex-col items-start gap-1">
+              <div className="flex flex-wrap justify-start gap-1.5">
                 {attachments.map((attachment) => (
                   <ImagePreview
                     key={attachment.id}
