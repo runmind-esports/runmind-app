@@ -13,7 +13,7 @@ export function PlansSection({ onOpenWaitlist }: PlansSectionProps) {
             Comece de graça
           </h2>
           <p className="max-w-[560px] font-medium">
-            20 RunPoints e 2 anexos por dia, sem custo. RunPoints são seu crédito diário de conversa no WhatsApp — eles voltam todo dia.
+            20 RunPoints e 2 anexos por dia, sem custo. RunPoints são créditos diários de conversa no WhatsApp — eles voltam todo dia.
           </p>
         </div>
         <button
