@@ -8,4 +8,4 @@ export { runPointsApi } from './services/runPointsApi'
 export { useRunPointsStatus } from './hooks/useRunPointsStatus'
 
 // Types
-export type { RunPointsStatus, RunPointsHistoryDay } from './types/runPoints.types'
+export type { RunPointsStatus } from './types/runPoints.types'
