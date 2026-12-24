@@ -12,7 +12,7 @@ import { ConsumptionSection } from '@/features/runPoints/components/ConsumptionS
 import { useUserTier } from '@/features/subscription'
 import { WhatsAppCTA } from '@/features/whatsapp-cta'
 import { WhatsAppDeviceSection } from '@/features/whatsapp-device'
-import { DeleteAccountSection } from '@/features/account'
+import { AccountSection, DeleteAccountSection } from '@/features/account'
 
 const TABS = [
   { id: 'integrations', label: 'Integrações', icon: Link2 },
@@ -187,7 +187,12 @@ function SettingsContent() {
             {activeTab === 'plans' && <PlansSection />}
             {activeTab === 'consumption' && <ConsumptionSection />}
             {activeTab === 'install' && <InstallAppSection />}
-            {activeTab === 'account' && <DeleteAccountSection />}
+            {activeTab === 'account' && (
+              <>
+                <AccountSection />
+                <DeleteAccountSection />
+              </>
+            )}
           </main>
         </div>
       </div>

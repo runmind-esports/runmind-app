@@ -1,4 +1,5 @@
 // Components
+export { AccountSection } from './components/AccountSection'
 export { DeleteAccountSection } from './components/DeleteAccountSection'
 export { DeleteAccountModal } from './components/DeleteAccountModal'
 

@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { AlertTriangle, LogOut } from 'lucide-react'
-import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useDeleteAccount } from '../hooks/useDeleteAccount'
 import { DeleteAccountModal } from './DeleteAccountModal'
 
@@ -12,11 +10,15 @@ import { DeleteAccountModal } from './DeleteAccountModal'
  * deletion. Fulfills the in-app flow promised by
  * src/app/data-deletion/page.tsx ("Role até a aba Conta. Clique em
  * Excluir minha conta e confirme.").
+ *
+ * Deliberately understated at rest (no red card, no warning icon) and
+ * rendered well below AccountSection, separated by its own top border
+ * -- the destructive weight belongs in DeleteAccountModal's
+ * confirmation step, not on a settings tab someone scrolls past daily.
  */
 export function DeleteAccountSection() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const searchParams = useSearchParams()
-  const { logout } = useAuth()
   const {
     email,
     deleteAccount,
@@ -50,53 +52,21 @@ export function DeleteAccountSection() {
   }
 
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="font-display font-bold text-lg text-foreground mb-1">Sua conta</h2>
-        <p className="text-sm text-foreground-muted">
-          Gerencie dados pessoais da sua conta RunMind.
-        </p>
-      </div>
+    <section className="pt-8 mt-4 border-t border-border space-y-2">
+      <h3 className="font-display font-bold text-sm text-foreground-muted">
+        Excluir conta
+      </h3>
+      <p className="text-xs text-foreground-muted max-w-md">
+        Apaga permanentemente seu perfil, treinos, integrações e vínculo do WhatsApp, e
+        cancela sua assinatura. Essa ação não pode ser desfeita.
+      </p>
 
-      <div className="p-5 rounded-2xl border border-border space-y-3">
-        <div>
-          <h3 className="font-display font-bold text-sm text-foreground mb-1">Sessão</h3>
-          <p className="text-sm text-foreground-muted">
-            Sair da sua conta neste dispositivo.
-          </p>
-        </div>
-        <button
-          onClick={logout}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-background-tertiary text-foreground text-xs font-bold transition-colors hover:text-red-400 hover:bg-red-500/10"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          Sair
-        </button>
-      </div>
-
-      <div className="p-5 rounded-2xl border border-red-500/20 bg-red-500/5 space-y-4">
-        <div className="flex items-start gap-3">
-          <div className="shrink-0 w-9 h-9 rounded-full bg-red-500/10 flex items-center justify-center">
-            <AlertTriangle className="w-4.5 h-4.5 text-red-500" />
-          </div>
-          <div>
-            <h3 className="font-display font-bold text-sm text-foreground mb-1">
-              Excluir conta
-            </h3>
-            <p className="text-sm text-foreground-muted">
-              Apaga permanentemente seu perfil, treinos, integrações e vínculo do WhatsApp, e
-              cancela sua assinatura. Essa ação não pode ser desfeita.
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="w-full px-4 py-2.5 rounded-full bg-background-tertiary text-foreground-muted text-xs font-bold transition-all hover:text-red-500 hover:bg-red-500/10"
-        >
-          Excluir minha conta
-        </button>
-      </div>
+      <button
+        onClick={() => setIsModalOpen(true)}
+        className="px-4 py-2 rounded-full bg-background-tertiary text-foreground-muted text-xs font-bold transition-all hover:text-red-500 hover:bg-red-500/10"
+      >
+        Excluir minha conta
+      </button>
 
       <DeleteAccountModal
         isOpen={isModalOpen}
