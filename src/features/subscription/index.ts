@@ -1,3 +1,6 @@
+// Components
+export { PixCheckoutModal } from './components/PixCheckoutModal'
+
 // Services
 export { subscriptionApi } from './services/subscriptionApi'
 
@@ -14,4 +17,7 @@ export type {
   PortalResponse,
   PlansResponse,
   TierResponse,
+  PixChargeResponse,
+  PixChargeStatus,
+  PixChargeStatusResponse,
 } from './types/subscription.types'

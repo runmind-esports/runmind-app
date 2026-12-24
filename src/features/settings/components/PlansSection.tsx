@@ -1,8 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check, Zap, Loader2, ExternalLink } from 'lucide-react'
-import { useSubscription, useUserTier } from '@/features/subscription'
+import { Check, Zap, Loader2, ExternalLink, QrCode } from 'lucide-react'
+import { useSubscription, useUserTier, PixCheckoutModal } from '@/features/subscription'
 import type { BillingInterval, SubscriptionPlan } from '@/features/subscription'
 import { PromoCodeInput } from '@/features/promoCode'
 
@@ -51,8 +51,20 @@ const INTERVAL_DISPLAY: Record<string, string> = {
 const PRO_INTERVALS: BillingInterval[] = ['monthly', 'semestral', 'yearly']
 
 export function PlansSection() {
-  const { plans, isLoadingPlans, isCheckingOut, isOpeningPortal, error, checkout, openPortal } = useSubscription()
-  const { tier: userTier, interval: userInterval, expiresAt, customerId, isLoading: isLoadingTier } = useUserTier()
+  const {
+    plans,
+    isLoadingPlans,
+    isCheckingOut,
+    isOpeningPortal,
+    isCreatingPixCharge,
+    pixCharge,
+    error,
+    checkout,
+    checkoutPix,
+    clearPixCharge,
+    openPortal,
+  } = useSubscription()
+  const { tier: userTier, interval: userInterval, expiresAt, customerId, isLoading: isLoadingTier, invalidateTier } = useUserTier()
 
   const isLoading = isLoadingPlans || isLoadingTier
   const isBusy = isCheckingOut || isOpeningPortal
@@ -175,12 +187,22 @@ export function PlansSection() {
                   userTier={userTier}
                   userInterval={userInterval}
                   isBusy={isBusy}
+                  isCreatingPixCharge={isCreatingPixCharge}
                   onCheckout={handleCheckout}
+                  onCheckoutPix={checkoutPix}
                 />
               ))}
             </div>
           )}
         </>
+      )}
+
+      {pixCharge && (
+        <PixCheckoutModal
+          charge={pixCharge}
+          onClose={clearPixCharge}
+          onConfirmed={invalidateTier}
+        />
       )}
     </div>
   )
@@ -308,7 +330,9 @@ interface ProVariantCardProps {
   userTier: string
   userInterval: string | null
   isBusy: boolean
+  isCreatingPixCharge: boolean
   onCheckout: (planId: string) => void
+  onCheckoutPix: (planId: string) => void
 }
 
 function ProVariantCard({
@@ -318,7 +342,9 @@ function ProVariantCard({
   userTier,
   userInterval,
   isBusy,
+  isCreatingPixCharge,
   onCheckout,
+  onCheckoutPix,
 }: ProVariantCardProps) {
   const isCurrentVariant = userTier === 'pro' && userInterval === interval
   const highlighted = userTier === 'free' && interval === 'semestral'
@@ -339,6 +365,11 @@ function ProVariantCard({
   const handleClick = () => {
     if (!plan || isCurrentVariant) return
     onCheckout(plan.id)
+  }
+
+  const handlePixClick = () => {
+    if (!plan || isCurrentVariant) return
+    onCheckoutPix(plan.id)
   }
 
   if (!plan) {
@@ -426,6 +457,17 @@ function ProVariantCard({
         ) : null}
         {ctaLabel}
       </button>
+
+      {!isCurrentVariant && (
+        <button
+          onClick={handlePixClick}
+          disabled={isBusy}
+          className="w-full mt-2 px-4 py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors bg-background text-foreground-muted border border-border hover:text-foreground hover:bg-background-tertiary disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isCreatingPixCharge ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <QrCode className="w-3.5 h-3.5" />}
+          Pagar com Pix
+        </button>
+      )}
     </div>
   )
 }

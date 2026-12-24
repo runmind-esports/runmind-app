@@ -22,6 +22,18 @@ export interface PortalResponse {
   url: string
 }
 
+export interface PixChargeResponse {
+  txid: string
+  copiaECola: string
+  expiresAt: string
+}
+
+export type PixChargeStatus = 'pending' | 'confirmed' | 'expired'
+
+export interface PixChargeStatusResponse {
+  status: PixChargeStatus
+}
+
 export interface TierResponse {
   tier: string        // "free" | "pro" | "premium"
   status: string      // "active" | "canceled" | "past_due"

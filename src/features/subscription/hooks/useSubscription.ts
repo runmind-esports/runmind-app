@@ -3,11 +3,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { subscriptionApi } from '../services/subscriptionApi'
-import { SubscriptionPlan } from '../types/subscription.types'
+import { SubscriptionPlan, PixChargeResponse } from '../types/subscription.types'
 
 export function useSubscription() {
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [isOpeningPortal, setIsOpeningPortal] = useState(false)
+  const [isCreatingPixCharge, setIsCreatingPixCharge] = useState(false)
+  const [pixCharge, setPixCharge] = useState<PixChargeResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const { data: plansData, isLoading: isLoadingPlans } = useQuery({
@@ -32,6 +34,24 @@ export function useSubscription() {
     }
   }
 
+  // Opens a Pix charge for planId instead of redirecting -- the caller
+  // (PlansSection) renders pixCharge in a modal and polls its status.
+  const checkoutPix = async (planId: string) => {
+    setIsCreatingPixCharge(true)
+    setError(null)
+    try {
+      const charge = await subscriptionApi.checkoutPix(planId)
+      setPixCharge(charge)
+    } catch (err) {
+      console.error('Error creating pix charge:', err)
+      setError('Erro ao gerar cobrança Pix. Tente novamente.')
+    } finally {
+      setIsCreatingPixCharge(false)
+    }
+  }
+
+  const clearPixCharge = () => setPixCharge(null)
+
   const openPortal = async (customerId: string) => {
     setIsOpeningPortal(true)
     setError(null)
@@ -51,8 +71,12 @@ export function useSubscription() {
     isLoadingPlans,
     isCheckingOut,
     isOpeningPortal,
+    isCreatingPixCharge,
+    pixCharge,
     error,
     checkout,
+    checkoutPix,
+    clearPixCharge,
     openPortal,
   }
 }
