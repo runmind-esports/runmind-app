@@ -67,7 +67,7 @@ export function ActivityDetailScreen({ activityId }: ActivityDetailScreenProps) 
   }
 
   return (
-    <div className="mx-auto max-w-lg pb-8">
+    <div className="mx-auto max-w-lg lg:max-w-2xl pb-8">
       {/* Header */}
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-4 py-3">
         <button

@@ -58,7 +58,7 @@ export function WeekScreen() {
 
   if (isLoadingStatus) {
     return (
-      <div className="p-4 space-y-4 max-w-lg mx-auto">
+      <div className="p-4 space-y-4 max-w-lg lg:max-w-2xl mx-auto">
         <WeekSelector
           weekLabel={weekLabel}
           isCurrentWeek={isCurrentWeek}
@@ -72,14 +72,14 @@ export function WeekScreen() {
 
   if (!isConnected) {
     return (
-      <div className="p-4 space-y-4 max-w-lg mx-auto">
+      <div className="p-4 space-y-4 max-w-lg lg:max-w-2xl mx-auto">
         <StravaConnectCTA onConnect={() => router.push('/settings')} />
       </div>
     )
   }
 
   return (
-    <div className="p-4 space-y-4 max-w-lg mx-auto">
+    <div className="p-4 space-y-4 max-w-lg lg:max-w-2xl mx-auto">
       <WeekSelector
         weekLabel={weekLabel}
         isCurrentWeek={isCurrentWeek}

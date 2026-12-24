@@ -88,7 +88,7 @@ export function HistoryScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 p-4">
+    <div className="mx-auto max-w-lg lg:max-w-2xl space-y-4 p-4">
       <ActivityFilters
         typeFilter={typeFilter}
         periodFilter={periodFilter}

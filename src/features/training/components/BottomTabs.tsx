@@ -28,7 +28,7 @@ export function TrainingTabs() {
 
   return (
     <div className="shrink-0 border-b border-border px-4">
-      <div className="flex gap-1 max-w-lg mx-auto">
+      <div className="flex gap-1 max-w-lg lg:max-w-2xl mx-auto">
         {tabs.map((tab) => {
           const active = isTabActive(tab.href, pathname)
 

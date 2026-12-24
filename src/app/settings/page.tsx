@@ -178,20 +178,26 @@ function SettingsContent() {
             </h2>
           </div>
           <main className="flex-1 overflow-y-auto px-5 py-6 md:px-8">
+            {/* Capped to a readable column on desktop for every tab except
+                Planos: its plan-comparison grid is the one piece that
+                genuinely needs the full content width to not look cramped
+                (see the max-w-sm already on its single-plan upgrade card,
+                and the max-w-2xl added directly to its "Seu plano" ribbon
+                for everything else on that tab). */}
             {activeTab === 'integrations' && (
-              <div className="space-y-8">
+              <div className="max-w-2xl space-y-8">
                 <WhatsAppDeviceSection />
                 <IntegrationsSection />
               </div>
             )}
             {activeTab === 'plans' && <PlansSection />}
-            {activeTab === 'consumption' && <ConsumptionSection />}
-            {activeTab === 'install' && <InstallAppSection />}
+            {activeTab === 'consumption' && <div className="max-w-2xl"><ConsumptionSection /></div>}
+            {activeTab === 'install' && <div className="max-w-2xl"><InstallAppSection /></div>}
             {activeTab === 'account' && (
-              <>
+              <div className="max-w-2xl">
                 <AccountSection />
                 <DeleteAccountSection />
-              </>
+              </div>
             )}
           </main>
         </div>

@@ -93,7 +93,7 @@ export function PlansSection() {
 
   return (
     <div className="space-y-6">
-      <div className="p-5 rounded-2xl border border-border">
+      <div className="max-w-2xl p-5 rounded-2xl border border-border">
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-xs text-foreground-muted mb-1">Seu plano</p>
