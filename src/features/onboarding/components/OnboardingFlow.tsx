@@ -10,6 +10,7 @@ import { onboardingApi } from '../services/onboardingApi'
 import { getTranslations } from '../i18n/translations'
 import { WelcomeStep } from './WelcomeStep'
 import { QuestionStep, QUESTIONS } from './QuestionStep'
+import { IntegrationsStep } from './IntegrationsStep'
 import { ProgressBar } from './ProgressBar'
 import { OnboardingNavigation } from './OnboardingNavigation'
 import { AhaMomentScreen } from './AhaMomentScreen'
@@ -135,6 +136,12 @@ export function OnboardingFlow() {
           >
             {currentStep === 0 ? (
               <WelcomeStep name={userName} onConfirm={confirmName} />
+            ) : QUESTIONS[currentStep - 1].key === 'integrations' ? (
+              <IntegrationsStep
+                questionIndex={currentStep - 1}
+                value={(answers.integrations as string[] | undefined) ?? []}
+                onChange={(v) => setAnswer('integrations', v)}
+              />
             ) : (
               <QuestionStep
                 questionIndex={currentStep - 1}

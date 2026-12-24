@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
 
 interface QuestionConfig {
   key: string
-  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'multi-select' | 'yes-no-with-details'
+  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'multi-select' | 'yes-no-with-details' | 'integrations'
   optionKeys?: string[]
 }
 
@@ -35,6 +35,10 @@ export const QUESTIONS: QuestionConfig[] = [
   { key: 'otherActivities', type: 'multi-select', optionKeys: ['cycling', 'swimming', 'gym', 'functional', 'yogaPilates', 'walking', 'trail', 'capoeira', 'soccer', 'other'] },
   { key: 'injury', type: 'yes-no-with-details' },
   { key: 'strength', type: 'yes-no' },
+  // Rendered by IntegrationsStep, not this generic component — OnboardingFlow
+  // branches on this key before reaching <QuestionStep>. Still listed here
+  // so the shared questionIndex→key lookup (QUESTIONS[currentStep-1]) works.
+  { key: 'integrations', type: 'integrations' },
   { key: 'teste3km', type: 'time-input' },
 ]
 

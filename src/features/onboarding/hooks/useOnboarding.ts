@@ -6,10 +6,13 @@ import { tokenStorage } from '@/shared/lib/apiClient'
 import { onboardingApi } from '../services/onboardingApi'
 import type { SaveProfileRequest } from '../types/onboarding.types'
 import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
+import { useStrava } from '@/features/strava/hooks/useStrava'
+import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 
 // teste3km is deliberately last: it's the one answer that actually gates
 // plan generation (ClassifyUseCase needs it), so it should be the final
-// commitment before submit rather than buried mid-flow.
+// commitment before submit rather than buried mid-flow. integrations sits
+// right before it — an optional "connect now" option, not its own screen.
 const QUESTION_KEYS = [
   'goal',
   'fitness',
@@ -19,6 +22,7 @@ const QUESTION_KEYS = [
   'otherActivities',
   'injury',
   'strength',
+  'integrations',
   'teste3km',
 ] as const
 
@@ -105,6 +109,8 @@ export function useOnboarding() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [showSuccess, setShowSuccess] = useState(false)
+  const strava = useStrava()
+  const garmin = useGarmin()
 
   const totalQuestions = QUESTION_KEYS.length
   const isLastQuestion = currentStep === totalQuestions
@@ -116,9 +122,10 @@ export function useOnboarding() {
     const questionKey = QUESTION_KEYS[currentStep - 1]
     const answer = answers[questionKey]
 
-    if (questionKey === 'otherActivities') {
-      // Multi-select: zero selections is a valid answer ("nenhuma")
-      return Array.isArray(answer)
+    if (questionKey === 'otherActivities' || questionKey === 'integrations') {
+      // Multi-select, both optional: zero selections is a valid answer
+      // ("nenhuma" / "conecto depois").
+      return true
     }
 
     if (answer === null || answer === undefined) return false
@@ -155,6 +162,25 @@ export function useOnboarding() {
       const result = await submitProfile()
       if (!result) return
 
+      // The integrations question only records intent (which app the
+      // person wants connected) — it never redirects by itself, so
+      // nothing is lost mid-wizard. Now that the whole profile is saved,
+      // act on it: connecting is a full-page OAuth redirect, so at most
+      // one fires here (the rest stay reachable from Settings/my-group
+      // afterward, same "one at a time" tradeoff as the my-group retry
+      // flow). Already-connected selections are a no-op by construction.
+      const selectedIntegrations = Array.isArray(answers.integrations)
+        ? (answers.integrations as string[])
+        : []
+      if (selectedIntegrations.includes('strava') && !strava.isConnected) {
+        strava.connect()
+        return
+      }
+      if (selectedIntegrations.includes('garmin') && !garmin.isConnected) {
+        garmin.connect()
+        return
+      }
+
       // teste3km is the last question and the only one that actually gates
       // plan generation (ClassifyUseCase needs a real time to resolve a
       // group). Skipped it ("Ainda não fiz o teste" sets it to 0)? There's
@@ -171,7 +197,7 @@ export function useOnboarding() {
     }
     setDirection('forward')
     setCurrentStep((prev) => Math.min(prev + 1, totalQuestions))
-  }, [answers.teste3km, currentStep, router, submitProfile, totalQuestions])
+  }, [answers, currentStep, garmin, router, strava, submitProfile, totalQuestions])
 
   const goBack = useCallback(() => {
     if (currentStep === 0) return

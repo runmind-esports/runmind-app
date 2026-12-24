@@ -45,7 +45,7 @@ function TimeUnitInput({
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value === '' ? null : clamp(Number(e.target.value), 0, max))}
         placeholder="00"
-        className="w-[72px] rounded-2xl bg-background-tertiary border border-border px-2 py-3 text-[28px] font-display font-bold text-center text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-accent transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-[72px] rounded-2xl bg-background-tertiary px-2 py-3 text-[28px] font-display font-bold text-center text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-accent transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
       <button
         type="button"
@@ -79,7 +79,7 @@ function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
 
   if (step === 'banner') {
     return (
-      <div className="bg-background-secondary border border-border rounded-2xl p-5 text-center">
+      <div className="bg-background-secondary rounded-2xl p-5 text-center">
         <Timer className="h-8 w-8 mx-auto mb-3 text-accent" />
         <p className="text-sm font-bold text-foreground mb-1">Complete o teste de 3km</p>
         <p className="text-sm text-foreground-muted max-w-xs mx-auto mb-4">
@@ -96,7 +96,7 @@ function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
   }
 
   return (
-    <div className="bg-background-secondary border border-border rounded-2xl p-5">
+    <div className="bg-background-secondary rounded-2xl p-5">
       <p className="text-sm font-bold text-foreground mb-1 text-center">Qual foi o seu tempo no teste de 3km?</p>
       <p className="text-xs text-foreground-muted text-center mb-5">
         Precisa ser um teste recente — corra 3km no seu ritmo mais forte possível.
@@ -149,7 +149,7 @@ export function MyGroupScreen() {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <header className="flex h-14 shrink-0 items-center border-b border-border bg-background px-4">
+      <header className="flex h-14 shrink-0 items-center bg-background px-4">
         <button
           onClick={() => router.push('/chat')}
           className="flex min-h-[44px] min-w-[44px] items-center justify-center text-foreground-muted hover:text-foreground"
@@ -181,7 +181,7 @@ export function MyGroupScreen() {
             <MissingTeste3km onClassified={() => setJustClassified(true)} />
           ) : (
             <div className="space-y-5">
-              <div className="bg-background-secondary border border-border rounded-2xl p-5">
+              <div className="bg-background-secondary rounded-2xl p-5">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-1">
                   Seu grupo
                 </p>
@@ -194,7 +194,7 @@ export function MyGroupScreen() {
                 myGroup.grupo.planoDias && myGroup.grupo.planoDias.length > 0 ? (
                   <GroupCalendar semanas={myGroup.grupo.planoDias} />
                 ) : (
-                  <div className="bg-background-secondary border border-border rounded-2xl p-5">
+                  <div className="bg-background-secondary rounded-2xl p-5">
                     <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-3">
                       Plano de treino
                     </p>
@@ -202,7 +202,7 @@ export function MyGroupScreen() {
                   </div>
                 )
               ) : (
-                <div className="bg-background-secondary border border-border rounded-2xl p-5">
+                <div className="bg-background-secondary rounded-2xl p-5">
                   <p className="text-sm text-foreground-muted">
                     A Kili ainda está preparando o plano do seu grupo. Volte em breve.
                   </p>
