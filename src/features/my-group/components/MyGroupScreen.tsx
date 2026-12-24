@@ -1,9 +1,64 @@
 'use client'
 
-import { ArrowLeft, Loader2, Users } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, ChevronDown, ChevronUp, Loader2, Timer } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMyGroup } from '../hooks/useMyGroup'
+import { useRetryTeste3km } from '../hooks/useRetryTeste3km'
 import { GroupCalendar } from './GroupCalendar'
+import { AhaMomentScreen } from '@/features/onboarding'
+
+function clamp(v: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, v))
+}
+
+// A light/dark-aware time input for this screen's own theme tokens —
+// deliberately not onboarding's <TimeInput>, which hardcodes the
+// onboarding flow's always-dark --ob-* vars and would render broken
+// here (those vars are only defined inside OnboardingFlow/
+// AhaMomentScreen's own ONBOARDING_THEME wrapper, not on this page).
+function TimeUnitInput({
+  value,
+  label,
+  onChange,
+  max,
+}: {
+  value: number | null
+  label: string
+  onChange: (v: number | null) => void
+  max: number
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => onChange(clamp((value ?? 0) + 1, 0, max))}
+        className="text-foreground-muted hover:text-accent transition-colors"
+        aria-label={`Aumentar ${label}`}
+      >
+        <ChevronUp size={18} />
+      </button>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value === '' ? null : clamp(Number(e.target.value), 0, max))}
+        placeholder="00"
+        className="w-[72px] rounded-2xl bg-background-tertiary border border-border px-2 py-3 text-[28px] font-display font-bold text-center text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-accent transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+      />
+      <button
+        type="button"
+        onClick={() => onChange(clamp((value ?? 0) - 1, 0, max))}
+        className="text-foreground-muted hover:text-accent transition-colors"
+        aria-label={`Diminuir ${label}`}
+      >
+        <ChevronDown size={18} />
+      </button>
+      <span className="text-[10px] font-semibold text-foreground-muted uppercase tracking-wide">{label}</span>
+    </div>
+  )
+}
 
 const NIVEL_LABELS: Record<string, string> = {
   inicio: 'Início',
@@ -11,9 +66,86 @@ const NIVEL_LABELS: Record<string, string> = {
   estruturado: 'Estruturado',
 }
 
+// Skipped the 3km test during onboarding ("Ainda não fiz o teste")? No
+// classification ever ran, so useMyGroup resolves null forever until this
+// retry flow supplies the one missing input. Two states here (the banner,
+// then the inline time input) — the aha-moment takeover on success is
+// owned by MyGroupScreen itself (see onClassified), not nested here, so
+// it can replace the whole screen instead of double-stacking headers.
+function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
+  const [step, setStep] = useState<'banner' | 'input'>('banner')
+  const [seconds, setSeconds] = useState<number | null>(null)
+  const { submit, isSubmitting, error } = useRetryTeste3km()
+
+  if (step === 'banner') {
+    return (
+      <div className="bg-background-secondary border border-border rounded-2xl p-5 text-center">
+        <Timer className="h-8 w-8 mx-auto mb-3 text-accent" />
+        <p className="text-sm font-bold text-foreground mb-1">Complete o teste de 3km</p>
+        <p className="text-sm text-foreground-muted max-w-xs mx-auto mb-4">
+          Esse resultado é o que gera o seu plano de treino — sem ele, seu grupo fica pendente.
+        </p>
+        <button
+          onClick={() => setStep('input')}
+          className="px-4 py-2.5 rounded-full bg-accent text-background text-sm font-bold hover:opacity-90 transition-all"
+        >
+          Completar teste de 3km
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-background-secondary border border-border rounded-2xl p-5">
+      <p className="text-sm font-bold text-foreground mb-1 text-center">Qual foi o seu tempo no teste de 3km?</p>
+      <p className="text-xs text-foreground-muted text-center mb-5">
+        Precisa ser um teste recente — corra 3km no seu ritmo mais forte possível.
+      </p>
+      <div className="flex items-center justify-center gap-3">
+        <TimeUnitInput
+          value={seconds ? Math.floor(seconds / 60) : null}
+          label="Minutos"
+          max={90}
+          onChange={(m) => setSeconds((m ?? 0) * 60 + (seconds ? seconds % 60 : 0))}
+        />
+        <span className="font-display font-bold text-3xl text-foreground-muted pb-5">:</span>
+        <TimeUnitInput
+          value={seconds ? seconds % 60 : null}
+          label="Segundos"
+          max={59}
+          onChange={(s) => setSeconds((seconds ? Math.floor(seconds / 60) : 0) * 60 + (s ?? 0))}
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => setStep('banner')}
+        className="block mx-auto mt-4 text-sm font-semibold underline underline-offset-2 text-foreground-muted hover:text-foreground transition-colors"
+      >
+        Cancelar
+      </button>
+      {error && <p className="text-sm text-red-400 text-center mt-4">{error}</p>}
+      <button
+        onClick={async () => {
+          if (!seconds) return
+          if (await submit(seconds)) onClassified()
+        }}
+        disabled={!seconds || isSubmitting}
+        className="w-full mt-5 px-4 py-2.5 rounded-full bg-accent text-background text-sm font-bold hover:opacity-90 transition-all disabled:opacity-50"
+      >
+        {isSubmitting ? 'Enviando...' : 'Enviar e gerar meu plano'}
+      </button>
+    </div>
+  )
+}
+
 export function MyGroupScreen() {
   const router = useRouter()
   const { myGroup, isLoading, isError, isFetching, refetch } = useMyGroup()
+  const [justClassified, setJustClassified] = useState(false)
+
+  if (justClassified) {
+    return <AhaMomentScreen returnTo="/group" />
+  }
 
   return (
     <div className="flex h-dvh flex-col bg-background">
@@ -46,13 +178,7 @@ export function MyGroupScreen() {
               </button>
             </div>
           ) : !myGroup ? (
-            <div className="text-center py-12">
-              <Users className="h-8 w-8 mx-auto mb-3 text-foreground-muted" />
-              <p className="text-sm text-foreground-muted max-w-xs mx-auto">
-                Você ainda não foi classificado em um grupo. Isso acontece automaticamente depois
-                que você completa seu perfil de corredor.
-              </p>
-            </div>
+            <MissingTeste3km onClassified={() => setJustClassified(true)} />
           ) : (
             <div className="space-y-5">
               <div className="bg-background-secondary border border-border rounded-2xl p-5">

@@ -1,39 +1,30 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import { tokenStorage } from '@/shared/lib/apiClient'
 import { onboardingApi } from '../services/onboardingApi'
 import type { SaveProfileRequest } from '../types/onboarding.types'
+import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
 
+// teste3km is deliberately last: it's the one answer that actually gates
+// plan generation (ClassifyUseCase needs it), so it should be the final
+// commitment before submit rather than buried mid-flow.
 const QUESTION_KEYS = [
   'goal',
   'fitness',
   'running',
   'raced',
-  'teste3km',
   'days',
   'otherActivities',
   'injury',
   'strength',
+  'teste3km',
 ] as const
 
 type AnswerValue = string | boolean | number | string[] | null
 type Answers = Record<string, AnswerValue>
 
-// Maps the onboarding goal question's stable answer key to the race
-// distance the Portal do Treinador's classification (FR2) groups
-// corredores by. Both the "run X" and "improve time at X" goal variants
-// share the same target distance.
-const GOAL_TO_DISTANCIA: Record<string, string> = {
-  run5k: '5km',
-  improve5k: '5km',
-  run10k: '10km',
-  improve10k: '10km',
-  run21k: '21km',
-  improve21k: '21km',
-  run42k: '42km',
-  improve42k: '42km',
-}
 
 function getInitialUserName(): string {
   const stored = tokenStorage.getUsername()
@@ -106,6 +97,7 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
 }
 
 export function useOnboarding() {
+  const router = useRouter()
   const [currentStep, setCurrentStep] = useState(0)
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward')
   const [answers, setAnswers] = useState<Answers>({})
@@ -161,14 +153,25 @@ export function useOnboarding() {
   const goNext = useCallback(async () => {
     if (currentStep === totalQuestions) {
       const result = await submitProfile()
-      if (result) {
+      if (!result) return
+
+      // teste3km is the last question and the only one that actually gates
+      // plan generation (ClassifyUseCase needs a real time to resolve a
+      // group). Skipped it ("Ainda não fiz o teste" sets it to 0)? There's
+      // no plan to build yet, so skip the aha-moment screen entirely and
+      // go straight to chat — the "complete seu teste" prompt in
+      // my-group picks this up later instead.
+      const hasTeste3km = typeof answers.teste3km === 'number' && answers.teste3km > 0
+      if (hasTeste3km) {
         setShowSuccess(true)
+      } else {
+        router.push('/chat')
       }
       return
     }
     setDirection('forward')
     setCurrentStep((prev) => Math.min(prev + 1, totalQuestions))
-  }, [currentStep, submitProfile, totalQuestions])
+  }, [answers.teste3km, currentStep, router, submitProfile, totalQuestions])
 
   const goBack = useCallback(() => {
     if (currentStep === 0) return

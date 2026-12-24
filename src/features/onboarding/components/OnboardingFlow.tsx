@@ -12,7 +12,7 @@ import { WelcomeStep } from './WelcomeStep'
 import { QuestionStep, QUESTIONS } from './QuestionStep'
 import { ProgressBar } from './ProgressBar'
 import { OnboardingNavigation } from './OnboardingNavigation'
-import { SuccessScreen } from './SuccessScreen'
+import { AhaMomentScreen } from './AhaMomentScreen'
 import { ONBOARDING_THEME } from '../theme'
 
 // Maps the landing page's `?objetivo=` link param (A1) to a `goal` answer
@@ -92,7 +92,7 @@ export function OnboardingFlow() {
   if (authLoading || !isAuthenticated || hasProfile === null || hasProfile === true) return null
 
   if (showSuccess) {
-    return <SuccessScreen />
+    return <AhaMomentScreen />
   }
 
   return (
@@ -142,10 +142,10 @@ export function OnboardingFlow() {
                 onChange={setAnswer}
                 conditionalValue={currentStep === 3 ? (answers.weeklyKm as string | null) : undefined}
                 onConditionalChange={currentStep === 3 ? (v) => setAnswer('weeklyKm', v) : undefined}
-                multiValue={currentStep === 7 ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
-                onMultiChange={currentStep === 7 ? (v) => setAnswer('otherActivities', v) : undefined}
-                detailsValue={currentStep === 8 ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
-                onDetailsChange={currentStep === 8 ? (v) => setAnswer('injuryDetails', v) : undefined}
+                multiValue={currentStep === 6 ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
+                onMultiChange={currentStep === 6 ? (v) => setAnswer('otherActivities', v) : undefined}
+                detailsValue={currentStep === 7 ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
+                onDetailsChange={currentStep === 7 ? (v) => setAnswer('injuryDetails', v) : undefined}
               />
             )}
           </div>

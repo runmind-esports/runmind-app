@@ -31,11 +31,11 @@ export const QUESTIONS: QuestionConfig[] = [
   { key: 'fitness', type: 'scale' },
   { key: 'running', type: 'yes-no-conditional', optionKeys: ['upTo5', 'upTo10', '11to20', '21to30', 'over30'] },
   { key: 'raced', type: 'yes-no' },
-  { key: 'teste3km', type: 'time-input' },
   { key: 'days', type: 'single-select', optionKeys: ['2days', '3days', '4days', '5plus'] },
   { key: 'otherActivities', type: 'multi-select', optionKeys: ['cycling', 'swimming', 'gym', 'functional', 'yogaPilates', 'walking', 'trail', 'capoeira', 'soccer', 'other'] },
   { key: 'injury', type: 'yes-no-with-details' },
   { key: 'strength', type: 'yes-no' },
+  { key: 'teste3km', type: 'time-input' },
 ]
 
 const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; size?: number }>> = {
