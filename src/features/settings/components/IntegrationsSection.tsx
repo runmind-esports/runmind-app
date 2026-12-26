@@ -107,6 +107,8 @@ export function IntegrationsSection() {
             isLoading={isGoogleLoading || isGoogleDisconnecting || isGoogleConnecting}
             onConnect={connectGoogle}
             onDisconnect={disconnectGoogle}
+            disabled={!isGoogleLoading && !isGoogleConnected}
+            disabledMessage="Aguardando aprovação do Google"
           />
         )}
 

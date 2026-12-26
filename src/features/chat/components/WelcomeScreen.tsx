@@ -13,10 +13,10 @@ interface WelcomeScreenProps {
 
 const suggestions = [
   'Que treino devo fazer hoje?',
-  'Mostra meus treinos da semana',
   'Como melhorar meu pace?',
   'Sinto uma dor, o que eu faço?',
-  'Posso adiantar o treino de amanhã?',
+  'Me indica um vídeo sobre técnica de corrida',
+  'Tem alguma notícia de corrida hoje?',
 ]
 
 export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
