@@ -107,11 +107,29 @@ export function WeekDayList({ dias, weekNumero }: WeekDayListProps) {
 
             {open && (
               <div className="mt-2.5 pl-[46px] pb-1">
-                {d.ajustadoMotivo && (
-                  <div className="mb-2 rounded-lg bg-[rgba(245,158,11,0.1)] px-3 py-2 text-[12px] leading-relaxed text-foreground">
-                    <span className="font-bold">Ajustado pela Kili: </span>
-                    {d.ajustadoMotivo}
+                {d.planejadoTipo ? (
+                  <div className="mb-2 rounded-lg bg-[rgba(245,158,11,0.1)] px-3 py-2 text-[12px] leading-relaxed text-foreground space-y-1">
+                    <p>
+                      <span className="font-bold">Planejado: </span>
+                      <span className="text-foreground-muted line-through">
+                        {d.planejadoTitulo}
+                        {d.planejadoKm ? ` · ${d.planejadoKm}` : ''}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="font-bold">Ajustado: </span>
+                      {d.titulo}
+                      {d.km ? ` · ${d.km}` : ''}
+                    </p>
+                    {d.ajustadoMotivo && <p className="text-foreground-muted">{d.ajustadoMotivo}</p>}
                   </div>
+                ) : (
+                  d.ajustadoMotivo && (
+                    <div className="mb-2 rounded-lg bg-[rgba(245,158,11,0.1)] px-3 py-2 text-[12px] leading-relaxed text-foreground">
+                      <span className="font-bold">Ajustado pela Kili: </span>
+                      {d.ajustadoMotivo}
+                    </div>
+                  )
                 )}
 
                 <p className="text-[13px] leading-relaxed text-foreground-muted">{d.descricao}</p>
