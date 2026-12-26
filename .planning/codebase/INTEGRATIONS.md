@@ -1,157 +1,123 @@
 # External Integrations
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-12-26
+
+This app (`runmind-app`) is a pure frontend: it has no database of its own and talks to everything — auth, activities, chat/AI, payments, admin — through sibling backend services over HTTP. Those backends (`runmid-api`, `cara-cracha`, `runmind-chat-agent`, backoffice) are separate repositories and out of scope for this document; only the client-side integration points inside this repo are described here.
+
+## HTTP Client Architecture
+
+All backend communication goes through five axios instances defined in `src/shared/lib/apiClient.ts`:
+
+| Client | Env Var | Backend | Auth header | 401 handling |
+|--------|---------|---------|--------------|---------------|
+| `apiClient` | `NEXT_PUBLIC_API_URL` | General API | Bearer JWT (`runmind_access_token`) | Refresh via `authApiClient.post('/api/auth/refresh')`, redirect to `/login` on failure |
+| `authApiClient` | `NEXT_PUBLIC_AUTH_API_URL` | Auth service ("cara-cracha") | Bearer JWT | N/A (used as the refresh endpoint itself) |
+| `runmidApiClient` | `NEXT_PUBLIC_RUNMID_API_URL` | Main RunMid backend (Strava/Garmin/Google Health/WhatsApp/subscriptions/promo codes/activities) | Bearer JWT | Same refresh flow, with a carve-out: `REAUTH_REQUIRED` error code (from `DELETE /api/v1/whatsapp/device`) skips refresh and rejects immediately — refreshed tokens never carry the `login_at` fresh-login claim this gate needs |
+| `chatApiClient` | `NEXT_PUBLIC_CHAT_API_URL` | Chat/AI agent service | Bearer JWT | No auto-redirect; auth state managed by `useAuth` hook instead |
+| `backofficeApiClient` | `NEXT_PUBLIC_BACKOFFICE_API_URL` | Backoffice (mana analytics, configs) | Bearer JWT (same consumer token) | No auto-redirect |
+| `portalApiClient` | `NEXT_PUBLIC_RUNMID_API_URL` | Same RunMid backend, portal/admin routes | Bearer JWT, separate token key (`runmind_portal_access_token`) | On 401/403, clears portal token and redirects to `/portal/login` (no refresh flow — portal tokens are long-lived, 7 days) |
+
+Token storage (`tokenStorage` / `portalTokenStorage` in `apiClient.ts`) is `localStorage`-based and deliberately keeps the consumer identity space (`runmind_access_token`, `runmind_refresh_token`, `runmind_username`) and the portal/admin identity space (`runmind_portal_access_token`) non-overlapping, since portal accounts live in a completely different auth domain within `runmid-api`.
 
 ## APIs & External Services
 
-**Authentication Service (cara-cracha):**
-- Purpose: User registration, login, password reset, JWT token management
-- Client: `authApiClient` in `src/shared/lib/apiClient.ts`
-- Base URL env var: `NEXT_PUBLIC_AUTH_API_URL`
-- Production URL: `https://runmind-cara-cracha-620849332552.us-central1.run.app`
-- Endpoints consumed:
-  - `POST /api/auth/login` - User login (`src/features/auth/services/authApi.ts`)
-  - `POST /api/auth/register` - User registration
-  - `POST /api/auth/forgot-password` - Password reset request
-  - `POST /api/auth/reset-password` - Password reset with token
-  - `POST /api/auth/refresh` - Token refresh (used by all API client interceptors)
-- Auth: JWT Bearer tokens (access + refresh token pair)
+**Activity tracking:**
+- **Strava** - OAuth2 connection + direct browser-to-Strava API calls for activity data
+  - OAuth: `src/features/strava/utils/oauth.ts` builds the authorize URL (`https://www.strava.com/oauth/authorize`), scope `read,activity:read_all`, state stored in `localStorage` (`strava_oauth_state`) for CSRF validation
+  - Client ID: `NEXT_PUBLIC_STRAVA_CLIENT_ID`
+  - Token exchange: handled server-side by `runmid-api` (`GET /api/v1/strava/access-token`, `POST /api/v1/strava/token`) — this app never sees the Strava client secret
+  - Data fetch: `src/features/strava/services/stravaActivitiesApi.ts` calls `https://www.strava.com/api/v3` directly from the browser using a short-lived access token obtained from `runmid-api`
+  - Callback: `src/app/auth/strava/callback/page.tsx`
 
-**Chat/AI Agent Service:**
-- Purpose: AI running coach chat, conversation management, mana (rate limiting) system
-- Client: `chatApiClient` in `src/shared/lib/apiClient.ts`
-- Base URL env var: `NEXT_PUBLIC_CHAT_API_URL`
-- Production URL: `https://runmind-chat-agent-620849332552.us-central1.run.app`
-- Endpoints consumed (`src/features/chat/services/chatApi.ts`):
-  - `POST /api/v1/chat/message` - Send text message
-  - `POST /api/v1/chat/message/attachment` - Send message with single image (multipart/form-data)
-  - `POST /api/v1/chat/message/attachments` - Send message with multiple images (multipart/form-data)
-  - `POST /api/v1/chat/conversations/${id}/message` - Send message to specific conversation
-  - `GET /api/v1/chat/conversations/list` - List conversations (paginated)
-  - `GET /api/v1/chat/conversations/${id}` - Get conversation with messages
-  - `POST /api/v1/chat/conversations` - Create new conversation
-  - `PATCH /api/v1/chat/conversations/${id}/title` - Update conversation title
-  - `DELETE /api/v1/chat/conversations/${id}` - Delete conversation
-  - `GET /api/v1/mana/status` - Get mana/rate limit status
-- Auth: JWT Bearer token (auto-injected via interceptor)
+- **Garmin Connect** - OAuth2 + PKCE, used both to attach a device (ATTACH flow) and as a primary login method (LOGIN flow)
+  - OAuth: `src/features/garmin/utils/*.ts` builds the authorize URL (`https://connect.garmin.com/oauth2Confirm`) with SHA-256 PKCE `code_challenge`, state + verifier stored in `localStorage` (`garmin_oauth_state`, `garmin_code_verifier`)
+  - Client ID: `NEXT_PUBLIC_GARMIN_CLIENT_ID`
+  - Token exchange: `runmid-api` — `POST /api/v1/garmin/token` (attach, requires existing session) and `POST /api/v1/auth/garmin` (login, issues a fresh JWT pair)
+  - Service: `src/features/garmin/services/garminApi.ts` (status/disconnect also proxied through `runmid-api`)
+  - Callback route: `src/app/auth/garmin/`
 
-**RunMid Backend API:**
-- Purpose: Activities, Strava integration backend
-- Client: `runmidApiClient` in `src/shared/lib/apiClient.ts`
-- Base URL env var: `NEXT_PUBLIC_RUNMID_API_URL`
-- Production URL: `https://runmid-api-620849332552.us-central1.run.app`
-- Endpoints consumed (`src/features/strava/services/stravaApi.ts`):
-  - `POST /api/v1/strava/token` - Exchange Strava OAuth code for tokens
-  - `GET /api/v1/strava/access-token` - Get Strava connection status/token
-  - `DELETE /api/v1/strava/disconnect` - Disconnect Strava integration
-- Auth: JWT Bearer token (auto-injected via interceptor)
+- **Google Health** - OAuth2, server-brokered (no direct browser calls to Google)
+  - Flow: `src/features/google-health/services/googleHealthApi.ts` — app requests an auth URL from `runmid-api` (`GET /api/v1/googlehealth/auth-url`), redirects the user, then exchanges `code`/`state` via `POST /api/v1/googlehealth/token`
+  - Status/disconnect: `GET /api/v1/googlehealth/status`, `DELETE /api/v1/googlehealth/disconnect`
+  - Feature-flagged on: `GOOGLE_INTEGRATION_ENABLED` in `src/shared/config/featureFlags.ts`
+  - Callback route: `src/app/auth/google/`
 
-**General API:**
-- Client: `apiClient` in `src/shared/lib/apiClient.ts`
-- Base URL env var: `NEXT_PUBLIC_API_URL`
-- Auth: JWT Bearer token with automatic 401 refresh + retry queue
+**Messaging:**
+- **WhatsApp** (via Meta Business Platform, brokered entirely by `runmid-api`/`runmind-chat-agent`; no WhatsApp SDK in this repo)
+  - Device linking: `src/features/whatsapp-cta/services/whatsappCtaApi.ts` — `POST /api/v1/whatsapp/init-token`, then the app builds a `wa.me/{number}?text=runmid-init-{token}` deep link and renders it as a QR code (`src/features/whatsapp-cta/components/WhatsAppQR.tsx`, using `qrcode.react`). Chosen deliberately over the dormant OTP flow because "the production WABA isn't yet eligible for Meta Authentication-category templates" (see code comment in `src/features/whatsapp-device/services/whatsappDeviceApi.ts`).
+  - Device status/unlink: `src/features/whatsapp-device/services/whatsappDeviceApi.ts` — `GET /api/v1/whatsapp/device`, `DELETE /api/v1/whatsapp/device` (unlink gated by backend re-auth freshness — `401 REAUTH_REQUIRED` if the JWT wasn't minted by a real recent interactive login; handled by `useWhatsAppDevice` sending the user through a fresh OAuth login and retrying)
+  - Send-OTP/verify-OTP endpoints still exist on `runmid-api` but are no longer called from this app (dormant)
 
-## Third-Party OAuth
+**Authentication/Identity (primary login):**
+- **Google OAuth** - `src/features/auth/services/authApi.ts` — `getGoogleAuthUrl()` calls `GET /api/v1/auth/google` on `runmid-api`; the backend performs the actual OAuth exchange and returns `accessToken`/`refreshToken`/`userId`/`username` to the callback page, which stores them via `tokenStorage`
+- **Garmin login** - alternate primary-login path, see Garmin above (`POST /api/v1/auth/garmin`)
+- **Strava** - connect-only (not currently used as a primary login path in the code reviewed)
+- No password-based auth exists in this app — confirmed by code (no login/password form logic beyond OAuth flows) and by project history (RunMind has no password auth; Google/Strava/Garmin OAuth only)
+- JWTs are decoded client-side (`decodeJwtPayload` in `authApi.ts` and `portalAuthApi.ts`) to extract `sub`/`username`/`email`/`exp`/`role` — no signature verification happens client-side (expected, since the browser cannot hold the signing secret; verification is the backend's job)
 
-**Strava:**
-- OAuth 2.0 Authorization Code flow
-- Client ID env var: `NEXT_PUBLIC_STRAVA_CLIENT_ID` (value: `165299`)
-- OAuth authorize URL: `https://www.strava.com/oauth/authorize`
-- Scopes requested: `read,activity:read_all`
-- Redirect URI: `{origin}/auth/strava/callback`
-- CSRF protection: random state parameter stored in `localStorage` (`strava_oauth_state`)
-- Implementation files:
-  - `src/features/strava/utils/oauth.ts` - OAuth URL builder, state validation
-  - `src/features/strava/services/stravaApi.ts` - Token exchange via backend
-  - `src/features/strava/hooks/useStrava.ts` - React hook for Strava state
-  - `src/app/auth/strava/callback/page.tsx` - OAuth callback handler page
+**Payments/Subscriptions:**
+- Checkout/billing-portal/plan/tier endpoints proxied through `runmid-api` (`src/features/subscription/services/subscriptionApi.ts`): `GET /api/v1/subscription/plans`, `POST /api/v1/subscription/checkout`, `POST /api/v1/subscription/portal`, `GET /api/v1/subscriptions/user/me/tier`
+- The `checkout`/`portal` naming and shape strongly suggest a Stripe Checkout + Stripe Customer Portal integration on the backend, but no Stripe SDK, publishable key, or direct Stripe call exists in this repo — this app only ever talks to `runmid-api`
+- Promo codes: `src/features/promoCode/services/promoCodeApi.ts` — `POST /api/v1/promo-codes/validate`, `POST /api/v1/promo-codes/pending`
 
-**Garmin Connect IQ:**
-- Status: Planned but not yet implemented (UI shows "Em breve" / "Coming soon")
-- File: `src/features/settings/components/IntegrationsSection.tsx`
+**Admin/Internal:**
+- Portal (admin) login and session: `src/features/portal-auth/services/portalAuthApi.ts` — `POST /api/v1/portal/auth/login` against `runmid-api`, separate long-lived token, role extracted from JWT (`admin`/`trainer` etc. per `/portal` route groups)
+- Portal sub-features (`portal-accounts`, `portal-coaching`, `portal-events`, `portal-promo-codes`, `portal-trainer`, `portal-waitlist`) all go through `portalApiClient` against the same `runmid-api` backend — no separate admin backend
 
 ## Data Storage
 
 **Databases:**
-- None on frontend - All data persisted via backend APIs
-
-**Client-Side Storage (localStorage):**
-- `runmind_access_token` - JWT access token
-- `runmind_refresh_token` - JWT refresh token
-- `runmind_username` - Cached username
-- `strava_oauth_state` - Temporary OAuth CSRF state
-- Managed via `tokenStorage` in `src/shared/lib/apiClient.ts`
+- None directly - this is a frontend-only app with no ORM, no DB client, no direct database connection. All persistence lives in the backend services (`runmid-api`, `cara-cracha`, `runmind-chat-agent`).
 
 **File Storage:**
-- None - Images attached to chat are sent directly to chat API as multipart/form-data
+- Local filesystem only (static assets in `public/`) - no cloud storage SDK (S3/GCS/Cloudinary) detected in this repo
 
 **Caching:**
-- React Query in-memory cache for server state
-- Strava status cached for 5 minutes (`staleTime: 1000 * 60 * 5` in `src/features/strava/hooks/useStrava.ts`)
+- `@tanstack/react-query` in-memory client cache only (`staleTime: 60s`, see `src/shared/providers/QueryProvider.tsx`) - no server-side cache, no Redis
+
+**Client-side persistence:**
+- `localStorage` - JWT tokens (`runmind_access_token`, `runmind_refresh_token`, `runmind_username`, `runmind_portal_access_token`), theme preference (`runmind-theme`), OAuth state/PKCE values (`strava_oauth_state`, `garmin_oauth_state`, `garmin_code_verifier`), and pending-action flags (`WHATSAPP_PENDING_UNLINK_KEY`, `ACCOUNT_DELETE_PENDING_KEY`)
 
 ## Authentication & Identity
 
 **Auth Provider:**
-- Custom JWT-based auth via "cara-cracha" backend service
-- Implementation: Access token + refresh token pair stored in localStorage
-- Token format: Standard JWT with `sub`, `username`, `email`, `exp` claims
-- Profile extraction: Decoded from JWT payload client-side (no dedicated profile API call)
-- Token refresh: Automatic on 401 responses via axios interceptors on all API clients
-- Refresh queue: Concurrent 401s are queued and retried after single refresh (`src/shared/lib/apiClient.ts` lines 72-147)
-- Files:
-  - `src/shared/lib/apiClient.ts` - Token storage, interceptors, refresh logic
-  - `src/features/auth/services/authApi.ts` - Auth API functions
+- Custom - no Auth0/Clerk/Firebase Auth/NextAuth. Auth is fully custom-built against `runmid-api`/`cara-cracha`, using Google, Garmin, and Strava as identity sources and JWTs (access + refresh) as the session mechanism.
+- Two independent session spaces in this app: consumer (`tokenStorage`) and portal/admin (`portalTokenStorage`), never sharing storage keys.
 
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None detected - No Sentry, Datadog, or similar SDK
+- None - no Sentry, Bugsnag, or similar error-tracking SDK detected
 
 **Logs:**
-- `console.log` / `console.error` used directly (e.g., `src/app/auth/strava/callback/page.tsx`)
-- Google Cloud Logging via Cloud Build (`options.logging: CLOUD_LOGGING_ONLY` in `cloudbuild.yaml`)
+- `console.error` only, no structured logging library, no server-side log aggregation configured in this repo
+
+**Analytics:**
+- None detected - no Google Analytics, gtag, PostHog, Mixpanel, Amplitude, or Segment SDK found in `src/`
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- Google Cloud Run (us-central1, project: `runmind-483617`)
-- Service name: `runmind-app`
-- Publicly accessible (`--allow-unauthenticated`)
-- Production URL: `https://runmind-app-620849332552.us-central1.run.app`
+- Google Cloud Run, `us-central1`, project `runmind-483617`, service `runmind-app`
 
-**CI Pipeline:**
-- Google Cloud Build (`cloudbuild.yaml`)
-- Steps: Docker build -> Push to Artifact Registry -> Deploy to Cloud Run
-- Container registry: `us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/runmind-app`
-- Build args inject `NEXT_PUBLIC_*` env vars at build time
+**CI Pipeline — two intentionally coexisting, independent paths (confirmed in team memory as both legitimate, not a leftover/active pair):**
+1. `.github/workflows/deploy.yml` - GitHub Actions. Triggers on push to `main` (excluding `.planning/**`, `*.md`, `.claude/**`). Runs `npm run lint` as a gate, authenticates to GCP via `secrets.GCP_SA_KEY`, builds Docker image with 6 build-args (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AUTH_API_URL`, `NEXT_PUBLIC_RUNMID_API_URL`, `NEXT_PUBLIC_STRAVA_CLIENT_ID`, `NEXT_PUBLIC_CHAT_API_URL`, `NEXT_PUBLIC_BACKOFFICE_API_URL`), pushes to `gcr.io/runmind-483617/runmind-app`, deploys via `google-github-actions/deploy-cloudrun@v2`
+2. `cloudbuild.yaml` + `scripts/deploy.sh prod` - manual path. `scripts/deploy.sh` builds the Docker image locally (not via Cloud Build, changed recently for faster repeat deploys) and pushes/deploys via `gcloud run deploy` directly; `cloudbuild.yaml` is an alternate Cloud-Build-driven definition with 4 build-args. Neither path runs lint.
+- **Known discrepancy between the two paths** (flagged in team memory as a live bug, not an intended practice): `cloudbuild.yaml` bakes `NEXT_PUBLIC_STRAVA_CLIENT_ID=263776`; `scripts/deploy.sh` bakes `PROD_STRAVA_CLIENT_ID="165299"` — the two manual-path definitions disagree with each other on which Strava client ID is production. Independent of this: `scripts/deploy.sh`'s `PROD_AUTH_API_URL`/`PROD_CHAT_API_URL` point at `southamerica-east1`, while the GitHub Actions path and `cloudbuild.yaml` assume `us-central1` for those same services — worth verifying before trusting either manual script's URLs as current.
 
-**Local Deployment:**
-- `scripts/deploy.sh` - Supports `prod` (Cloud Run) and `local` (dev server) modes
-
-## Environment Configuration
-
-**Required env vars:**
-- `NEXT_PUBLIC_API_URL` - General API URL
-- `NEXT_PUBLIC_AUTH_API_URL` - Auth service (cara-cracha) URL
-- `NEXT_PUBLIC_RUNMID_API_URL` - RunMid backend URL
-- `NEXT_PUBLIC_CHAT_API_URL` - Chat agent service URL
-- `NEXT_PUBLIC_STRAVA_CLIENT_ID` - Strava OAuth client ID
-
-**Env files present:**
-- `.env.example` - Template
-- `.env.local` - Local development values
-- `.env.production` - Production values
-
-**Note:** All env vars are `NEXT_PUBLIC_` prefixed (client-side exposed). No server-side secrets are managed in this frontend app.
+**Environments:**
+- Production only - no staging/homologation Cloud Run service in either deploy path
 
 ## Webhooks & Callbacks
 
-**Incoming:**
-- `GET /auth/strava/callback` - Strava OAuth callback page (`src/app/auth/strava/callback/page.tsx`)
+**Incoming (browser-side OAuth redirect targets, not server webhooks):**
+- `/auth/strava/callback` - Strava OAuth redirect (`src/app/auth/strava/callback/page.tsx`)
+- `/auth/garmin/` - Garmin OAuth (PKCE) redirect
+- `/auth/google/` - Google OAuth redirect
 
 **Outgoing:**
-- None detected
+- None from this app directly - any true server-to-server webhooks (e.g. Stripe payment webhooks, WhatsApp Business webhooks) would terminate on the backend services, not on this frontend
 
 ---
 
-*Integration audit: 2026-04-22*
+*Integration audit: 2026-12-26*

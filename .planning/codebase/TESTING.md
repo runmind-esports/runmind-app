@@ -1,341 +1,86 @@
 # Testing Patterns
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-12-26
 
 ## Test Framework
 
 **Runner:**
-- No test framework is installed or configured
-- No Jest, Vitest, Playwright, or Cypress dependencies in `package.json`
-- No test configuration files detected (`jest.config.*`, `vitest.config.*`, `playwright.config.*`)
+- **None configured.** No Jest, Vitest, Playwright, Cypress, or Testing Library dependency exists in `package.json` (checked both `dependencies` and `devDependencies`).
+- No `jest.config.*`, `vitest.config.*`, or `playwright.config.*` file exists anywhere in the repository.
+- No `test`, `test:watch`, or `test:coverage` script exists in `package.json`. The only scripts are `dev`, `build`, `lint`, `start`.
 
 **Assertion Library:**
-- Not applicable (no testing framework)
+- Not applicable — no test runner means no assertion library is installed.
 
 **Run Commands:**
 ```bash
-# No test commands defined in package.json scripts
-# Only available scripts: dev, build, start, lint
+# No test commands exist. Available scripts:
+npm run dev      # Start development server
+npm run build    # Build for production (this is the closest thing to a
+                  # correctness check: a failed build catches type errors)
+npm run lint     # Run ESLint (next/core-web-vitals)
+npm start        # Start production server
 ```
 
 ## Test File Organization
 
-**Location:**
-- No test files exist anywhere in the codebase
-- No `*.test.*`, `*.spec.*`, or `__tests__/` directories found
+**Location:** Not applicable — zero test files exist.
 
-**Naming:**
-- Not established
+**Verification method used instead:** `find . -name "*.test.*" -o -name "*.spec.*"` across the entire repository (excluding `node_modules`, `.next`) returns no results. This has been cross-confirmed against the project's own CodeKB (`aidlc/spaces/default/codekb/runmid-app/technology-stack.md`, `code-quality-assessment.md`): "Nenhum teste automatizado existe no repositório."
 
-**Structure:**
-- Not established
+## Testing Posture (affirmed team practice)
+
+This is a deliberate, affirmed team decision recorded in `aidlc/.aidlc-engine/active-memory/team.md`, not an unnoticed gap:
+
+- **Methodology**: test-after (when any posture applies to a feature's own backend work — the frontend itself has no automated-test floor)
+- **Ordering**: manual review and UAT (user-acceptance testing) are the primary quality gate for this frontend. Each delivery phase is verified manually before moving to the next; human verification items are written up as UAT at the end of the phase, not introduced as an automated suite.
+- No new automated test suite is to be introduced as part of normal feature work unless the team explicitly decides otherwise.
+- `npm run lint` is the only automated gate, and only in the GitHub Actions deploy path (`.github/workflows/deploy.yml`) — it runs `npm ci` then `npm run lint` before the Docker build. The manual deploy path (`cloudbuild.yaml` + `scripts/deploy.sh prod`) skips lint entirely. Both deploy paths skip tests entirely because there are none to run.
+
+**What this means for new work:** do not scaffold a test runner, test config, or `*.test.ts(x)` files speculatively. If a specific phase's plan calls for automated tests (e.g. a `bugfix` or `security-patch` scope per the org-level testing-posture rules), that plan must also introduce the test framework itself — none is pre-wired. Default to manual verification and UAT write-up consistent with the team's affirmed practice above.
 
 ## Test Structure
 
-**No tests exist.** The following recommendations are based on the codebase's architecture and conventions.
-
-### Recommended Setup
-
-**Framework:** Vitest (aligns with Vite/Next.js ecosystem, fast, TypeScript-native)
-
-**Install:**
-```bash
-npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom
-```
-
-**Config file:** Create `vitest.config.ts` at project root:
-```typescript
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-import path from 'path'
-
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./src/test/setup.ts'],
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-})
-```
-
-**Add to `package.json` scripts:**
-```json
-{
-  "test": "vitest run",
-  "test:watch": "vitest",
-  "test:coverage": "vitest run --coverage"
-}
-```
-
-## Recommended Test Patterns
-
-### Unit Tests for Utility Functions
-
-**Target files:**
-- `src/lib/utils.ts` - `cn()` and `generateId()`
-- `src/features/chat/utils/imageValidation.ts` - `validateImageFile()`, `validateImageFiles()`, `isImageFile()`
-
-**Pattern:**
-```typescript
-// src/features/chat/utils/__tests__/imageValidation.test.ts
-import { describe, it, expect } from 'vitest'
-import { validateImageFile, validateImageFiles, isImageFile } from '../imageValidation'
-
-describe('validateImageFile', () => {
-  it('returns null for valid JPEG file', () => {
-    const file = new File([''], 'photo.jpg', { type: 'image/jpeg' })
-    expect(validateImageFile(file)).toBeNull()
-  })
-
-  it('returns error for unsupported file type', () => {
-    const file = new File([''], 'doc.pdf', { type: 'application/pdf' })
-    expect(validateImageFile(file)).toContain('Formato não suportado')
-  })
-
-  it('returns error for file exceeding 20MB', () => {
-    const file = new File([new ArrayBuffer(21 * 1024 * 1024)], 'big.jpg', { type: 'image/jpeg' })
-    expect(validateImageFile(file)).toContain('muito grande')
-  })
-})
-```
-
-### Unit Tests for API Service Modules
-
-**Target files:**
-- `src/features/chat/services/chatApi.ts`
-- `src/features/auth/services/authApi.ts`
-- `src/features/strava/services/stravaApi.ts`
-
-**Mocking pattern (axios clients):**
-```typescript
-// src/features/auth/services/__tests__/authApi.test.ts
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { authApi } from '../authApi'
-import { authApiClient, tokenStorage } from '@/shared/lib/apiClient'
-
-vi.mock('@/shared/lib/apiClient', () => ({
-  authApiClient: {
-    post: vi.fn(),
-    get: vi.fn(),
-  },
-  tokenStorage: {
-    setTokens: vi.fn(),
-    getAccessToken: vi.fn(),
-    clearTokens: vi.fn(),
-    getUsername: vi.fn(),
-  },
-}))
-
-describe('authApi.login', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  it('stores tokens on successful login', async () => {
-    const mockResponse = {
-      data: {
-        accessToken: 'eyJ...',
-        refreshToken: 'refresh...',
-        userId: '123',
-        email: 'user@test.com',
-      },
-    }
-    vi.mocked(authApiClient.post).mockResolvedValue(mockResponse)
-
-    await authApi.login({ email: 'user@test.com', password: 'password' })
-
-    expect(tokenStorage.setTokens).toHaveBeenCalledWith(
-      'eyJ...',
-      'refresh...',
-      expect.any(String)
-    )
-  })
-})
-```
-
-### Hook Tests
-
-**Target files:**
-- `src/features/chat/hooks/useChat.ts`
-- `src/features/chat/hooks/useChatInput.ts`
-- `src/features/auth/hooks/useAuth.ts`
-
-**Pattern (with @testing-library/react):**
-```typescript
-// src/features/chat/hooks/__tests__/useChatInput.test.ts
-import { describe, it, expect, vi } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
-import { useChatInput } from '../useChatInput'
-
-describe('useChatInput', () => {
-  it('clears value after submit', async () => {
-    const onSubmit = vi.fn()
-    const { result } = renderHook(() => useChatInput({ onSubmit }))
-
-    act(() => {
-      result.current.setValue('Hello')
-    })
-
-    expect(result.current.value).toBe('Hello')
-
-    await act(async () => {
-      await result.current.handleSubmit()
-    })
-
-    expect(result.current.value).toBe('')
-    expect(onSubmit).toHaveBeenCalledWith('Hello')
-  })
-})
-```
-
-### Component Tests
-
-**Target files:**
-- `src/features/chat/components/MessageBubble.tsx`
-- `src/features/chat/components/ChatInput.tsx`
-- `src/features/chat/components/WelcomeScreen.tsx`
-
-**Pattern:**
-```typescript
-// src/features/chat/components/__tests__/MessageBubble.test.tsx
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MessageBubble } from '../MessageBubble'
-
-describe('MessageBubble', () => {
-  it('renders user message content', () => {
-    render(
-      <MessageBubble
-        message={{
-          id: '1',
-          role: 'user',
-          content: 'Hello coach',
-          createdAt: new Date(),
-        }}
-      />
-    )
-    expect(screen.getByText('Hello coach')).toBeInTheDocument()
-  })
-})
-```
+Not applicable — no test files, no suite organization to document.
 
 ## Mocking
 
-**Framework:** Would use Vitest's built-in `vi.mock()` and `vi.fn()`
-
-**What to Mock:**
-- Axios API clients (`authApiClient`, `chatApiClient`, `runmidApiClient`)
-- `tokenStorage` methods (localStorage wrapper)
-- `next/navigation` (`useRouter`, `useSearchParams`)
-- `next/image` (for component tests)
-
-**What NOT to Mock:**
-- Utility functions (`cn()`, `generateId()`, validation functions)
-- Zod schemas (test them directly)
-- Component rendering logic (test via @testing-library)
-- Type definitions
+Not applicable — no mocking framework (`jest.mock`, `vi.mock`, MSW, etc.) exists anywhere in the dependency tree or source.
 
 ## Fixtures and Factories
 
-**Recommended location:** `src/test/fixtures/`
-
-**Recommended factory pattern:**
-```typescript
-// src/test/fixtures/messages.ts
-import { Message } from '@/features/chat/types'
-
-export function createMessage(overrides: Partial<Message> = {}): Message {
-  return {
-    id: 'msg-1',
-    role: 'user',
-    content: 'Test message',
-    createdAt: new Date('2026-01-01'),
-    ...overrides,
-  }
-}
-
-export function createConversation(overrides: Partial<Conversation> = {}): Conversation {
-  return {
-    id: 'conv-1',
-    title: 'Test conversation',
-    messages: [],
-    folderId: null,
-    projectId: null,
-    createdAt: new Date('2026-01-01'),
-    updatedAt: new Date('2026-01-01'),
-    ...overrides,
-  }
-}
-```
+Not applicable — no fixture or factory files exist.
 
 ## Coverage
 
-**Requirements:** None enforced (no testing infrastructure exists)
-
-**Recommended initial targets:**
-- Utility functions: 100% (`src/lib/utils.ts`, `src/features/chat/utils/imageValidation.ts`)
-- API service modules: 80%+ (`src/features/*/services/*.ts`)
-- Custom hooks: 70%+ (`src/features/*/hooks/*.ts`)
-- Components: 50%+ (focus on logic-heavy components first)
+**Requirements:** None enforced. No coverage tool is configured, no coverage threshold exists in any config file, and CI does not compute or gate on coverage.
 
 ## Test Types
 
-**Unit Tests:**
-- Priority targets: utility functions, API service modules, Zod schemas, custom hooks
-- Co-locate with source: `src/features/chat/utils/__tests__/imageValidation.test.ts`
+**Unit Tests:** Not used.
 
-**Integration Tests:**
-- Priority targets: `useAuth` hook (combines React Query + API + token storage + routing)
-- Requires wrapping with `QueryClientProvider` in test setup
+**Integration Tests:** Not used.
 
-**E2E Tests:**
-- Not configured
-- Recommended: Playwright for critical user flows (login, send message, conversation management)
+**E2E Tests:** Not used. No Playwright/Cypress config, no `e2e/` directory.
 
-## Validation Testing
+**Manual/UAT verification (the de facto test layer):**
+- Each feature/phase is verified by hand against the running app (`npm run dev`, or the deployed Cloud Run instance) before being considered done.
+- Human verification items are captured as UAT notes at the end of a delivery phase (per the team's affirmed `docs(phase-N): add phase verification report` → `test(phase-N): persist human verification items as UAT` commit pattern referenced in `team.md`).
+- Type safety (`strict: true` in `tsconfig.json`) and `npm run build` (which runs the Next.js/TypeScript compiler) act as the main automated correctness backstop in lieu of a test suite — a broken type or unresolved import fails the build before it fails a test.
 
-**Zod schemas should be tested directly:**
-```typescript
-// src/features/auth/schemas/__tests__/auth.schema.test.ts
-import { describe, it, expect } from 'vitest'
-import { loginSchema, registerSchema } from '../auth.schema'
+## Common Patterns
 
-describe('loginSchema', () => {
-  it('rejects invalid email', () => {
-    const result = loginSchema.safeParse({ email: 'invalid', password: '123456' })
-    expect(result.success).toBe(false)
-  })
+Not applicable — no async testing pattern, no error-testing pattern, since no tests exist. For async/error-handling conventions used in actual application code (not tests), see `CONVENTIONS.md` → "Error Handling" and "Hook Patterns".
 
-  it('rejects short password', () => {
-    const result = loginSchema.safeParse({ email: 'user@test.com', password: '12345' })
-    expect(result.success).toBe(false)
-  })
+## If Introducing Tests
 
-  it('accepts valid credentials', () => {
-    const result = loginSchema.safeParse({ email: 'user@test.com', password: '123456' })
-    expect(result.success).toBe(true)
-  })
-})
-```
+If a future phase decides to introduce automated testing (team decision required — this is an affirmed "no new suite" posture, not a prohibition the team can't revisit):
 
-## Priority Test Files to Create
-
-| Priority | File to Test | Test File Path | Reason |
-|----------|-------------|----------------|--------|
-| 1 | `src/features/chat/utils/imageValidation.ts` | `src/features/chat/utils/__tests__/imageValidation.test.ts` | Pure functions, easy wins |
-| 2 | `src/features/auth/schemas/auth.schema.ts` | `src/features/auth/schemas/__tests__/auth.schema.test.ts` | Validation logic, pure |
-| 3 | `src/lib/utils.ts` | `src/lib/__tests__/utils.test.ts` | Shared utilities |
-| 4 | `src/features/auth/services/authApi.ts` | `src/features/auth/services/__tests__/authApi.test.ts` | Auth is critical path |
-| 5 | `src/features/chat/services/chatApi.ts` | `src/features/chat/services/__tests__/chatApi.test.ts` | Core feature |
-| 6 | `src/features/chat/hooks/useChatInput.ts` | `src/features/chat/hooks/__tests__/useChatInput.test.ts` | Complex input logic |
-| 7 | `src/shared/lib/apiClient.ts` | `src/shared/lib/__tests__/apiClient.test.ts` | Token refresh, interceptors |
+- This is a Next.js 14 / React 18 / TypeScript project with `@/*` → `./src/*` path aliasing (`tsconfig.json`) — any test runner config must mirror that alias.
+- Components are overwhelmingly `'use client'` with hook-based state (`useState`/`useCallback`) or React Query (`useQuery`/`useMutation`) — a DOM-rendering runner (Vitest + Testing Library, or Jest + Testing Library + `next/jest`) fits the existing patterns better than a pure-Node runner.
+- Service modules (`*Api.ts`, e.g. `src/features/chat/services/chatApi.ts`) are plain async functions wrapping one of the five axios instances in `src/shared/lib/apiClient.ts` — these are the easiest, highest-value unit-test targets (mock axios, assert request shape and response unwrapping) if a `bugfix` or `security-patch` scope requires a targeted regression test.
+- No existing naming/location convention to follow — the team has not yet decided co-located (`Component.test.tsx` beside `Component.tsx`) vs. a separate `__tests__/` tree. Raise this as an open question in the relevant phase plan rather than guessing silently.
 
 ---
 
-*Testing analysis: 2026-04-22*
+*Testing analysis: 2026-12-26*

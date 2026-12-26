@@ -1,266 +1,157 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-12-26
 
 ## Naming Patterns
 
 **Files:**
-- React components: PascalCase (`ChatInput.tsx`, `MessageBubble.tsx`, `AuthLayout.tsx`)
-- Hooks: camelCase with `use` prefix (`useChat.ts`, `useChatInput.ts`, `useConversations.ts`)
-- Services/API modules: camelCase with `Api` suffix (`chatApi.ts`, `authApi.ts`, `stravaApi.ts`)
-- Types: camelCase with `.types.ts` suffix for standalone type files (`auth.types.ts`), or `index.ts` inside `types/` directory
-- Schemas: camelCase with `.schema.ts` suffix (`auth.schema.ts`)
-- Utilities: camelCase (`imageValidation.ts`, `oauth.ts`, `utils.ts`)
-- UI primitives: kebab-case (`button.tsx`, `scroll-area.tsx`, `avatar.tsx`)
+- React components: PascalCase — `ChatInput.tsx`, `MessageBubble.tsx`, `AuthLayout.tsx`, `RuleCard.tsx`
+- Hooks: camelCase with `use` prefix — `useChat.ts`, `useChatInput.ts`, `useCoaching.ts`
+- Services/API modules: camelCase with `Api` suffix — `chatApi.ts`, `authApi.ts`, `coachingApi.ts`, `portalAuthApi.ts`
+- Types: camelCase with `.types.ts` suffix inside a `types/` directory — `auth.types.ts`, `coaching.types.ts`; a feature without a `types/` dir keeps types inline in its service or schema file (e.g. `src/features/waitlist/waitlist.schema.ts`)
+- Zod schemas: camelCase with `.schema.ts` suffix, co-located at the feature root (not inside a `schemas/` subfolder) for newer features — `src/features/waitlist/waitlist.schema.ts`
+- Utilities: camelCase — `imageValidation.ts`, `oauth.ts`, `utils.ts`
+- UI primitives (`src/components/ui/`): kebab-case — `button.tsx`, `textarea.tsx`, `scroll-area.tsx`
+- Barrel files: always `index.ts` (component sub-directories use `index.ts` too, e.g. `src/features/chat/components/Sidebar/index.ts`)
 
 **Functions:**
-- Use camelCase for all functions: `sendMessage`, `loadConversation`, `clearMessages`
-- React components use PascalCase function declarations: `export function Chat() {}`
+- camelCase for all functions: `sendMessage`, `loadConversation`, `toWaitlistPayload`, `errorMessage`
+- React components use PascalCase named function declarations: `export function ChatInput() {}` — **never** arrow-function component exports
 - Event handlers use `handle` prefix: `handleSubmit`, `handleKeyDown`, `handleSendMessage`
-- Callback props use `on` prefix: `onSend`, `onClose`, `onSelectConversation`, `onClear`
-- API methods are grouped as object literals: `chatApi.sendMessage()`, `authApi.login()`
+- Callback props use `on` prefix: `onSend`, `onClose`, `onSelectConversation`, `onRemove`
+- API methods are grouped as object literals with async method properties: `chatApi.sendMessage()`, `coachingApi.listProfiles()` — not standalone exported functions
+- React Query hooks that expose multiple mutations return one aggregate object with action + status fields per mutation (see `src/features/portal-coaching/hooks/useCoaching.ts`): `createRule`, `isCreating`, `updateRule`, `isUpdating`, etc.
 
 **Variables:**
-- Use camelCase: `isLoading`, `hasMessages`, `activeConversationId`
-- Boolean variables use `is`/`has`/`can` prefix: `isSubmitting`, `hasAttachments`, `canSubmit`
-- Constants use UPPER_SNAKE_CASE: `ACCESS_TOKEN_KEY`, `MAX_FILE_SIZE`, `ACCEPTED_TYPES`
+- camelCase: `isLoading`, `hasMessages`, `activeConversationId`
+- Boolean variables use `is`/`has`/`can` prefix: `isSubmitting`, `hasAttachments`, `canSubmit`, `isRateLimit`
+- Constants use UPPER_SNAKE_CASE: `ACCESS_TOKEN_KEY`, `PORTAL_ACCESS_TOKEN_KEY`, `MAX_FILE_SIZE`
 - Refs use `Ref` suffix: `textareaRef`, `justCreatedRef`
+- React Query key factories are exported `const` objects named `<feature>Keys`, built with `as const` tuples: `coachingKeys.profiles`, `coachingKeys.athlete(userId)` (see `src/features/portal-coaching/hooks/useCoaching.ts:16-20`, `authKeys` in `src/features/auth/hooks/useAuth.ts`)
 
 **Types:**
-- Interfaces use PascalCase: `Message`, `ChatState`, `AuthTokens`
-- Props interfaces use component name + `Props` suffix: `ChatInputProps`, `MessageBubbleProps`, `AuthLayoutProps`
-- Type aliases from Zod schemas use `Input` suffix: `LoginInput`, `RegisterInput`
-- API-specific types use `Api` prefix: `ApiMessage`, `ApiConversation`
-- Request/response types use descriptive suffixes: `SendMessageRequest`, `SendMessageResponse`
+- Interfaces use PascalCase: `Message`, `ChatState`, `AuthTokens`, `CoachingProfile`
+- Props interfaces use component name + `Props` suffix: `ChatInputProps`, `ButtonProps`, `RuleCardProps`
+- Type aliases inferred from Zod schemas use `Input` suffix: `LoginInput`, `WaitlistInput` (`z.infer<typeof waitlistSchema>`)
+- API-specific types use `Api` prefix: `ApiMessage`, `ApiConversation`, `ApiAttachment`
+- Request/response types use descriptive suffixes: `SendMessageRequest`, `SendMessageResponse`, `ListConversationsResponse`
 
 ## Code Style
 
 **Formatting:**
-- No Prettier config detected; formatting is handled by default ESLint/editor settings
-- Single quotes for strings (consistent across codebase)
-- No semicolons at end of statements
+- No Prettier config in the repo (`.prettierrc*` absent) — formatting is whatever the author's editor/ESLint produced. This is an **affirmed team decision**, not an oversight (see `team.md`): no Prettier, no additional lint rules beyond `next/core-web-vitals`.
+- Single quotes for strings, consistently
+- **No semicolons** at end of statements (near-universal: only 3 of 320 `.ts`/`.tsx` files under `src/` contain any trailing `;`)
 - 2-space indentation
-- Trailing commas in multi-line constructs
+- Trailing commas in multi-line object/array literals and function args
 
 **Linting:**
-- ESLint with `next/core-web-vitals` preset (see `.eslintrc.json`)
+- ESLint 8 with `"extends": "next/core-web-vitals"` only — `.eslintrc.json` at repo root, no custom rules
 - Run with `npm run lint`
-- Occasional `eslint-disable-next-line` for `react-hooks/exhaustive-deps` when dependency arrays are intentionally incomplete (see `src/features/chat/components/Chat.tsx` line 49)
+- `npm run lint` is a required gate **only** in the GitHub Actions path (`.github/workflows/deploy.yml`); the manual `cloudbuild.yaml`/`scripts/deploy.sh` deploy path skips lint entirely — this is intentional, not a gap (see `team.md` Code Style section)
+- Occasional `eslint-disable-next-line` for `react-hooks/exhaustive-deps` when a dependency array is intentionally incomplete
 
 **TypeScript:**
-- Strict mode enabled (`tsconfig.json`)
-- Target: ES2022
-- Use `interface` for object shapes, `type` for unions/intersections and Zod inferred types
-- Generic typing on axios calls: `chatApiClient.post<SendMessageResponse>(...)`
-- Avoid `any`; use specific types or `unknown` with narrowing
+- `strict: true`, target `ES2022`, `moduleResolution: "bundler"` (`tsconfig.json`)
+- Use `interface` for object shapes (component props, API payloads, domain types); use `type` for unions, intersections, and Zod-inferred types
+- Generic typing on every axios call: `chatApiClient.post<SendMessageResponse>(...)`, `portalApiClient.get<CoachingProfile[]>(...)`
+- Avoid `any`; prefer a narrow inline type or `unknown` with a type guard — e.g. `(error as { response?: { status?: number } }).response?.status` in `src/features/chat/hooks/useChat.ts:194-195`, or `err instanceof AxiosError` narrowing in `src/features/portal-coaching/hooks/useCoaching.ts:9-14`
 
 ## Import Organization
 
-**Order:**
-1. `'use client'` directive (first line, when needed)
-2. React/Next.js imports (`react`, `next/navigation`, `next/image`)
-3. Third-party libraries (`@tanstack/react-query`, `react-hook-form`, `zod`, `lucide-react`, `axios`)
-4. Internal shared modules via path alias (`@/components/ui/...`, `@/shared/...`, `@/lib/...`)
-5. Feature-relative imports (`../hooks/useChat`, `./ChatInput`, `../types`)
-
-**Path Aliases:**
-- `@/*` maps to `./src/*` (defined in `tsconfig.json`)
-- Use `@/components/ui/button` for shared UI components
-- Use `@/shared/lib/apiClient` for shared library code
-- Use `@/features/auth/hooks/useAuth` for cross-feature imports
-- Use relative paths (`../`, `./`) for intra-feature imports
-
-## Component Patterns
-
-**Component Declaration:**
-- Use named function exports: `export function ComponentName() {}` (not arrow functions for components)
-- UI primitives use `React.forwardRef` with `displayName` (see `src/components/ui/button.tsx`)
-- All client components start with `'use client'` directive
-- Page components use `export default function PageName()` (Next.js App Router convention)
-
-**Props:**
-- Define props interface inline above the component or in the same file
-- Use destructuring in function parameters: `function ChatInput({ onSend, disabled }: ChatInputProps)`
-- Optional props use `?` syntax: `disabled?: boolean`
-
-**Component Composition:**
-```typescript
-// Pattern: Hooks extract logic, components handle rendering
-export function Chat() {
-  const chat = useChat()
-  const sidebar = useSidebar()
-  const conversations = useConversations()
-  // ... rendering logic
-}
-```
-
-## Service/API Layer Patterns
-
-**API modules are object literals with async methods:**
-```typescript
-export const chatApi = {
-  sendMessage: async (data: SendMessageRequest): Promise<SendMessageResponse> => {
-    const response = await chatApiClient.post<SendMessageResponse>('/api/v1/chat/message', {
-      message: data.message,
-      conversationId: data.conversationId,
-    })
-    return response.data
-  },
-  // ... more methods
-}
-```
-
-**Key conventions:**
-- Each API module uses its designated axios client from `src/shared/lib/apiClient.ts`
-- Methods return `response.data` (unwrap axios response)
-- Request/response types are defined in the service file or imported from types
-- API paths follow REST conventions: `/api/v1/{resource}/{action}`
-
-## Hook Patterns
-
-**Custom hooks follow this structure:**
-```typescript
-export function useFeatureName(options?: Options) {
-  const [state, setState] = useState<StateType>(initialState)
-
-  const action = useCallback(async () => {
-    // ... implementation
-  }, [dependencies])
-
-  return {
-    // State
-    data: state.data,
-    isLoading: state.isLoading,
-    error: state.error,
-    // Actions
-    action,
-  }
-}
-```
-
-**React Query hooks (auth feature):**
-```typescript
-export const authKeys = {
-  profile: ['auth', 'profile'] as const,
-}
-
-export function useAuth() {
-  const { data: profile } = useQuery({
-    queryKey: authKeys.profile,
-    queryFn: authApi.getProfile,
-    enabled: authApi.isAuthenticated(),
-    staleTime: 1000 * 60 * 5,
-  })
-
-  const loginMutation = useMutation({
-    mutationFn: (credentials: LoginCredentials) => authApi.login(credentials),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: authKeys.profile })
-      router.push('/chat')
-    },
-  })
-}
-```
-
-**Non-React-Query hooks (chat feature):**
-- Chat hooks use `useState` + `useCallback` for manual state management
-- State updates use functional form: `setState((prev) => ({ ...prev, ... }))`
-- Optimistic updates pattern: update UI immediately, then call API
+- `@/*` maps to `./src/*` (`tsconfig.json` `paths`)
+- Use `@/components/ui/button` for shared UI primitives
+- Use `@/shared/lib/apiClient` for the axios client instances
+- Use `@/lib/utils` for `cn()` and `generateId()`
+- Use `@/features/auth/hooks/useAuth` style absolute imports for **cross-feature** imports (importing one feature's public API from another, or from `src/app/`)
+- Use relative paths (`../`, `./`) for **intra-feature** imports (a hook importing its own feature's service or types)
+- No enforced import-order plugin; imports are generally grouped by: 1) `'use client'` directive (if present), 2) external packages, 3) `@/` absolute imports, 4) relative imports — but this is observed convention, not lint-enforced
 
 ## Error Handling
 
-**Patterns:**
-- API errors caught with try/catch in hooks, set error state as user-facing string
-- Error messages are in Portuguese (pt-BR): `'Erro ao enviar mensagem. Tente novamente.'`
-- Errors logged to `console.error` with descriptive prefix: `console.error('Error sending message:', error)`
-- No global error boundary detected
-- Auth errors (401) handled by axios interceptors with automatic token refresh and redirect to `/login`
+**API/network errors:**
+- Caught with try/catch inside hook `useCallback` bodies; failure sets a local `error` string in hook state (not thrown further up to a component)
+- Error messages shown to users are in **Portuguese (pt-BR)**: `'Erro ao enviar mensagem. Tente novamente.'`, `'Erro ao criar o perfil. Tente novamente.'`
+- All caught exceptions are logged via `console.error` with a descriptive prefix: `console.error('Error sending message:', error)`, `console.error('Error loading conversation:', error)`
+- React Query mutations use the `onError` callback to set a local form-error string rather than letting the mutation's `error` object leak into the UI directly — see `errorMessage(err, fallback)` helper pattern in `src/features/portal-coaching/hooks/useCoaching.ts:9-14`, which narrows `AxiosError` and falls back to a Portuguese default when the backend gives no `error` field
+- Axios 401 handling is centralized in `src/shared/lib/apiClient.ts` request/response interceptors (token refresh + queued-request replay), not duplicated per feature — see Architecture docs for the full flow. One documented exception: `runmidApiClient`'s interceptor explicitly skips auto-refresh when the backend returns `code: 'REAUTH_REQUIRED'`, with an inline comment explaining why auto-refresh would be wrong there (`src/shared/lib/apiClient.ts:176-189`)
+- No global React error boundary (no `error.tsx`/`global-error.tsx` found under `src/app/`); failures are handled locally per hook/component
 
-**Error display:**
-- Inline error messages below form fields (validation errors from Zod)
-- Banner-style error messages above forms (API errors)
-- Auto-dismissing errors in chat input (5-second timeout)
+**Form validation:**
+- Zod schemas with `.refine()`/`.superRefine()` for cross-field or format validation; validation messages are pt-BR user-facing strings (see `src/features/waitlist/waitlist.schema.ts`)
+- Inferred types exported alongside the schema: `export type WaitlistInput = z.infer<typeof waitlistSchema>`
+- A separate `to<Entity>Payload()` transform function converts the validated form shape into the API request shape (normalizing case, stripping non-digits, etc.) rather than doing that work inside the schema's `.transform()` — this keeps the form's input/output type identical for `zodResolver` (explicit comment in `src/features/waitlist/waitlist.schema.ts:3-6`)
+
+**Rate limiting / special-case errors:**
+- Domain-specific error branches are handled explicitly before falling back to a generic message — e.g. `useChat.sendMessage` checks for a 429 response and shows a dedicated upgrade-prompt message with an `action` CTA instead of the generic error string (`src/features/chat/hooks/useChat.ts:193-220`)
 
 ## Logging
 
-**Framework:** `console` (browser console)
-
-**Patterns:**
-- Use `console.error` for caught exceptions: `console.error('Error fetching conversations:', err)`
-- No structured logging library
-- No server-side logging framework
+- `console.error` for every caught exception, always with a short descriptive label as the first argument
+- No structured logging library, no server-side logging framework
+- No `console.log` left in production code paths beyond the 27 total `console.*` call sites in `src/` (mostly `console.error`)
 
 ## Comments
 
-**When to Comment:**
-- Section dividers in barrel files: `// Components`, `// Hooks`, `// Services`, `// Types`, `// Utils`
-- Inline explanations for non-obvious logic: `// Optimistic update: add user message immediately`
-- ESLint disable comments with no explanation
-- JSDoc-style `/** */` comments on Strava API methods (see `src/features/strava/services/stravaApi.ts`)
+**When to comment:**
+- Non-obvious logic gets an inline `//` explanation directly above it, often multi-line, explaining the *why* rather than the *what* — this is the dominant comment style in the newer portal/chat/apiClient code (see the REAUTH_REQUIRED explanation in `src/shared/lib/apiClient.ts:176-189`, the youtube-URL safety checks in `src/features/chat/hooks/useChat.ts:26-58`, the zod/payload split in `src/features/waitlist/waitlist.schema.ts:3-6`)
+- Section-divider comments inside barrel files: `// Components`, `// Hooks`, `// Services`, `// Types`, `// Utils` (see `src/features/chat/index.ts`, `src/features/auth/index.ts`)
+- Security- or data-sensitive decisions are commented with explicit rationale, not just a description (e.g. why portal tokens use a separate storage key — `src/shared/lib/apiClient.ts:297-301`)
 
-**JSDoc/TSDoc:**
-- Minimal usage; primarily in the Strava service module
-- Not enforced across the codebase
+**JSDoc:**
+- Used selectively, not project-wide. Concentrated in: `src/features/strava/services/stravaApi.ts` (`/** ... */` blocks on each exported method describing flow semantics — LOGIN vs ATTACH, auth requirements), `src/features/whatsapp-cta/**`, and static legal pages (`src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `src/app/data-deletion/page.tsx`)
+- Most hooks/services/components have **no JSDoc** — rely on TypeScript types and inline `//` comments instead
+- Not enforced by lint; apply JSDoc only where a method's flow/precondition isn't obvious from its name and types (auth flows, OAuth exchanges, anything with a non-obvious backend contract)
 
-## Barrel File / Module Export Pattern
+## Function Design
 
-**Every feature has an `index.ts` barrel file exporting its public API:**
-```typescript
-// Components
-export { Chat } from './components/Chat'
-// Services
-export { chatApi } from './services/chatApi'
-// Hooks
-export { useChat } from './hooks/useChat'
-// Types
-export type { Message, ChatState } from './types'
-```
+- Hooks and services favor one `useCallback`/mutation per discrete action rather than a single catch-all handler with a mode flag
+- Parameters: plain positional args for 1-2 simple params (`loadConversation(id: string)`); a single destructured object for 3+ params or when some are optional (`sendMessage({ message, image, conversationId })` request-object types, mutation `mutationFn: ({ slug, input }) => ...`)
+- Return values: hooks return a flat object combining state fields and action functions (not nested) — e.g. `useChat` returns `{ messages, isLoading, error, conversationId, sendMessage, loadConversation, clearMessages, setMessages, setConversationId }`
+- Service (`*Api`) methods always `return response.data` — never the raw axios response
 
-**Sub-directories with multiple components also have barrel files:**
-- `src/features/chat/components/Sidebar/index.ts`
-- `src/features/auth/components/index.ts`
+## Module Design
 
-## Form Handling
+**Exports:**
+- Named exports throughout; no default exports except the root `apiClient` default export in `src/shared/lib/apiClient.ts` (kept alongside its named exports for backward compatibility) and Next.js page components (`export default function Page()`, required by the App Router)
+- Each feature module's public surface is defined by its `index.ts` barrel: components, services, hooks, utils, then types, in that order, each under its own `// SectionName` comment heading
 
-**Pattern:** React Hook Form + Zod resolver
-```typescript
-const { register, handleSubmit, formState: { errors } } = useForm<LoginInput>({
-  resolver: zodResolver(loginSchema),
-  defaultValues: { email: '', password: '' },
-})
-```
-
-- Schemas defined in `src/features/auth/schemas/auth.schema.ts`
-- Validation messages in Portuguese
-- Inferred types exported alongside schemas: `type LoginInput = z.infer<typeof loginSchema>`
+**Barrel files:**
+- Every feature under `src/features/*` has a top-level `index.ts` that re-exports its public API; cross-feature and `src/app/` imports always go through this barrel (`@/features/chat`), never a deep path like `@/features/chat/hooks/useChat`
+- Nested component groups also get their own barrel (`src/features/chat/components/Sidebar/index.ts`)
+- Consumers inside the same feature import directly via relative paths, bypassing the barrel
 
 ## Styling
 
-**Approach:** Tailwind CSS utility classes directly in JSX
+- Tailwind CSS utility classes directly in JSX `className`; `cn()` (clsx + tailwind-merge) used whenever classes are conditional or merged with a `className` prop
+- `class-variance-authority` (`cva`) for components with variant/size props (see `src/components/ui/button.tsx`)
+- Custom design tokens referenced as CSS variables: `var(--background)`, `var(--foreground)`, `var(--accent)`, `var(--border)`
+- Dark mode via `darkMode: 'class'` in `tailwind.config.ts`
+- No default `border border-border` on cards/containers — borders are used only for real semantic separation, not as a default framing device (explicit team preference)
 
-**Class merging:** Use `cn()` utility from `src/lib/utils.ts` (clsx + tailwind-merge)
-```typescript
-className={cn('base-classes', conditional && 'conditional-classes')}
-```
+## Component Patterns
 
-**CSS Variables:** Theme colors defined as CSS custom properties, referenced in `tailwind.config.ts`:
-- `var(--background)`, `var(--foreground)`, `var(--accent)`, `var(--border)`
-- Dark mode enabled via `darkMode: 'class'`
-
-**UI Components:** Radix UI primitives with CVA (class-variance-authority) for variants:
-```typescript
-const buttonVariants = cva('base-classes', {
-  variants: { variant: { default: '...', ghost: '...' }, size: { default: '...', sm: '...' } },
-  defaultVariants: { variant: 'default', size: 'default' },
-})
-```
+- Named function declarations only: `export function ComponentName() {}`, never `const ComponentName = () => {}`
+- UI primitives (`src/components/ui/`) use `React.forwardRef` + `.displayName` (see `src/components/ui/button.tsx:35-47`)
+- Every client component file starts with the `'use client'` directive on line 1
+- Page components use `export default function PageName()` per Next.js App Router convention
+- Props interface is declared inline, directly above the component, in the same file (not in a separate types file unless shared across multiple components)
+- Destructure props directly in the function signature: `function ChatInput({ onSend, disabled }: ChatInputProps)`
+- Optional props use `?`: `disabled?: boolean`
 
 ## Language
 
-- UI text is in **Portuguese (pt-BR)**: buttons, labels, error messages, placeholders
-- Code identifiers (variables, functions, types) are in **English**
-- Comments are in **English**
+- UI text (buttons, labels, errors, placeholders, toasts) is written in **Portuguese (pt-BR)**
+- Code identifiers (variables, functions, types, file names) are in **English**
+- Comments are in **English**, even in files whose UI strings are pt-BR
+
+## Hook Patterns
+
+- Manual state hooks (chat, onboarding) use `useState` + `useCallback`, with all state updates in functional form: `setState((prev) => ({ ...prev, field: value }))`
+- Server-state hooks (portal/coaching, auth, settings integrations) use React Query (`useQuery`/`useMutation`/`useQueryClient`) exclusively — no manual `useState`+`useEffect` data fetching in newer features
+- Query key factories (`<feature>Keys`) are exported from the hook file so other hooks/features can invalidate the same cache entries
+- Optimistic UI: update local state immediately (e.g. push the user's chat message before the API responds), then reconcile or roll back based on the API result
 
 ---
 
-*Convention analysis: 2026-04-22*
+*Convention analysis: 2026-12-26*

@@ -1,234 +1,221 @@
 # Codebase Structure
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-12-26
 
 ## Directory Layout
 
 ```
-runmid-app/
-├── public/                    # Static assets
-│   └── brand/                 # Brand SVGs (Strava, Garmin logos)
-├── scripts/                   # Deployment scripts
-│   └── deploy.sh              # Cloud Run deploy script
+runmind-app/
 ├── src/
-│   ├── app/                   # Next.js App Router pages
-│   │   ├── (auth)/            # Auth route group (login, signup, etc.)
+│   ├── app/                  # Next.js App Router — pages, layouts, route groups
+│   │   ├── (auth)/login/           # Login page (route group, no URL segment)
+│   │   ├── auth/                   # OAuth callback routes
+│   │   │   ├── strava/callback/
+│   │   │   ├── garmin/callback/
+│   │   │   └── google/callback/
+│   │   ├── chat/                   # Main chat interface
+│   │   ├── data-deletion/          # LGPD static page
+│   │   ├── events/                 # Events feature route
+│   │   ├── group/                  # My-group feature route
+│   │   ├── onboarding/             # Onboarding flow route
+│   │   ├── portal/                 # Internal admin/trainer portal
+│   │   │   ├── (admin)/            # Admin route group (accounts, events, promo-codes, waitlist)
 │   │   │   ├── login/
-│   │   │   ├── signup/
-│   │   │   ├── forgot-password/
-│   │   │   └── connect-apps/
-│   │   ├── auth/
-│   │   │   └── strava/
-│   │   │       └── callback/  # Strava OAuth callback
-│   │   ├── chat/              # Main chat interface
-│   │   ├── settings/          # User settings
-│   │   ├── privacy/           # Privacy policy page
-│   │   ├── terms/             # Terms of service page
-│   │   ├── layout.tsx         # Root layout (providers)
-│   │   ├── globals.css        # Global styles + CSS variables
-│   │   └── page.tsx           # Landing page
-│   ├── components/
-│   │   └── ui/                # Shared Radix UI primitives
-│   ├── features/              # Feature modules
-│   │   ├── auth/              # Authentication feature
-│   │   │   ├── components/    # AuthLayout, PasswordInput, PlatformButton
-│   │   │   ├── hooks/         # useAuth
-│   │   │   ├── schemas/       # Zod validation schemas
-│   │   │   ├── services/      # authApi
-│   │   │   ├── types/         # auth.types.ts
-│   │   │   └── index.ts       # Barrel file
-│   │   ├── chat/              # Chat feature
-│   │   │   ├── components/    # Chat, ChatHeader, ChatInput, MessageBubble, etc.
-│   │   │   │   └── Sidebar/   # Sidebar component
-│   │   │   ├── hooks/         # useChat, useChatInput, useConversations, etc.
-│   │   │   ├── services/      # chatApi
-│   │   │   ├── types/         # Message, Conversation, etc.
-│   │   │   ├── utils/         # imageValidation
-│   │   │   └── index.ts       # Barrel file
-│   │   ├── settings/          # Settings feature
-│   │   │   └── components/    # IntegrationCard, IntegrationsSection
-│   │   └── strava/            # Strava integration feature
-│   │       ├── hooks/         # useStrava
-│   │       ├── services/      # stravaApi
-│   │       └── utils/         # OAuth helpers
-│   ├── lib/
-│   │   └── utils.ts           # cn() and generateId() helpers
-│   └── shared/
-│       ├── hooks/             # useTheme
-│       ├── lib/
-│       │   └── apiClient.ts   # Axios clients + token management
-│       └── providers/
-│           ├── QueryProvider.tsx   # React Query provider
-│           └── ThemeProvider.tsx   # Theme context provider
-├── CLAUDE.md                  # AI assistant instructions
-├── Dockerfile                 # Docker build config
-├── cloudbuild.yaml            # Google Cloud Build config
-├── next.config.js             # Next.js configuration
-├── tailwind.config.ts         # Tailwind CSS configuration
-├── tsconfig.json              # TypeScript configuration
-├── package.json               # Dependencies and scripts
-└── components.json            # shadcn/ui component config
+│   │   │   └── trainer/            # Trainer route group (groups, exceptions, triage)
+│   │   ├── privacy/, terms/        # Static legal pages
+│   │   ├── settings/               # Tabbed settings shell
+│   │   ├── training/               # Dashboard, week, history, workout execution
+│   │   ├── layout.tsx              # Root layout (providers, theme script, SW registration)
+│   │   ├── page.tsx                # Landing page ("/")
+│   │   └── globals.css
+│   ├── components/           # App-level components not owned by one feature
+│   │   └── ui/                     # Radix-based UI primitives (button, avatar, card, ...)
+│   ├── features/              # Feature modules (27 total) — see below
+│   ├── lib/                   # Generic helpers (cn(), generateId())
+│   └── shared/                 # Cross-cutting infra
+│       ├── config/                 # Feature flags
+│       ├── hooks/                   # useTheme, useUserProfile
+│       ├── lib/                     # apiClient.ts, frontendHost.ts, pwaInstall.ts
+│       └── providers/               # QueryProvider, ThemeProvider
+├── public/                    # Static assets, manifest.json, sw.js (PWA)
+├── scripts/deploy.sh          # Manual Docker build + Cloud Run deploy
+├── .github/workflows/deploy.yml  # Auto-deploy on push to main
+├── Dockerfile, cloudbuild.yaml    # Container build configs (two deploy paths)
+├── next.config.js, tsconfig.json, tailwind.config.ts
+└── .planning/                  # GSD planning artifacts (this analysis lives here)
 ```
 
 ## Directory Purposes
 
 **`src/app/`:**
-- Purpose: Next.js App Router pages -- thin wrappers that import from feature modules
-- Contains: `page.tsx` files, `layout.tsx`, `globals.css`
-- Key files: `src/app/layout.tsx` (root layout with providers), `src/app/page.tsx` (landing page -- 950+ lines, self-contained)
+- Purpose: Next.js App Router file-system routing — every folder is a URL
+  segment, `page.tsx` is the route's content, `layout.tsx` wraps nested routes
+- Contains: Thin `'use client'` page components that import and render a
+  feature's top-level component; a few server components (`page.tsx` at
+  root, `privacy`/`terms`/`data-deletion`)
+- Key files: `layout.tsx` (root providers), `page.tsx` (landing), `(auth)/login/page.tsx`
 
-**`src/features/`:**
-- Purpose: Business domain modules, each self-contained with its own components, hooks, services, and types
-- Contains: Four feature modules: `auth`, `chat`, `settings`, `strava`
-- Key files: Each module has an `index.ts` barrel file for public exports
+**`src/features/<name>/`:**
+- Purpose: One self-contained product/business domain
+- Contains (typical): `components/`, `hooks/`, `services/`, `types/`, and
+  an `index.ts` barrel; some features add `utils/` (chat, onboarding, strava,
+  garmin, my-group, training), `i18n/` (onboarding, whatsapp-cta,
+  whatsapp-device), or `assets/` (onboarding)
+- Key files: `index.ts` is the module's public API — import from
+  `@/features/<name>`, not a deep path (with the one exception noted below)
 
-**`src/features/auth/`:**
-- Purpose: User authentication (login, register, password reset)
-- Contains: Components (`AuthLayout`, `PasswordInput`, `PlatformButton`), `useAuth` hook, `authApi` service, Zod schemas, auth types
-- Key files: `src/features/auth/hooks/useAuth.ts`, `src/features/auth/services/authApi.ts`, `src/features/auth/schemas/auth.schema.ts`
-
-**`src/features/chat/`:**
-- Purpose: AI chat interface -- the primary feature of the app
-- Contains: Chat UI components, conversation management, message handling, image attachments
-- Key files: `src/features/chat/components/Chat.tsx` (main orchestrator), `src/features/chat/hooks/useChat.ts` (message state/API), `src/features/chat/hooks/useConversations.ts` (conversation list), `src/features/chat/services/chatApi.ts` (API calls)
-
-**`src/features/settings/`:**
-- Purpose: User settings page with integration management
-- Contains: `IntegrationCard.tsx`, `IntegrationsSection.tsx`
-- Key files: `src/features/settings/components/IntegrationsSection.tsx`
-
-**`src/features/strava/`:**
-- Purpose: Strava OAuth integration (connect/disconnect, token exchange)
-- Contains: `useStrava` hook, `stravaApi` service, OAuth utility functions
-- Key files: `src/features/strava/services/stravaApi.ts`, `src/features/strava/utils/oauth.ts`
-
-**`src/shared/`:**
-- Purpose: Cross-cutting infrastructure shared by all features
-- Contains: API clients with auth interceptors, React Query provider, theme provider/hook
-- Key files: `src/shared/lib/apiClient.ts` (4 axios clients + tokenStorage), `src/shared/providers/QueryProvider.tsx`, `src/shared/providers/ThemeProvider.tsx`
+**`src/components/`:**
+- Purpose: Components used across multiple routes/features that don't
+  belong to a single feature domain
+- Contains: `RegisterSW.tsx` (PWA service-worker registration, mounted in
+  root layout), `InstallPWAButton.tsx`
+- Key files: flat, no subfolders at this level except `ui/`
 
 **`src/components/ui/`:**
-- Purpose: Reusable UI primitives based on Radix UI (shadcn/ui pattern)
-- Contains: `button.tsx`, `textarea.tsx`, `avatar.tsx`, `scroll-area.tsx`, `theme-toggle.tsx`
+- Purpose: Radix UI-based design-system primitives
+- Contains: `button.tsx`, `avatar.tsx`, `card.tsx`, `scroll-area.tsx`,
+  `textarea.tsx`, `shimmer.tsx`
+- Key files: kebab-case filenames, each `React.forwardRef` + `displayName`
+
+**`src/shared/`:**
+- Purpose: Infrastructure shared by every feature — not a feature itself
+- Contains: `lib/apiClient.ts` (six axios clients + token storage),
+  `lib/frontendHost.ts` (host-based environment detection),
+  `lib/pwaInstall.ts`, `providers/QueryProvider.tsx`,
+  `providers/ThemeProvider.tsx`, `hooks/useTheme.ts`,
+  `hooks/useUserProfile.ts`, `config/featureFlags.ts`
+- Key files: `lib/apiClient.ts` is the single most-imported file in the
+  codebase (354 lines, the largest non-component file)
 
 **`src/lib/`:**
-- Purpose: General utility functions
-- Contains: `utils.ts` with `cn()` (Tailwind class merge) and `generateId()` (random ID)
+- Purpose: Generic, framework-agnostic helpers (distinct from `src/shared/`,
+  which is app/infra-specific)
+- Contains: `utils.ts` — `cn()` (Tailwind class merge via clsx + tailwind-merge),
+  `generateId()`
+
+**`public/`:**
+- Purpose: Static assets served as-is, plus PWA artifacts
+- Contains: `brand/` (logos, partner badges), `icons/` (PWA icons),
+  `images/`, `manifest.json` (PWA manifest), `sw.js` (hand-written service worker)
+- Generated: No (hand-authored, including `sw.js`)
+- Committed: Yes
 
 ## Key File Locations
 
 **Entry Points:**
-- `src/app/layout.tsx`: Root layout -- QueryProvider, ThemeProvider wrappers
-- `src/app/page.tsx`: Marketing landing page (standalone, ~955 lines)
-- `src/app/chat/page.tsx`: Chat page -- delegates to `<Chat />` component
-- `src/app/(auth)/login/page.tsx`: Login form page
-- `src/app/(auth)/signup/page.tsx`: Registration form page
+- `src/app/layout.tsx`: Root layout — providers, theme-flash script, SW registration
+- `src/app/page.tsx`: Landing page, server component
+- `src/app/chat/page.tsx`, `src/app/settings/page.tsx`, `src/app/onboarding/page.tsx`,
+  `src/app/training/layout.tsx`: Main authenticated app entry points
+- `src/app/portal/page.tsx`, `src/app/portal/(admin)/layout.tsx`,
+  `src/app/portal/trainer/layout.tsx`: Internal portal entry points + auth gates
 
 **Configuration:**
-- `next.config.js`: Standalone output mode, unoptimized images
-- `tsconfig.json`: ES2022 target, strict mode, `@/*` path alias to `./src/*`
-- `tailwind.config.ts`: Custom theme colors, font families
-- `components.json`: shadcn/ui component configuration
-- `.eslintrc.json`: ESLint config (extends `next/core-web-vitals`)
-- `Dockerfile`: Multi-stage Docker build for Cloud Run
-- `cloudbuild.yaml`: Google Cloud Build pipeline
+- `next.config.js`: standalone output, unoptimized images, no-cache headers
+  for authenticated routes
+- `tsconfig.json`: `@/*` → `./src/*` path alias, strict mode, ES2022 target
+- `tailwind.config.ts`: design tokens, dark mode (class-based), custom fonts
+- `.eslintrc.json`: `next/core-web-vitals` only, no custom rules
+- `.env.local` / `.env.production` (not read — see forbidden files policy):
+  hold `NEXT_PUBLIC_*` backend URLs and OAuth client IDs
 
 **Core Logic:**
-- `src/shared/lib/apiClient.ts`: All axios clients, token storage, auth interceptors, refresh logic
-- `src/features/chat/hooks/useChat.ts`: Chat message state management and API interaction
-- `src/features/chat/services/chatApi.ts`: Chat REST API calls (send message, conversations CRUD)
-- `src/features/auth/services/authApi.ts`: Auth API calls (login, register, JWT decode)
-- `src/features/auth/hooks/useAuth.ts`: Auth state hook with React Query
-- `src/features/strava/services/stravaApi.ts`: Strava token exchange and status check
+- `src/shared/lib/apiClient.ts`: all HTTP client setup, auth token
+  lifecycle, refresh logic — read this before touching any service file
+- `src/features/<name>/services/*Api.ts`: all REST calls for a feature
+- `src/features/<name>/hooks/use*.ts`: all stateful logic for a feature
 
-**Styling:**
-- `src/app/globals.css`: CSS custom properties (light/dark themes), font imports, scrollbar styles, animations
+**Testing:**
+- Not applicable — no test framework, no test files anywhere in the
+  repository (confirmed: zero `*.test.*`/`*.spec.*` files, no Jest/Vitest/
+  Playwright/Cypress config, no `test` script in `package.json`)
 
 ## Naming Conventions
 
 **Files:**
-- Components: PascalCase (`ChatHeader.tsx`, `MessageBubble.tsx`, `AuthLayout.tsx`)
-- Hooks: camelCase with `use` prefix (`useChat.ts`, `useAuth.ts`, `useStrava.ts`)
-- Services: camelCase with `Api` suffix (`chatApi.ts`, `authApi.ts`, `stravaApi.ts`)
-- Types: camelCase with descriptive suffix (`auth.types.ts`)
-- Schemas: camelCase with `.schema` suffix (`auth.schema.ts`)
-- Utils: camelCase (`imageValidation.ts`, `oauth.ts`, `utils.ts`)
-- Barrel files: `index.ts`
+- Components: PascalCase — `ChatInput.tsx`, `TrainerPortal.tsx`, `PlansSection.tsx`
+- Hooks: camelCase with `use` prefix — `useChat.ts`, `useOnboarding.ts`, `usePortalAuth.ts`
+- Services: camelCase with `Api` suffix — `chatApi.ts`, `portalAuthApi.ts`, `coachingApi.ts`
+- Types: either `<domain>.types.ts` (e.g. `coaching.types.ts`) or a bare
+  `index.ts` inside a `types/` folder
+- Utilities: camelCase — `imageValidation.ts`, `oauth.ts`
+- UI primitives (`src/components/ui/`): kebab-case — `scroll-area.tsx`,
+  `button.tsx` (the one place kebab-case is used; everywhere else is PascalCase/camelCase)
 
 **Directories:**
-- Feature modules: lowercase (`auth`, `chat`, `settings`, `strava`)
-- Sub-directories: lowercase plural (`components`, `hooks`, `services`, `types`, `utils`, `schemas`)
-- Component sub-folders: PascalCase when component has its own directory (`Sidebar/`)
-- Route groups: parenthesized (`(auth)`)
+- Feature folders: kebab-case or lowerCamelCase, inconsistently — most are
+  kebab-case (`portal-auth`, `whatsapp-device`, `integration-alert`,
+  `my-group`) but two are camelCase (`promoCode`, `runPoints`); no
+  normalization has been applied across the 27 feature directories
+- Standard subfolders inside every feature: `components/`, `hooks/`,
+  `services/`, `types/` (not all features have all four — e.g. `landing`
+  has no `services/` or `hooks/`, being purely static marketing content)
 
 ## Where to Add New Code
 
-**New Feature Module:**
-- Create directory: `src/features/{feature-name}/`
-- Add sub-directories as needed: `components/`, `hooks/`, `services/`, `types/`, `utils/`
-- Create barrel file: `src/features/{feature-name}/index.ts`
-- Create page route: `src/app/{feature-name}/page.tsx` that imports from the barrel file
+**New consumer-facing feature:**
+- Create `src/features/<kebab-case-name>/` with `components/`, `hooks/`,
+  `services/`, `types/`, and an `index.ts` barrel re-exporting the public API
+- Add a route under `src/app/<route>/page.tsx` that imports the feature's
+  top-level component from `@/features/<kebab-case-name>`
+- If the feature needs its own backend calls, add a `services/<name>Api.ts`
+  using the appropriate existing axios client from
+  `src/shared/lib/apiClient.ts` (do not create a new axios instance unless
+  the feature talks to a genuinely new backend service)
 
-**New Page Route:**
-- Create: `src/app/{route-name}/page.tsx`
-- Keep the page thin -- import and render a component from `src/features/`
-- For auth-grouped routes, place under `src/app/(auth)/`
+**New portal (admin/trainer) feature:**
+- Follow the `portal-*` naming convention (`portal-<domain>`) to keep it
+  visually grouped with the seven existing portal feature modules
+- Use `portalApiClient` (not `runmidApiClient`) and `usePortalAuth` for the
+  auth check — never reuse consumer `tokenStorage`/`useAuth`
+- Add the route under `src/app/portal/(admin)/<name>/page.tsx` (admin role)
+  or `src/app/portal/trainer/<name>/page.tsx` (trainer role) — the
+  respective route-group `layout.tsx` already handles the auth redirect, so
+  the new page itself needs no guard
 
-**New Chat Component:**
-- Component: `src/features/chat/components/{ComponentName}.tsx`
-- Export from barrel: add to `src/features/chat/index.ts`
+**New shared UI primitive:**
+- Add to `src/components/ui/` using kebab-case filename,
+  `React.forwardRef` + `displayName`, built on Radix UI where an accessible
+  primitive exists upstream
 
-**New API Service Method:**
-- Add method to the relevant service object in `src/features/{feature}/services/{feature}Api.ts`
-- Use the appropriate axios client from `src/shared/lib/apiClient.ts`
+**New cross-feature utility:**
+- Framework-agnostic helper → `src/lib/utils.ts` (or a new file beside it)
+- App/infra-specific (needs env vars, providers, etc.) → `src/shared/lib/`
+  or `src/shared/hooks/`
 
-**New Hook:**
-- Create: `src/features/{feature}/hooks/use{HookName}.ts`
-- Export from barrel file
-
-**New Shared UI Component:**
-- Create: `src/components/ui/{component-name}.tsx`
-- Follow shadcn/ui pattern (Radix UI base, `cn()` for class merging)
-
-**New Validation Schema:**
-- Add to existing schema file or create new: `src/features/{feature}/schemas/{feature}.schema.ts`
-- Export both the schema and the inferred TypeScript type
-
-**New Shared Utility:**
-- Add to `src/lib/utils.ts` for general utilities
-- For feature-specific utils, use `src/features/{feature}/utils/`
-
-**New Provider:**
-- Create: `src/shared/providers/{ProviderName}.tsx`
-- Wrap in `src/app/layout.tsx`
+**New environment-gated capability:**
+- Add a flag to `src/shared/config/featureFlags.ts` rather than deleting
+  feature code outright (existing pattern: `GOOGLE_INTEGRATION_ENABLED`)
 
 ## Special Directories
 
-**`public/`:**
-- Purpose: Static assets served at root URL
-- Generated: No
-- Committed: Yes
-
 **`.next/`:**
 - Purpose: Next.js build output
-- Generated: Yes (by `npm run build` or `npm run dev`)
-- Committed: No (in `.gitignore`)
+- Generated: Yes
+- Committed: No (gitignored)
 
 **`node_modules/`:**
 - Purpose: npm dependencies
-- Generated: Yes (by `npm install`)
-- Committed: No (in `.gitignore`)
+- Generated: Yes
+- Committed: No (gitignored)
+
+**`aidlc/`:**
+- Purpose: AI-DLC workflow framework state (memory, knowledge, intents) —
+  not application code
+- Generated: Partially (state files are tool-managed)
+- Committed: Yes (per project convention; see root `CLAUDE.md`/`AGENTS.md`)
 
 **`.planning/`:**
-- Purpose: GSD planning and codebase analysis documents
-- Generated: By analysis tools
-- Committed: No
+- Purpose: GSD planning artifacts (phase plans, codebase maps, fixes)
+- Generated: Partially (this document and its siblings are tool-generated)
+- Committed: Yes
 
-**`scripts/`:**
-- Purpose: Deployment and operational scripts
-- Contains: `deploy.sh` for Google Cloud Run deployment
+**`public/`:**
+- Purpose: Statically served files, including the hand-written PWA service
+  worker (`sw.js`) and manifest
+- Generated: No
 - Committed: Yes
 
 ---
 
-*Structure analysis: 2026-04-22*
+*Structure analysis: 2026-12-26*

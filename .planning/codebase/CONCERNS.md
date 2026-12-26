@@ -1,139 +1,137 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-12-26
 
 ## Tech Debt
 
-**Duplicated Token Refresh Interceptors:**
-- Issue: The 401 response interceptor with token refresh logic is copy-pasted three times -- once for `apiClient`, once for `runmidApiClient`, and once for `chatApiClient`. Each copy is ~50 lines of identical logic.
-- Files: `src/shared/lib/apiClient.ts` (lines 89-147, 170-226, 249-305)
-- Impact: Any bug fix or behavior change must be applied in three places. Shared `isRefreshing` and `failedQueue` state creates potential race conditions if refresh triggers from different clients simultaneously.
-- Fix approach: Extract a `createRefreshInterceptor(client)` factory function. Apply it to each axios instance. Share the refresh state module-level as today, but through a single code path.
+**Token-refresh logic duplicated across axios clients:**
+- Issue: The 401-refresh interceptor (queue, `isRefreshing` flag, retry original request, call `authApiClient.post('/api/auth/refresh', ...)`) is copy-pasted almost verbatim between `apiClient` and `runmidApiClient` in `src/shared/lib/apiClient.ts` (lines ~60-145 and ~175-245). `chatApiClient` and `backofficeApiClient` deliberately skip refresh entirely (comment: "Auth state is managed by useAuth hook" / "no auth redirect"), and `portalApiClient` has yet a third, simpler pattern (clear token + redirect, no refresh at all, because portal tokens are long-lived).
+- Files: `src/shared/lib/apiClient.ts` (354 lines, 5 separate axios instances)
+- Impact: A fix to the refresh/retry logic (e.g. the `REAUTH_REQUIRED` carve-out already added to `runmidApiClient`, see inline comment at line ~190) has to be remembered and re-applied to `apiClient` independently — it was not. If `apiClient` ever calls an endpoint that returns `REAUTH_REQUIRED`, it will force-logout the user instead of deferring to the caller, reproducing the exact bug class the comment describes.
+- Fix approach: Extract a single `createAuthenticatedClient(baseURL, { refresh: boolean })` factory (or a shared interceptor function parameterized by client) so the refresh/retry/queue logic and the `REAUTH_REQUIRED` bypass live in one place.
 
-**Massive Landing Page Component:**
-- Issue: `page.tsx` is 955 lines containing 10+ inline component definitions (RunmindLogo, CheckIcon, XIcon, ArrowIcon, PlayIcon, StarIcon, FeatureCard, IntegrationCard, PricingCard, TestimonialCard) plus the full page layout and inline CSS animations.
-- Files: `src/app/page.tsx`
-- Impact: Slow to parse, hard to maintain, impossible to reuse individual components. CSS-in-JS via `<style jsx>` at the bottom is inconsistent with Tailwind approach used elsewhere.
-- Fix approach: Extract each component to `src/features/landing/components/`. Move animations to `globals.css` or Tailwind config. Consider splitting the page into section components.
+**Raw `fetch()` bypasses the shared Strava-token-fetch, no caching:**
+- Issue: `stravaActivitiesApi.ts`'s `stravaFetch()` helper calls `getStravaToken()` (a `runmidApiClient.get('/api/v1/strava/access-token')` round trip) on **every single Strava API call**, with no in-memory caching or request de-duplication.
+- Files: `src/features/strava/services/stravaActivitiesApi.ts` (lines 14-40)
+- Impact: Loading a screen that fires several Strava calls concurrently (e.g. activities list + athlete stats) issues one backend round trip per call just to fetch the same access token, doubling network latency and backend load for no functional benefit.
+- Fix approach: Cache the token in memory for its lifetime (or at least de-duplicate concurrent in-flight token requests with a shared promise) inside `stravaActivitiesApi.ts`.
 
-**Manual State Management in Chat:**
-- Issue: `useConversations` and `useChat` use raw `useState` for server state (conversations list, messages), while the rest of the app (auth, strava) correctly uses React Query. This creates inconsistency and misses caching, deduplication, and background refetching.
-- Files: `src/features/chat/hooks/useConversations.ts`, `src/features/chat/hooks/useChat.ts`
-- Impact: No automatic cache invalidation, no optimistic update rollback, no stale-while-revalidate. Manual loading/error states duplicate what React Query provides.
-- Fix approach: Migrate to `useQuery` for conversation list and conversation detail. Use `useMutation` for send/delete/rename with optimistic updates.
+**Dead build-arg plumbing in both deploy paths:**
+- Issue: `Dockerfile` has no `ARG`/`ENV` declarations for any `NEXT_PUBLIC_*` variable — its own comment (lines 6-12) explains that the previous ARG/ENV chain was deliberately removed because it silently clobbered values to `""` when building without `--build-arg` flags (e.g. `gcloud run deploy --source=.`). `.env.production` (committed, public values only) is now the sole source of truth that `next build` reads automatically. However, both `cloudbuild.yaml` (5 `--build-arg` flags) and `.github/workflows/deploy.yml` (6 `--build-arg` flags, including `NEXT_PUBLIC_BACKOFFICE_API_URL`) still pass build-args to `docker build` as if the old ARG/ENV chain still existed.
+- Files: `Dockerfile`, `cloudbuild.yaml`, `.github/workflows/deploy.yml`
+- Impact: These build-args are now no-ops (Docker build-args with no matching `ARG` in the Dockerfile are simply ignored/unconsumed) — the values baked into the production image come entirely from the committed `.env.production`, not from either CI file. This makes the team-flagged "Strava client ID mismatch between `cloudbuild.yaml` (`263776`) and `scripts/deploy.sh` (`165299`)" a red herring: **neither value is actually used** at build time for the image that matters; the real production value lives only in `.env.production`. Anyone "fixing" the mismatch by editing `cloudbuild.yaml` or `deploy.yml` will see no effect and may be confused when behavior doesn't change.
+- Fix approach: Delete the unused `--build-arg` flags from `cloudbuild.yaml` and `.github/workflows/deploy.yml` (or add a comment pointing at `.env.production` as the real source of truth), and verify/correct the actual `NEXT_PUBLIC_STRAVA_CLIENT_ID` value only in `.env.production`.
 
-**Unused Type Definitions:**
-- Issue: `Folder`, `Project`, and `SidebarState` types are defined but never used by any component or hook. `Conversation` type has `folderId` and `projectId` fields that are always set to `null`.
-- Files: `src/features/chat/types/index.ts` (lines 43-66)
-- Impact: Dead code that confuses future developers about feature scope. Suggests an abandoned folder/project feature.
-- Fix approach: Remove unused types. Remove `folderId` and `projectId` from `Conversation` type.
+**AI-tool skill directories duplicated across four tool roots:**
+- Issue: `.claude/skills/`, `.agents/skills/`, `.junie/skills/`, and `.qwen/skills/` all carry their own copies of the same Stripe skill set (`stripe-best-practices`, `stripe-directory`, `stripe-projects`, `upgrade-stripe`), despite the project having no Stripe integration in `src/` (Stripe only appears in legal copy and promo-code admin UI text, not as an SDK dependency — confirmed absent from `package.json`).
+- Files: `.claude/skills/`, `.agents/skills/`, `.junie/skills/`, `.qwen/skills/`
+- Impact: Repo bloat and multiple copies to keep in sync if these skills are ever edited; no functional runtime impact.
+- Fix approach: Consolidate to a single tool-agnostic skills root if the project's tooling supports it, or confirm which AI tools are actually in active use and drop the rest.
 
-**`rememberMe` Checkbox Has No Effect:**
-- Issue: The login page has a "Manter conectado por 30 dias" checkbox with state, but the value is never sent to the API or used to configure token persistence.
-- Files: `src/app/(auth)/login/page.tsx` (lines 16, 121-132)
-- Impact: Users expect the checkbox to do something. Token persistence is always the same (localStorage) regardless of checkbox state.
-- Fix approach: Either pass `rememberMe` to the login API call and adjust token storage (e.g., sessionStorage vs localStorage), or remove the checkbox.
+## Known Bugs
+
+**None currently open in `.planning/fixes/`** — the three documented fixes (`strava-reauth-account-switch-bug.md`, `device-link-uses-wame-flow.md`, `whatsapp-unlink-reauth-redesign.md`) are all resolved and describe completed work, not open issues. They are useful history for two fragile areas documented below (Strava reauth branching, WhatsApp device linking).
+
+**Google authentication repeatedly toggled on/off via source edits:**
+- Symptoms: Commit history shows `feat(auth): disable direct /login access on production domain` → `feat(landing): hide login behind host check, keep it on canary/staging` → `fix(landing): swap Google for Garmin in login modal` → later (per `.planning/quick/261217-iot-reativar-o-login-integra-o-google-no-run`) Google login being re-enabled, and the most recent commit (`14f403d`) disables the Google Health connect button again.
+- Files: `src/features/landing/components/LandingPage.tsx` (host-based check, see `// waitlist-only -- true everywhere else` comment), `src/features/auth/hooks/useAuth.ts`, chat welcome screen code touched by `14f403d`
+- Trigger: Any change to login-provider availability currently requires a source edit + deploy rather than a config/flag flip.
+- Workaround: None — this is the working pattern today. Flagged because each toggle is a source-code change tracked only by commit history, with no single place that shows "what's currently enabled where."
 
 ## Security Considerations
 
-**No Next.js Middleware for Route Protection:**
-- Risk: Authentication checks happen client-side only, inside components via `useEffect` redirects. There is no `middleware.ts` file at the project root. Unauthenticated users can briefly see protected page content before the redirect fires.
-- Files: `src/features/chat/components/Chat.tsx` (lines 21-25), no `src/middleware.ts` exists
-- Current mitigation: Components return `null` while checking auth, but the page shell still renders.
-- Recommendations: Add a `middleware.ts` at the project root to protect `/chat`, `/settings`, and other authenticated routes server-side. Check for the JWT cookie/token before the page even loads.
+**JWT access/refresh tokens stored in `localStorage`:**
+- Risk: `tokenStorage` (consumer auth), `portalTokenStorage` (admin/trainer portal), and the Strava/Garmin OAuth state are all persisted in `localStorage` (`src/shared/lib/apiClient.ts`). Unlike `httpOnly` cookies, `localStorage` is readable by any JavaScript running on the page, so a successful XSS anywhere in the app (including third-party scripts) can exfiltrate long-lived refresh tokens, not just the current session.
+- Files: `src/shared/lib/apiClient.ts` (`tokenStorage`, `portalTokenStorage`)
+- Current mitigation: None specific to token storage. The app does limit `dangerouslySetInnerHTML` usage (see next item) and the portal is a low-traffic internal tool, but there is no CSP header configured in `next.config.js`.
+- Recommendations: Consider migrating to `httpOnly` cookies for refresh tokens (requires backend cookie support) or at minimum add a Content-Security-Policy header in `next.config.js`'s `headers()` function to reduce the blast radius of any future XSS.
 
-**`dangerouslySetInnerHTML` Usage:**
-- Risk: Testimonial text is rendered with `dangerouslySetInnerHTML` in the AuthLayout component. While the current content is hardcoded (not user-generated), this pattern is dangerous if testimonials ever come from a CMS or API.
-- Files: `src/features/auth/components/AuthLayout.tsx` (line 163)
-- Current mitigation: Content is currently static strings defined in page components.
-- Recommendations: Replace with JSX (React nodes) for testimonial text. The landing page already does this correctly with `<>` fragments and `<strong>` tags. The login/signup pages should follow the same approach.
+**Portal (admin/trainer) route protection is client-side only, no Next.js middleware:**
+- Risk: There is no `middleware.ts` anywhere in the repo. Every `/portal/*` route group guards access only inside a `'use client'` layout (`src/app/portal/(admin)/layout.tsx`, `src/app/portal/trainer/layout.tsx`) via a `useEffect` that checks `isAuthenticated`/`role` — derived from **unverified** client-side JWT payload decoding (`portalAuthApi.getRole()` in `src/features/portal-auth/services/portalAuthApi.ts` calls `decodeJwtPayload()`, a base64 decode with no signature check).
+- Files: `src/app/portal/(admin)/layout.tsx`, `src/app/portal/trainer/layout.tsx`, `src/features/portal-auth/services/portalAuthApi.ts`
+- Current mitigation: Actual data access is still gated server-side — every portal API call goes through `portalApiClient`, which the backend presumably validates and which redirects to `/portal/login` on a 401/403. The client-side role check is UX-only (controls which layout/nav renders), not a real authorization boundary, so this is lower severity than it first appears. This repo handles trainer-portal data that is coaching/health-adjacent (per `.claude/CLAUDE.md` memory on Joelson/trainer feature), making even a UX-layer leak (e.g. briefly rendering admin nav labels or cached list data before a 403) worth closing.
+- Recommendations: Add Next.js `middleware.ts` matching `/portal/:path*` that checks for presence of the portal token and role claim before the page renders, to eliminate the brief flash-of-protected-UI and to not rely on a single client component's `useEffect` firing before any data fetch starts.
 
-**JWT Decoded Client-Side Without Verification:**
-- Risk: `authApi.getProfile()` decodes the JWT payload with `atob()` without verifying the signature. `authApi.isAuthenticated()` trusts the client-side expiry check. A tampered token would pass client-side checks.
-- Files: `src/features/auth/services/authApi.ts` (lines 10-28, 91-100)
-- Current mitigation: Backend APIs validate tokens server-side on every request. Client-side decode is for display purposes only.
-- Recommendations: This is acceptable for UI-only decisions, but document that the client should never trust JWT claims for authorization. The `getProfile` function returns fabricated data (e.g., `createdAt: new Date().toISOString()`) which is misleading -- consider fetching real profile data from an API endpoint.
+**`dangerouslySetInnerHTML` used in three runtime-content contexts:**
+- Risk: `src/features/chat/components/MessageBubble.tsx` (line ~140) renders assistant chat content via `dangerouslySetInnerHTML` whenever `hasRichContent()` detects a `<...>` substring or `**bold**` markdown — this content ultimately originates from the chat-agent backend's response, including tool results (e.g. YouTube video titles). `src/features/auth/components/AuthLayout.tsx` (line ~161) renders `testimonial.text` the same way, but testimonials are hardcoded in `LoginPage.tsx`, not user/backend-controlled, so that one is low risk.
+- Files: `src/features/chat/components/MessageBubble.tsx`, `src/features/chat/hooks/useChat.ts` (`escapeHtml`, `isSafeYoutubeUrl`, `isSafeYoutubeThumbnailUrl` — the existing defenses), `src/features/auth/components/AuthLayout.tsx`
+- Current mitigation: `useChat.ts` already HTML-escapes text fields pulled from tool results and validates YouTube URLs/thumbnails against an allowlist of hostnames before embedding them (documented inline as "defense-in-depth"). `markdownToHtml()` in `MessageBubble.tsx` only escapes `**`/`*`/`\n`, assuming the raw backend `content` string is otherwise safe (no general HTML sanitization library, e.g. DOMPurify, is used anywhere in the codebase — confirmed absent from `package.json`).
+- Recommendations: If the chat-agent backend's output format ever allows free-form HTML beyond youtube/bold/italic blocks, add a proper sanitizer (e.g. DOMPurify) at the `MessageBubble` boundary rather than relying solely on backend-side escaping discipline staying correct.
 
-**`.env.production` Not Ignored Properly:**
-- Risk: `.env.production` is listed in `.gitignore` but it exists in the working directory. If `.gitignore` rules are misconfigured or the file is force-added, production API URLs could leak.
-- Files: `.env.production`, `.gitignore`
-- Current mitigation: The `.gitignore` file does list `.env.production`.
-- Recommendations: Verify the file is not tracked. Consider using only `.env.local` and build-time args (already done via Dockerfile ARGs) to avoid any `.env.production` file on disk.
+**`NEXT_PUBLIC_*` secrets are compile-time-embedded and world-readable — expected but worth noting:**
+- Risk: All `NEXT_PUBLIC_*` values (Strava/Garmin OAuth client IDs, API base URLs) are baked into the client bundle at build time via `.env.production`, which is intentionally committed (per `.gitignore`'s own comment: "it must only ever hold public values, never a secret"). This is correct Next.js practice, not a bug, but it means any future contributor adding a genuinely secret value to `.env.production` by mistake would ship it to every browser.
+- Files: `.env.production` (existence noted only; contents not read per this analysis's data-handling policy)
+- Current mitigation: The `.gitignore` comment itself documents the constraint.
+- Recommendations: Keep enforcing via code review that only OAuth client IDs and public API URLs ever land in `.env.production`.
 
 ## Performance Bottlenecks
 
-**Character-by-Character Typing Effect:**
-- Problem: Every assistant message triggers a typing animation that calls `setDisplayedText` once per character via `setInterval`. For a 500-character response, this is 500 React state updates and re-renders.
-- Files: `src/features/chat/hooks/useTypingEffect.ts`, `src/features/chat/components/MessageBubble.tsx`
-- Cause: `setInterval` with 15ms delay calling `setState` on every tick. React batching helps, but the component tree still reconciles 500 times.
-- Improvement path: Use `requestAnimationFrame` with chunked updates (e.g., 5-10 characters per frame). Or use a CSS animation approach. Or render chunks of text rather than character-by-character.
+**`images.unoptimized: true` disables Next.js image optimization app-wide:**
+- Problem: Every `next/image` usage across the app (chat attachments, onboarding assets, landing page images) skips Next's automatic resizing/format-conversion/lazy-loading optimizations.
+- Files: `next.config.js` (`images: { unoptimized: true }`)
+- Cause: Chosen deliberately for static-export/Docker-standalone compatibility (per `CLAUDE.md`: "Images: unoptimized (for static export compatibility)"), not an oversight.
+- Improvement path: If image-heavy pages (landing page hero/testimonials) show real LCP issues, consider a dedicated image CDN (e.g. Cloudinary, imgix) referenced by `remotePatterns`, which works even with `unoptimized: true` disabled, rather than continuing to rely on raw `<img>` + unoptimized `next/image`.
 
-**No Pagination for Conversation Messages:**
-- Problem: `chatApi.getConversation(id)` loads all messages at once. Long conversations will have slow initial loads and high memory usage.
-- Files: `src/features/chat/services/chatApi.ts` (line 116-119), `src/features/chat/hooks/useChat.ts` (line 136-157)
-- Cause: No pagination params on the message fetch endpoint.
-- Improvement path: Add cursor-based pagination to the messages API. Load recent messages first, fetch older on scroll-up.
-
-**Unoptimized Images in Next.js Config:**
-- Problem: `images.unoptimized: true` disables all Next.js image optimization (resizing, WebP conversion, lazy loading).
-- Files: `next.config.js` (line 8)
-- Cause: Set for "static export compatibility" per the comment, but the app uses `standalone` output mode (not static export).
-- Improvement path: Remove `unoptimized: true` since the app runs as a Node.js server (`standalone` mode), which supports the Image Optimization API. This will significantly improve LCP for image-heavy pages.
+**Ten `<img>` elements instead of `next/image`, flagged by the project's own linter:**
+- Problem: `npm run lint` currently emits 6 distinct `@next/next/no-img-element` warnings (not errors — they don't fail CI) across `src/app/auth/garmin/callback/page.tsx`, `src/app/auth/google/callback/page.tsx`, `src/app/auth/strava/callback/page.tsx`, `src/features/auth/components/AuthLayout.tsx`, `src/features/onboarding/components/WelcomeStep.tsx`, and `src/features/training/components/TrainingHeader.tsx`, plus 4 more instances in landing components where the warning is pre-emptively suppressed via `eslint-disable-next-line @next/next/no-img-element` (`AboutSection.tsx`, `ConversationSection.tsx`, `HeroSection.tsx`, `LandingHeader.tsx`, `EventsTable.tsx`, `EventCard.tsx`).
+- Files: see list above
+- Cause: `unoptimized: true` makes `next/image`'s main benefit (automatic optimization) moot for local assets, which likely motivated the plain `<img>` shortcut, but `next/image` still provides lazy-loading and explicit width/height (layout-shift prevention) independent of the optimizer.
+- Improvement path: Swap remaining `<img>` tags for `next/image` where width/height are known, to get lazy-loading and CLS prevention even with the optimizer disabled.
 
 ## Fragile Areas
 
-**Chat State Synchronization:**
-- Files: `src/features/chat/components/Chat.tsx`, `src/features/chat/hooks/useChat.ts`, `src/features/chat/hooks/useConversations.ts`
-- Why fragile: Three pieces of state must stay in sync: `useChat.conversationId`, `useConversations.activeConversationId`, and the actual messages. The `justCreatedRef` in `Chat.tsx` is a manual workaround to prevent double-loading when a new conversation is created. The `eslint-disable-next-line react-hooks/exhaustive-deps` suppression on the effect (line 49) signals a dependency issue.
-- Safe modification: When changing conversation-related logic, trace both hooks simultaneously. Test new conversation creation, switching between conversations, and starting fresh conversations carefully.
-- Test coverage: No tests exist.
+**Strava OAuth callback branching (`isLoggedIn` / attach-vs-login paths):**
+- Files: `src/app/auth/strava/callback/page.tsx`
+- Why fragile: This file has already been the site of one documented production bug (`.planning/fixes/strava-reauth-account-switch-bug.md`) caused by changing the branch condition from plain `isLoggedIn` to `isLoggedIn && !pendingUnlink` to route reauth through the wrong endpoint — the blind-login path resolves accounts only by Strava `athlete_id` with no email fallback, so a mismatch silently created a ghost account and "logged out" the user. The fix reverted to the simpler condition, but the underlying risk (any future `pendingUnlink`/reauth special-casing here breaks the same way) is structural, not removed.
+- Safe modification: Any change to this file's branch logic must preserve the invariant documented in the fix's "Why these design choices" section — reauth and normal-connect both go through the ATTACH endpoint (`stravaApi.exchangeCode`) whenever the user already has a valid session; only a genuinely logged-out user hits the LOGIN endpoint (`stravaApi.login`).
+- Test coverage: None (no test suite in the repo at all — see Test Coverage Gaps below). This is the single highest-risk untested file given its bug history.
 
-**Token Refresh Race Condition:**
-- Files: `src/shared/lib/apiClient.ts`
-- Why fragile: Three axios instances share `isRefreshing` and `failedQueue` module-level variables. If `apiClient` and `chatApiClient` both get 401s at nearly the same time, the shared `isRefreshing` flag prevents duplicate refreshes -- but the `failedQueue` mixes requests from different clients. When the queue is processed, each request's `resolve` callback retries with the correct client, so it works, but the interleaving is hard to reason about.
-- Safe modification: Always test concurrent 401 scenarios from multiple API clients.
-- Test coverage: No tests exist.
+**WhatsApp device linking/unlinking reauth gate (`REAUTH_REQUIRED` flow):**
+- Files: `src/features/whatsapp-device/hooks/useWhatsAppDevice.ts`, `src/features/whatsapp-device/components/WhatsAppDeviceCard.tsx`, `src/features/whatsapp-device/components/UnlinkConfirmModal.tsx`, `src/shared/lib/apiClient.ts` (the `REAUTH_REQUIRED` carve-out inside `runmidApiClient`'s response interceptor)
+- Why fragile: This area has been redesigned twice in rapid succession (`device-link-uses-wame-flow.md` deferred the OTP-based linking UI entirely after discovering the production WhatsApp Business Account isn't eligible for Authentication-category templates; `strava-reauth-account-switch-bug.md` then had to fix a regression this same reauth flow caused in the unrelated Strava callback). The `REAUTH_REQUIRED` special case in `apiClient.ts` only exists on `runmidApiClient`, not on plain `apiClient` (see Tech Debt above) — a latent trap if this endpoint is ever called through the wrong client.
+- Safe modification: Before touching this flow again, re-read both `.planning/fixes/device-link-uses-wame-flow.md` and `.planning/fixes/strava-reauth-account-switch-bug.md` in full — they document non-obvious backend constraints (Meta template eligibility gating, `login_at` claim requirements) that aren't visible from the frontend code alone.
+- Test coverage: None.
 
-**Strava OAuth Flow:**
-- Files: `src/features/strava/utils/oauth.ts`, `src/app/auth/strava/callback/page.tsx`
-- Why fragile: OAuth state is stored in `localStorage` and validated on callback. If the user opens multiple tabs or the page reloads during the flow, the state can be lost. The `console.log('Exchanging code with backend...')` on line 69 of the callback page is debug logging left in production code.
-- Safe modification: Test the full OAuth flow end-to-end. Verify behavior when callback is hit without prior state in localStorage.
-- Test coverage: No tests exist.
+**`TrainerPortal.tsx` and `PlansSection.tsx` — large, state-heavy components:**
+- Files: `src/features/portal-coaching/components/TrainerPortal.tsx` (440 lines), `src/features/settings/components/PlansSection.tsx` (431 lines)
+- Why fragile: Both mix significant business logic (pricing-interval math in `PlansSection.tsx`'s `effectiveMonthlyCentavos`/`savingsPercent`; coaching-rule CRUD and trainer-portal tab state in `TrainerPortal.tsx`) with large render trees in a single file, making partial changes harder to reason about safely.
+- Safe modification: Prefer extracting pure calculation functions (already partially done — `formatCurrency`, `formatDate`, `effectiveMonthlyCentavos`, `savingsPercent` are already top-level pure functions in `PlansSection.tsx`) into their own files rather than adding more branches inline.
+- Test coverage: None.
 
-## Test Coverage Gaps
+**16 `eslint-disable-next-line react-hooks/exhaustive-deps` suppressions:**
+- Files: `src/app/portal/page.tsx`, `src/app/portal/trainer/layout.tsx`, `src/app/settings/page.tsx`, `src/app/portal/(admin)/layout.tsx`, `src/features/chat/components/Chat.tsx`, `src/features/promoCode/components/PromoCodeInput.tsx`, `src/features/account/components/DeleteAccountSection.tsx`, `src/features/portal-coaching/components/DeleteProfileModal.tsx`, `src/features/onboarding/components/OnboardingFlow.tsx` (9 of the 16 total `eslint-disable` comments in the repo; the rest suppress `@next/next/no-img-element` or `react/no-danger`)
+- Why fragile: Each suppression is a point where a `useEffect`/`useCallback` intentionally runs with a stale closure over some dependency — correct today, but silently wrong if a future edit changes what the effect needs to read, since the linter can no longer catch it.
+- Safe modification: When editing any of these effects, manually verify every value referenced inside is either stable or intentionally excluded (e.g. "run once on mount" effects checking auth), not just leave the disable comment in place by habit.
+- Test coverage: None.
 
-**No Tests Exist:**
-- What's not tested: The entire codebase. There are zero test files (`*.test.*` or `*.spec.*`). No test framework is configured (no `jest.config.*` or `vitest.config.*`).
-- Files: All files in `src/`
-- Risk: Every change is deployed without automated verification. Regressions are caught only by manual testing or user reports. The token refresh logic, chat state management, and OAuth flow are all high-risk areas with no safety net.
-- Priority: **High** -- Add at minimum: (1) unit tests for `tokenStorage` and auth utilities, (2) unit tests for `useChat` and `useConversations` hooks, (3) integration test for the token refresh interceptor, (4) test for image validation utility.
+## Scaling Limits
 
-## Missing Critical Features
-
-**No Error Boundary:**
-- Problem: There is no React Error Boundary in the component tree. An unhandled error in any component will crash the entire app with a white screen.
-- Blocks: Graceful error recovery, user-facing error messages for unexpected failures.
-
-**No Loading/Skeleton States for Auth Check:**
-- Problem: Protected pages return `null` while checking authentication (`Chat.tsx` line 83-85). Users see a blank screen until the auth check completes.
-- Blocks: Good perceived performance on protected routes.
-
-**No Logging Infrastructure:**
-- Problem: All error handling uses `console.error`. There is no structured logging, no error tracking service (Sentry, etc.), and no way to monitor production errors.
-- Files: `src/features/chat/hooks/useConversations.ts`, `src/features/chat/hooks/useChat.ts`
-- Blocks: Production debugging, error alerting, usage analytics.
-
-**No Rate Limiting or Debouncing on Chat Input:**
-- Problem: Users can rapidly submit messages with no client-side throttling or debounce. The `isSubmitting` flag in `useChatInput` prevents concurrent submissions but not rapid sequential ones.
-- Files: `src/features/chat/hooks/useChatInput.ts`
-- Blocks: Protection against accidental double-sends or abuse.
+**Single shared `axios` instance per backend, no request cancellation/dedup framework:**
+- Current capacity: Each of the 5 axios clients in `apiClient.ts` is a single long-lived instance; React Query (`@tanstack/react-query`) is used for some flows (`useSubscription`, `useUserTier`, Strava/Garmin status) but many feature hooks (`useChat`, `useOnboarding`) use plain `useState`/`useCallback` without React Query's caching/dedup/cancellation.
+- Limit: Not a hard limit today given the product's current scale (internal portal is "1-2 operators" per `team.md`), but rapid double-submits or navigation-away-mid-request in non-React-Query hooks have no built-in cancellation, risking race conditions (e.g. a stale response landing after a newer one).
+- Scaling path: Standardize on React Query for all server-state hooks (already the documented pattern in `CLAUDE.md`'s "State Management" section) rather than the mixed `useState`-based approach still present in chat/onboarding.
 
 ## Dependencies at Risk
 
-**None Critical:**
-- The dependency set is standard and well-maintained (Next.js 14, React 18, React Query, axios, Radix UI, Tailwind CSS). No abandoned or vulnerable packages detected.
-- Note: Package versions should be audited periodically with `npm audit`.
+**No test framework or test files anywhere in the repo:**
+- Risk: Zero `*.test.*`/`*.spec.*` files exist; no Jest/Vitest/Playwright/Cypress/Testing Library dependency in `package.json`; no `test` script. This is a confirmed, affirmed team practice (test-after via manual UAT, per `team.md`), not an oversight — but it means every concern in this document that says "Test coverage: None" has no automated backstop at all, and regressions (like the two documented Strava/WhatsApp bugs) are caught only by manual QA or production reports.
+- Impact: Any refactor of the fragile areas above (Strava callback, WhatsApp reauth, the duplicated token-refresh logic) carries full regression risk with no automated safety net.
+- Migration plan: Not applicable — this is an affirmed team practice, not a dependency to migrate away from. Noted here for completeness per the project's own CONCERNS template; see Test Coverage Gaps below for the same point framed as a gap rather than a risk.
+
+## Missing Critical Features
+
+**No centralized feature-flag mechanism:**
+- Problem: Toggling providers/features (Google login, Google Health connect button, host-based login visibility) is done via source edits and redeploys rather than a runtime-configurable flag, as seen in the repeated on/off commit history described under Known Bugs above.
+- Blocks: Quick experiments or emergency kill-switches for a misbehaving integration require a code change + full deploy cycle rather than a config toggle.
+
+## Test Coverage Gaps
+
+**Entire application — no automated tests of any kind:**
+- What's not tested: Every hook, component, service, and page in `src/`.
+- Files: All of `src/`
+- Risk: Confirmed highest-risk areas given actual bug history are the Strava OAuth callback (`src/app/auth/strava/callback/page.tsx`) and the WhatsApp device reauth flow (`src/features/whatsapp-device/`) — both have already shipped regressions once.
+- Priority: High for the two areas above given their bug history; Medium for the large state-heavy components (`TrainerPortal.tsx`, `PlansSection.tsx`, `useOnboarding.ts`); Low/not-applicable for the rest per the team's affirmed test-after/manual-UAT posture in `team.md`.
 
 ---
 
-*Concerns audit: 2026-04-22*
+*Concerns audit: 2026-12-26*
