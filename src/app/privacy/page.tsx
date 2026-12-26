@@ -22,13 +22,13 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Política de Privacidade</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 21 de dezembro de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 26 de dezembro de 2026</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Quem somos</h2>
           <p className="text-[#3F4356] leading-relaxed">
-            O Runmind é um coach virtual de corrida operado por <strong>CNPJ 65.760.091/0001-09</strong>,
-            localizado em Recife/PE, Brasil. Para fins da LGPD (Lei 13.709/2018), somos o{' '}
+            O Runmind é um coach virtual de corrida operado por <strong>CNPJ 68.235.622/0001-32</strong>,
+            localizado em São Paulo/SP, Brasil. Para fins da LGPD (Lei 13.709/2018), somos o{' '}
             <strong>controlador</strong> dos dados pessoais coletados ao longo do uso do serviço.
             Dúvidas ou solicitações relacionadas a esta política devem ser direcionadas a{' '}
             <a href="mailto:contato@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">
@@ -282,6 +282,10 @@ export default function PrivacyPage() {
               dado e novo processador) — seção 2 atualizada, seção 4 esclarece que dados de atividade do
               Strava e da Garmin são enviados ao provedor de IA, e nova seção 6 detalha o uso de dados da
               API da Garmin, incluindo a declaração de transparência sobre uso de IA.
+            </li>
+            <li>
+              <strong>26/12/2026:</strong> corrigidos o CNPJ e a cidade da empresa responsável pelo
+              Runmind — seção 1.
             </li>
           </ul>
         </section>
