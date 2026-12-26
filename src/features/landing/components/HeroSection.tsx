@@ -43,7 +43,9 @@ export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
             Inscreva-se
           </button>
           <p className="font-semibold">
-            {hasLaunched ? 'Grátis, sem cartão' : '100 vagas grátis, largada em 4 de janeiro de 2027'}
+            {hasLaunched
+              ? '30 dias grátis com o cupom Primeiro Pelotão, sem cartão'
+              : '100 vagas com 30 dias grátis, largada em 4 de janeiro de 2027'}
           </p>
         </div>
         {!hasLaunched && (

@@ -17,14 +17,19 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
       'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você.',
   },
   {
-    question: 'Posso usar sem pagar?',
+    question: 'Posso testar antes de pagar?',
     answer:
-      'Sim. O plano gratuito inclui treinos do Método Runmind e conversa no WhatsApp, com limite diário de RunPoints.',
+      'Sim. Todo plano começa com 15 dias grátis. Você assina, experimenta e pode cancelar nesse período sem pagar nada. Quem entra com o cupom do Primeiro Pelotão tem 30 dias grátis, sem cartão e sem assinar nada.',
+  },
+  {
+    question: 'Como funciona o cancelamento?',
+    answer:
+      'Você pode cancelar a qualquer momento. Dentro dos 15 dias grátis, não paga nada. Depois, a assinatura não renova e o acesso continua até o fim do período já pago.',
   },
   {
     question: 'O que são RunPoints?',
     answer:
-      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. No plano gratuito você tem 20 RunPoints por dia, sem anexos; os planos Pro têm limites maiores.',
+      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. São 20 por dia no Iniciante, 100 no Amador e 300 no Elite.',
   },
   {
     question: 'Meus dados ficam seguros?',
