@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Política de Privacidade</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 21 de dezembro de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 26 de dezembro de 2026</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Quem somos</h2>
@@ -91,13 +91,13 @@ export default function PrivacyPage() {
           <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
             <li><strong>Google LLC</strong> (EUA) — autenticação Google, Cloud Run (hospedagem), Secret Manager, Cloud Logging.</li>
             <li><strong>Neon Inc.</strong> (EUA) — banco de dados PostgreSQL gerenciado.</li>
-            <li><strong>DeepSeek</strong> (China) ou <strong>OpenAI, LLC</strong> (EUA) — inferência de IA usada para gerar as respostas do coach. As mensagens enviadas no WhatsApp, assim como dados de atividade do Strava e da Garmin (ritmo, frequência cardíaca, quilometragem), são transmitidos ao provedor de IA configurado no momento da resposta, como contexto para gerar planos e recomendações. Não usamos seus dados para treinar, avaliar ou aprimorar modelos de IA: ambos os contratos vigentes incluem opt-out de uso para treinamento.</li>
+            <li><strong>OpenAI, LLC</strong> (EUA) — inferência de IA usada para gerar as respostas do coach. As mensagens enviadas no WhatsApp, assim como dados de atividade do Strava e da Garmin (ritmo, frequência cardíaca, quilometragem), são transmitidos à OpenAI no momento da resposta, como contexto para gerar planos e recomendações. Não usamos seus dados para treinar, avaliar ou aprimorar modelos de IA: o contrato vigente inclui opt-out de uso para treinamento.</li>
             <li><strong>Meta Platforms, Inc.</strong> (EUA) — entrega de mensagens via WhatsApp Business Cloud API.</li>
             <li><strong>Stripe, Inc.</strong> (EUA) — processamento de pagamentos.</li>
             <li><strong>Strava, Inc.</strong> (EUA), <strong>Garmin Ltd.</strong> (Suíça/EUA) e <strong>Google Health</strong> (EUA) — somente quando você ativa a integração; a transferência é bidirecional e regida pelos termos de cada provedor.</li>
           </ul>
           <p className="text-[#3F4356] leading-relaxed mt-3">
-            Transferências internacionais (EUA / China) ocorrem com base nas cláusulas-padrão previstas em
+            Transferências internacionais (EUA) ocorrem com base nas cláusulas-padrão previstas em
             LGPD art. 33.
           </p>
         </section>
@@ -152,8 +152,8 @@ export default function PrivacyPage() {
             <li>Não vendemos dados obtidos das APIs do Google a terceiros.</li>
             <li>Não usamos dados das APIs do Google para publicidade, retargeting, data brokers ou avaliação de crédito.</li>
             <li>
-              Não enviamos dados das APIs do Google (em particular Google Fit / Health Connect) para os provedores de IA que geram
-              as respostas do coach (OpenAI / DeepSeek). Apenas métricas derivadas (ex: pace alvo, faixa de FC) entram no prompt — nunca
+              Não enviamos dados das APIs do Google (em particular Google Fit / Health Connect) para o provedor de IA que gera
+              as respostas do coach (OpenAI). Apenas métricas derivadas (ex: pace alvo, faixa de FC) entram no prompt — nunca
               o registro bruto do Google.
             </li>
             <li>Nenhum dado das APIs do Google é usado para treinar modelos de IA, nossos ou de terceiros.</li>
@@ -205,8 +205,8 @@ export default function PrivacyPage() {
           <h3 className="font-display font-semibold text-base mt-5 mb-2">Transparência sobre uso de IA</h3>
           <p className="text-[#3F4356] leading-relaxed mb-2">
             Diferente do tratamento dado aos dados do Google Health (seção 5), dados de atividade da
-            Garmin <strong>são enviados</strong> ao provedor de IA configurado (OpenAI ou DeepSeek, seção
-            4) como contexto para o coach gerar respostas e planos personalizados.
+            Garmin <strong>são enviados</strong> ao provedor de IA (OpenAI, seção 4) como
+            contexto para o coach gerar respostas e planos personalizados.
           </p>
           <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
             <li>Dados da Garmin nunca são usados para treinar, avaliar ou aprimorar modelos de IA — nossos ou de terceiros.</li>
@@ -277,6 +277,10 @@ export default function PrivacyPage() {
           </p>
           <h3 className="font-display font-semibold text-base mt-5 mb-2">Histórico</h3>
           <ul className="list-disc list-inside text-[#3F4356] space-y-1.5 leading-relaxed">
+            <li>
+              <strong>26/12/2026:</strong> atualizada a lista de provedores de IA e os países de
+              transferência internacional — seções 4, 5 e 6.
+            </li>
             <li>
               <strong>21/12/2026:</strong> adicionada a integração com Garmin Connect (nova categoria de
               dado e novo processador) — seção 2 atualizada, seção 4 esclarece que dados de atividade do
