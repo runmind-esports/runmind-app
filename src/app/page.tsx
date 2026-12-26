@@ -9,11 +9,11 @@ const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Runmind',
-  taxID: '65.760.091/0001-09',
+  taxID: '68.235.622/0001-32',
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Recife',
-    addressRegion: 'PE',
+    addressLocality: 'São Paulo',
+    addressRegion: 'SP',
     addressCountry: 'BR',
   },
 }

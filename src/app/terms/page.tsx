@@ -21,7 +21,7 @@ export default function TermsPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Termos de Uso</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 7 de junho de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 26 de dezembro de 2026</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Aceitação</h2>
@@ -38,7 +38,7 @@ export default function TermsPage() {
             O Runmind é um coach virtual de corrida que combina dados do Strava e do Google Health com
             inteligência artificial para gerar planos de treino, análises de desempenho e orientações
             personalizadas. As interações acontecem via web (runmind.com.br) e via WhatsApp Business.
-            O serviço é operado por <strong>CNPJ 65.760.091/0001-09</strong>, Recife/PE, Brasil.
+            O serviço é operado por <strong>CNPJ 68.235.622/0001-32</strong>, São Paulo/SP, Brasil.
           </p>
         </section>
 
