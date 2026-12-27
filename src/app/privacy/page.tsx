@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Política de Privacidade</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 26 de dezembro de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 27 de dezembro de 2026</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Quem somos</h2>
@@ -31,8 +31,8 @@ export default function PrivacyPage() {
             localizado em São Paulo/SP, Brasil. Para fins da LGPD (Lei 13.709/2018), somos o{' '}
             <strong>controlador</strong> dos dados pessoais coletados ao longo do uso do serviço.
             Dúvidas ou solicitações relacionadas a esta política devem ser direcionadas a{' '}
-            <a href="mailto:contato@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">
-              contato@runmind.com.br
+            <a href="mailto:atendimento@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">
+              atendimento@runmind.com.br
             </a>
             .
           </p>
@@ -246,7 +246,7 @@ export default function PrivacyPage() {
           </ul>
           <p className="text-[#3F4356] leading-relaxed mt-3">
             Para exercer qualquer um desses direitos, escreva para{' '}
-            <a href="mailto:contato@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">contato@runmind.com.br</a>{' '}
+            <a href="mailto:atendimento@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">atendimento@runmind.com.br</a>{' '}
             a partir do e-mail cadastrado.
           </p>
         </section>
@@ -286,6 +286,10 @@ export default function PrivacyPage() {
             <li>
               <strong>26/12/2026:</strong> corrigidos o CNPJ e a cidade da empresa responsável pelo
               Runmind — seção 1.
+            </li>
+            <li>
+              <strong>27/12/2026:</strong> o e-mail de contato passa a ser atendimento@runmind.com.br —
+              seções 1 e 8.
             </li>
           </ul>
         </section>
