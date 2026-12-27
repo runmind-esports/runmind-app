@@ -1,41 +1,64 @@
-# Visão Geral de Negócio — runmid-app
+# Visão de Negócio — runmid-app
 
-## Domínio de Negócio
+## Propósito
 
-RunMind é um coach de corrida com inteligência artificial voltado ao corredor amador brasileiro. O produto conecta dados de atividade física (Strava, com integração Google Health também presente no código) e oferece treino personalizado, acompanhamento via chat 24/7 com um agente de IA, e, mais recentemente, um Portal do Treinador para que um Responsável Técnico humano (hoje nomeado no produto, Joelson) supervise e ajuste a orientação automática dada pela IA.
+O RunMind (repo `runmid-app`) é o frontend de um **coach de corrida com IA** para o público brasileiro. O corredor entra com uma conta esportiva (Google, Strava ou Garmin — não há senha), responde um onboarding sobre seu nível e objetivos e passa a conversar com o coach por chat. O backend classifica o corredor em um grupo de treino, e o app mostra o plano da semana, eventos de corrida e integrações com relógios/apps.
 
-O core value declarado no histórico do projeto (`.planning/PROJECT.md`) é "entregar treinamento de elite acessível ao corredor amador brasileiro — do primeiro cadastro à planilha personalizada em menos de 5 minutos", preenchendo uma lacuna de mercado em que coaching humano profissional é caro e planilhas genéricas não se adaptam ao corredor individual.
+Este código é a **referência de como o produto funciona hoje** para a reescrita do app mobile em Flutter. Ele não é a especificação da reescrita (que vive em `../runmind-app-flutter/.planning`).
 
-## Propósito do Repositório
+## Públicos e superfícies
 
-`runmid-app` é o frontend único (Next.js 14 + React 18 + TypeScript) que serve três públicos distintos a partir da mesma base de código:
+| Superfície | Rotas | Público | Na reescrita Flutter? |
+|---|---|---|---|
+| App do corredor | `/login`, `/onboarding`, `/chat`, `/group`, `/events`, `/training/*`, `/settings`, `/auth/*/callback` | corredor | **Sim** (referência) |
+| Landing + lista de espera | `/`, modais de `waitlist` | visitante | Não (site web) |
+| Páginas legais | `/terms`, `/privacy`, `/data-deletion` | todos | Só como links |
+| Portal admin | `/portal/login`, `/portal/(admin)/{accounts,events,promo-codes,waitlist}` | operadores RunMind | Não |
+| Portal do treinador | `/portal/trainer/{groups,groups/[id],triage,exceptions}` | treinador (Joelson) | Não |
 
-1. **Corredor (consumidor final)** — landing page pública, onboarding, chat com a IA ("Kili", conforme texto do produto em `RuleCard`/`TrainerPortal`), tela de treino (dashboard, histórico, semana, workout), integrações (Strava, Google Health, WhatsApp), assinatura/planos e configurações de conta.
-2. **Administrador interno** — portal `/portal/*` com papel `admin`: gestão de contas do portal (`portal-accounts`) e códigos promocionais (`portal-promo-codes`).
-3. **Treinador/Responsável Técnico** — portal `/portal/trainer` com papel `trainer`: edição de perfis de coaching e regras que alimentam o prompt da IA, atribuição manual de atletas a perfis, e ajustes pessoais (overrides) por atleta.
+## Jornada principal do corredor
 
-## Funcionalidade-Chave Hoje
+1. **Login** (`features/auth`): botões Google, Strava e Garmin. Em produção (`runmind.com.br`) o login fica desligado e `/login` redireciona para `/` (`src/shared/lib/frontendHost.ts`).
+2. **Callback OAuth** grava os tokens e consulta o perfil de treino; sem perfil → onboarding; com perfil → chat.
+3. **Onboarding** (`features/onboarding`): boas-vindas, perguntas (nível, km semanais, maior distância, pace 5 km, teste de 3 km, objetivo/distância, dias preferidos, dia do longão, lesões, outras atividades, preferência de treino, força), passo de integrações, tela "aha moment" e planilha para download.
+4. **Chat** (`features/chat`): tela inicial do app. Conversas, projetos (pastas com ícone), anexos de imagem, respostas em blocos (parágrafo, lista, vídeo do YouTube). Ao estourar o limite diário (HTTP 429) aparece mensagem com botão "Fazer upgrade".
+5. **Menu lateral**: Chat, Plano de treino (`/group`), Eventos (`/events`) e acesso a Configurações (`/settings`).
 
-- **Autenticação do consumidor**: login via Google/Strava OAuth (sem senha — ver nota de modelo de autenticação abaixo), tokens JWT com refresh automático.
-- **Chat com IA**: conversas persistidas, projetos/pastas, upload de imagem, "mana"/RunPoints (sistema de gamificação de uso).
-- **Treino**: dashboard com métricas, histórico de atividades (via Strava), visão semanal, detalhe de workout.
-- **Integrações**: Strava (OAuth, atividades, estatísticas), Google Health, dispositivo WhatsApp (vínculo 1 dispositivo), CTA de WhatsApp.
-- **Assinatura**: planos, checkout, portal de billing, tier do usuário (free/pro/premium), validação de código promocional.
-- **Conta**: exclusão de conta (LGPD, direito ao esquecimento).
-- **Portal Admin**: CRUD de contas do portal (admin/trainer), CRUD de códigos promocionais com desconto, duração e limites.
-- **Portal Treinador (estado atual, pré-intent)**: CRUD de perfis de coaching (grupos de regras gerais), CRUD de regras por perfil, listagem de atletas com busca, atribuição manual de perfil por atleta (dropdown), criação/edição/exclusão de ajustes pessoais (overrides) por atleta, confirmação de regras pendentes de revisão (`status: 'review' → 'ok'`).
+## Funcionalidades por módulo
 
-## O Que Esta Intent Adiciona (Gap em Relação ao Código Atual)
+- **auth** — login OAuth sem senha; perfil derivado do JWT.
+- **onboarding** — coleta o perfil de corredor (`POST /api/v1/training/profile`), que dispara a classificação automática em grupo no backend.
+- **chat** — conversa com o agente de IA, projetos, anexos, limite diário.
+- **my-group** — "Plano de treino": grupo do corredor, calendário/semana, pular dia, refazer teste de 3 km, "planejado vs ajustado".
+- **events** — lista de provas com desconto e link de inscrição.
+- **training** — dashboard, semana e histórico de atividades a partir do Strava (abas inferiores próprias; não está no menu lateral).
+- **settings** — abas: integrações + dispositivo WhatsApp + CTA WhatsApp, planos, consumo (RunPoints), instalar app, conta/excluir conta.
+- **strava / garmin / google-health** — conectar/desconectar fontes de dados (Google Health atrás da flag `GOOGLE_INTEGRATION_ENABLED`, hoje `true`).
+- **integration-alert** — diálogo no chat que lembra de conectar uma integração se nenhuma estiver ligada (dispensável e persistível; ainda não commitado).
+- **subscription** — planos `free`/`pro`/`premium`, checkout e portal de cobrança (Stripe pelo backend).
+- **runPoints** — o saldo "mana" do backend exibido como "RunPoints" (consumo).
+- **promoCode** — validar código promocional e guardar código pendente.
+- **triage** — o corredor reporta um sinal (dor/lesão) que vira caso de triagem para o treinador.
+- **whatsapp-cta** — link `wa.me` com token de inicialização e QR code para falar com o coach no WhatsApp.
+- **whatsapp-device** — ver/desvincular o aparelho WhatsApp ligado (exige login recente: `REAUTH_REQUIRED`).
+- **account** — excluir conta (com reautenticação via OAuth).
+- **waitlist** / **landing** — site de pré-lançamento com contagem regressiva para `2027-01-04` (fora do escopo Flutter).
+- **portal-*** — administração e portal do treinador (fora do escopo Flutter).
 
-A intent "Portal do Treinador" pede quatro capacidades que **não existem em nenhuma forma no código hoje**:
+## Regras de negócio observadas
 
-1. **Revisão de classificação automática do corredor** — não há tipo, serviço ou tela de "classificação"; hoje a atribuição de perfil ao atleta é 100% manual via dropdown.
-2. **Aprovação de planos de treino de 12 semanas por grupo** — não há conceito de "plano de treino" no domínio `portal-coaching`; `Rule`/`CoachingProfile` são apenas orientações textuais injetadas no prompt da IA, não planos estruturados.
-3. **Triagem de sinais clínicos de segurança** — não há nenhuma menção a segurança clínica, saúde, ou sinais de alerta em `src/`.
-4. **Fila consolidada de exceções** — não há fila ou agregador de pendências entre os módulos existentes; o mais próximo é o `status: 'review'` em `Rule`, que é local a um perfil/atleta, não uma fila global.
+- Sem senha: identidade vem de Google, Strava ou Garmin (`LoginPage.tsx`).
+- Produção é só lista de espera até o lançamento (`frontendHost.ts`, `waitlist/launch.ts`).
+- Limite diário de uso no plano gratuito sinalizado por HTTP 429 (`chat/hooks/useChat.ts`).
+- Um aparelho WhatsApp por conta; desvincular exige login recente (`whatsapp-device`, interceptor em `apiClient.ts`).
+- Excluir conta e desvincular WhatsApp sobrevivem ao redirecionamento OAuth por marcadores em `sessionStorage`.
+- Textos de interface em pt-BR; `<html lang="pt-BR">`; alguns módulos têm `i18n/translations.ts` (onboarding, whatsapp-cta, whatsapp-device).
 
-## Usuários/Papéis
+## Glossário
 
-- **Corredor** (`runmidApiClient`/`apiClient`, token `runmind_access_token`) — sem senha, login social.
-- **Admin do portal** (`portalApiClient`, token `runmind_portal_access_token`, role `admin`) — gestão operacional (contas, promoções).
-- **Treinador/Responsável Técnico** (`portalApiClient`, mesmo token, role `trainer`) — supervisão de coaching; é o público desta intent.
+- **Corredor** — usuário final do app.
+- **Grupo** — turma de treino em que o backend classifica o corredor; tem plano semanal.
+- **Teste de 3 km** — tempo usado na classificação (`teste3kmSegundos`).
+- **Mana / RunPoints** — saldo de uso do chat.
+- **Triagem** — caso clínico aberto por um sinal reportado.
+- **Treinador** — profissional que revisa grupos, triagem e exceções no portal.

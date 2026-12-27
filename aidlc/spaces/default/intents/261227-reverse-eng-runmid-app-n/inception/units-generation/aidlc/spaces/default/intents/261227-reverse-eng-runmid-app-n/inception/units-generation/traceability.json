@@ -1,0 +1,72 @@
+{
+  "stage": "units-generation",
+  "upstream_ids": [
+    "US1.1",
+    "US1.2",
+    "US2.1",
+    "US3.1",
+    "US8.1",
+    "US4.1",
+    "US9.1",
+    "US5.1",
+    "US6.1",
+    "US7.1",
+    "US10.1",
+    "US11.1",
+    "US12.1"
+  ],
+  "coverage": [
+    {
+      "id": "US1.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US1.2",
+      "status": "GAP"
+    },
+    {
+      "id": "US2.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US3.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US8.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US4.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US9.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US5.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US6.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US7.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US10.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US11.1",
+      "status": "GAP"
+    },
+    {
+      "id": "US12.1",
+      "status": "GAP"
+    }
+  ]
+}

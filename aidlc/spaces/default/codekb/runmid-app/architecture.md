@@ -4,124 +4,138 @@
 
 ### System Overview
 
-`runmid-app` é um frontend Next.js 14 (App Router) client-heavy: quase todos os componentes são `'use client'` e a aplicação não faz data-fetching no servidor — todo o estado de servidor passa por clientes Axios dedicados, chamando múltiplos microsserviços backend independentes (não há backend monolítico). O app é empacotado como um único container Docker (`output: standalone`) e servido no Google Cloud Run.
+Aplicação Next.js 14 (App Router) servida como container `standalone` no Cloud Run (`runmind-app`, `us-central1`). Quase tudo é client-side (`'use client'`): as páginas em `src/app/` são finas e delegam para módulos de `src/features/`. Os dados vêm de serviços de backend separados, acessados por clientes axios em `src/shared/lib/apiClient.ts`. Para o celular, o app é instalado como **PWA** (`public/manifest.json`, `public/sw.js`, `InstallPWAButton`); não existe camada Capacitor/nativa neste repo.
+
+As únicas partes renderizadas no servidor são `src/app/page.tsx` (landing, lê o header `host`) e `src/app/(auth)/login/page.tsx` (redireciona para `/` no domínio de produção).
 
 ### Architectural Style
 
-**Monolito frontend modular (feature-based), consumindo múltiplos microsserviços backend via REST** — com evidência:
+Frontend monolítico modular (**feature modules** com barrel `index.ts`) consumindo um backend de **microsserviços**:
 
-- Um único `package.json`/deploy (`runmind-app`), sem workspaces internos — não é um monorepo de múltiplos pacotes.
-- Organização por domínio funcional em `src/features/*`, cada um com seu próprio `components/`, `hooks/`, `services/`, `types/`, exportados por um barrel `index.ts` — típico de "feature-sliced"/"screaming architecture", não de camadas técnicas globais.
-- Seis instâncias Axios distintas em `src/shared/lib/apiClient.ts`, cada uma apontando para um backend/propósito diferente (`runmid-api`, `cara-cracha` auth, `chat-agent`, backoffice, portal) — evidência de arquitetura de microsserviços no lado do servidor, consumida por um único frontend.
-- Uma exceção notável: `stravaActivitiesApi.ts` chama a API pública da Strava **diretamente via `fetch`**, não através de um client Axios interno — um padrão de integração externa direta, não um BFF/proxy.
+- `runmid-api` (Go, Cloud Run) — núcleo: OAuth, perfil, grupo, eventos, integrações, assinatura, WhatsApp, portal.
+- `chat-agent` — chat com IA, projetos, mana.
+- `cara-cracha` — serviço de auth, usado só para `POST /api/auth/refresh`.
+- Strava API — chamada direta do navegador para atividades.
+
+Evidência: cinco `axios.create` com `baseURL` distintos em `apiClient.ts`; nenhuma rota `src/app/api/`.
 
 ### Component Relationships
 
 ```mermaid
-flowchart TB
-    subgraph Frontend["runmid-app (Next.js 14 App Router)"]
-        AppRoutes["src/app/* (rotas/páginas)"]
-        Features["src/features/* (17 módulos de domínio)"]
-        Shared["src/shared/lib/apiClient.ts (6 clientes Axios)"]
-        UI["src/components/ui/* (primitivos Radix)"]
-        AppRoutes --> Features
-        Features --> Shared
-        Features --> UI
-    end
-
-    subgraph PortalDomain["Domínio do Portal (foco desta intent)"]
-        PortalAuth["portal-auth"]
-        PortalCoaching["portal-coaching"]
-        PortalAccounts["portal-accounts"]
-        PortalPromoCodes["portal-promo-codes"]
-    end
-    Features --- PortalDomain
-
-    Shared -->|"portalApiClient\ntoken: runmind_portal_access_token"| RunmidAPI
-    Shared -->|"apiClient / runmidApiClient\ntoken: runmind_access_token"| RunmidAPI["runmid-api (Go)"]
-    Shared -->|"authApiClient"| CaraCracha["cara-cracha (auth service)"]
-    Shared -->|"chatApiClient"| ChatAgent["chat-agent"]
-    Shared -->|"backofficeApiClient"| Backoffice["backoffice (mana analytics)"]
-    Features -->|"fetch() direto"| StravaExt["Strava API pública (strava.com/api/v3)"]
+flowchart LR
+  subgraph Browser["Navegador / PWA"]
+    Pages["src/app (rotas finas)"]
+    Features["src/features/* (27 módulos)"]
+    UI["src/components/ui"]
+    Shared["src/shared (apiClient, providers, hooks)"]
+    LS[("localStorage / sessionStorage")]
+  end
+  Pages --> Features
+  Features --> UI
+  Features --> Shared
+  Shared --> LS
+  Shared -->|runmidApiClient / portalApiClient| RunmidAPI["runmid-api"]
+  Shared -->|chatApiClient| ChatAgent["chat-agent"]
+  Shared -->|authApiClient refresh| CaraCracha["cara-cracha"]
+  Features -->|fetch direto| StravaAPI["Strava API v3"]
+  RunmidAPI --> OAuth["Google / Strava / Garmin OAuth"]
+  RunmidAPI --> Stripe["Stripe (checkout/portal)"]
 ```
+
+Texto alternativo: as páginas de `src/app` usam os módulos de feature; estes usam os primitivos de UI e a camada compartilhada; a camada compartilhada guarda tokens no `localStorage` e fala com `runmid-api` (clientes `runmidApiClient` e `portalApiClient`), `chat-agent` (`chatApiClient`) e `cara-cracha` (só refresh). O módulo de treino chama a API do Strava direto. O `runmid-api` faz OAuth com Google/Strava/Garmin e a cobrança via Stripe.
 
 ### Data Flow
 
-1. **Autenticação do consumidor**: login social (Google/Strava) → `runmid-api` emite JWT (`access`/`refresh`) → `tokenStorage` grava em `localStorage` → interceptor de requisição injeta `Authorization: Bearer` em cada chamada → interceptor de resposta tenta refresh silencioso em 401 (exceto no código `REAUTH_REQUIRED`, tratado como gate deliberado, não sessão expirada).
-2. **Autenticação do portal**: login com email/senha (`portalApiClient.post('/api/v1/portal/auth/login')`) → token único de 7 dias, sem refresh → papel (`admin`/`trainer`) decodificado do JWT no cliente → roteamento condicional por papel em `PortalAdminLayout` e `PortalTrainerPage`.
-3. **Coaching (estado atual)**: `TrainerPortal` busca perfis (`useCoachingProfiles`) e atletas (`useCoachingAthletes`) via React Query → seleção de atleta dispara `useAthleteDetail(userId)` → mutações (criar/editar/excluir regra, atribuir perfil) invalidam as queries relacionadas para refletir no UI.
-4. **Dados de treino**: hooks de `training`/`strava` buscam token de acesso Strava via `runmidApiClient`, depois chamam a API pública da Strava diretamente.
+- **Estado de servidor**: React Query (`QueryProvider`) para status de integrações, tier, perfil, eventos, grupo etc.; `retry: false` em queries de auth/Strava.
+- **Estado local**: `useState`/`useCallback` no chat (mensagens, conversas, sidebar), com atualização otimista da mensagem do usuário.
+- **Persistência no navegador** (inventário completo em `code-structure.md`): tokens do corredor, token do portal, tema, alerta de integração dispensado, estado OAuth do Strava, marcadores de reautenticação.
+- **Auth**: JWT no header `Authorization: Bearer` por interceptor; perfil decodificado do próprio JWT (`authApi.getProfile`).
+- **Navegação**: chat é a tela inicial; menu lateral (drawer no celular, fixo em `lg`) leva a Chat, Plano de treino (`/group`) e Eventos (`/events`) e a Configurações. `/training` tem abas inferiores próprias (Dashboard, Semana, Histórico).
+- **Tema**: classe `dark` no `<html>`, definida antes da hidratação por script inline a partir de `runmind-theme` ou da preferência do sistema; tokens via variáveis CSS (`globals.css`, `tailwind.config.ts`). Fontes: Manrope (sans), Inter (body), Poppins (display), Barlow (landing).
 
 ### Key Design Decisions
 
-- **Separação total de identidade entre consumidor e portal**: chaves de `localStorage` e clientes Axios distintos (`tokenStorage` vs `portalTokenStorage`) evitam colisão entre as duas bases de usuário — decisão explícita documentada em comentário no código.
-- **Sem SSR/data-fetching no servidor**: toda a aplicação é client-rendered dentro do shell do App Router; não há Route Handlers nem Server Actions identificados — API calls acontecem 100% no browser.
-- **React Query como única fonte de estado de servidor** nas features mais recentes (portal-coaching, portal-accounts, portal-promo-codes, subscription), enquanto features mais antigas (chat) usam `useState`/`useCallback` manual — uma divergência de padrão entre gerações de código.
+1. **Clientes HTTP por serviço** com interceptores próprios. Alternativas: um único gateway/BFF (rejeitado na prática; não há rotas `api/` no Next). Consequência: lógica de refresh duplicada e comportamentos diferentes por cliente (o chat não faz refresh).
+2. **Tokens no `localStorage`** e entregues por query string no callback Google. Alternativa: cookies httpOnly via BFF. Consequência de segurança: tokens expostos a XSS e ao histórico do navegador — relevante porque há `dangerouslySetInnerHTML` no chat.
+3. **PWA em vez de app nativo**. Alternativa: Capacitor/nativo (é o que a reescrita Flutter resolve). Consequência: headers `no-store` nas rotas autenticadas (`next.config.js`) para evitar PWA congelado em build antigo.
+4. **Portal no mesmo app com token separado** (`runmind_portal_access_token`, sem refresh, 7 dias). Alternativa: app de portal separado. Consequência: o bundle do corredor carrega rotas do portal.
+5. **Gate de produção por host** (`isProductionHost`): o domínio público só mostra a landing até o lançamento.
 
 ### Improvement Opportunities
 
-- **Navegação do portal fragmentada**: não há um shell único que una admin e trainer (ver `code-quality-assessment.md`); a intent precisa decidir se o Portal do Treinador ganha sua própria navegação lateral com as quatro novas áreas (classificação, planos, segurança, exceções) ou se reaproveita a estrutura de abas já existente em `TrainerPortal.tsx`.
-- **Nenhum contrato de API existe ainda** para classificação automática, planos de 12 semanas, sinais clínicos ou fila de exceções — a arquitetura de serviço (`coachingApi.ts` + `useCoaching.ts` + React Query) é o padrão a replicar, mas os endpoints do backend ainda precisam ser desenhados em conjunto com `runmid-api`.
-- **Padrão de erro consistente já estabelecido** (`errorMessage()` helper extraindo `err.response.data.error` de `AxiosError`, com fallback em português) — deve ser reaproveitado pelos novos hooks.
+- Corrigir/unificar o refresh (hoje 404 em produção, segundo o próprio código).
+- Tirar tokens da URL e do `localStorage` (no Flutter: armazenamento seguro + deep links).
+- Renderizar blocos do chat como componentes, sem HTML cru.
+- Remover `apiClient` e `backofficeApiClient` sem uso.
+- Adicionar error boundary global e testes.
 
 ## Interaction Diagrams
 
-### Fluxo atual: treinador ajusta regra de um atleta (TrainerPortal)
+### Login OAuth → onboarding → chat
 
 ```mermaid
 sequenceDiagram
-    actor Trainer as Treinador (browser)
-    participant Portal as TrainerPortal.tsx
-    participant Hook as useAthleteDetail (useCoaching.ts)
-    participant RQ as React Query Cache
-    participant API as coachingApi.ts
-    participant Backend as runmid-api (/api/v1/trainer/*)
-
-    Trainer->>Portal: Seleciona atleta na lista
-    Portal->>Hook: useAthleteDetail(userId)
-    Hook->>RQ: useQuery(coachingKeys.athlete(userId))
-    RQ->>API: coachingApi.getAthlete(userId)
-    API->>Backend: GET /api/v1/trainer/athletes/{userId}
-    Backend-->>API: AthleteDetail (perfil + overrides)
-    API-->>RQ: dados do atleta
-    RQ-->>Portal: athlete, isLoading=false
-
-    Trainer->>Portal: Clica "Editar" numa regra, salva
-    Portal->>Hook: updateRule({id, input})
-    Hook->>API: coachingApi.updateRule(id, input)
-    API->>Backend: PATCH /api/v1/trainer/rules/{id}
-    Backend-->>API: Rule atualizada
-    API-->>Hook: onSuccess
-    Hook->>RQ: invalidateQueries(athlete + athletes)
-    RQ->>Portal: refetch automático, UI atualizada
+  participant U as Corredor
+  participant App as runmid-app
+  participant API as runmid-api
+  participant P as Provedor OAuth
+  U->>App: toca "Entrar com Google/Strava/Garmin"
+  App->>API: GET /api/v1/auth/google (ou monta URL Strava/Garmin)
+  API-->>App: url de autorização
+  App->>P: redireciona
+  P-->>App: /auth/{provedor}/callback?code ou tokens
+  App->>API: POST /api/v1/auth/strava | /api/v1/auth/garmin (troca de code)
+  API-->>App: accessToken + refreshToken
+  App->>App: tokenStorage.setTokens
+  App->>API: GET /api/v1/training/profile
+  alt sem perfil
+    App->>U: /onboarding
+    U->>App: responde perguntas
+    App->>API: POST /api/v1/training/profile
+    App->>U: aha moment / planilha, depois /chat
+  else com perfil
+    App->>U: /chat
+  end
 ```
 
-### Fluxo atual: login do portal com roteamento por papel
+Texto alternativo: o corredor escolhe o provedor; o app pede a URL de autorização ao `runmid-api` (Google) ou monta a URL (Strava/Garmin); depois do consentimento o provedor volta para o callback, onde o app troca o código por tokens (ou, no Google, lê os tokens da query string), grava os tokens e consulta o perfil de treino. Sem perfil vai para o onboarding, que salva o perfil e termina no chat; com perfil vai direto ao chat.
+
+### Enviar mensagem no chat
 
 ```mermaid
 sequenceDiagram
-    actor User as Usuário do portal
-    participant LoginPage as PortalLoginPage
-    participant Hook as usePortalAuth
-    participant API as portalAuthApi
-    participant Backend as runmid-api
-    participant Layout as PortalAdminLayout / PortalTrainerPage
-
-    User->>LoginPage: submete email/senha
-    LoginPage->>Hook: login({email, password})
-    Hook->>API: portalAuthApi.login(input)
-    API->>Backend: POST /api/v1/portal/auth/login
-    Backend-->>API: {accessToken} (JWT 7 dias, claim role)
-    API->>API: portalTokenStorage.setAccessToken(token)
-    Hook->>Hook: role = decodeJwtPayload(token).role
-    Hook->>LoginPage: router.push(role === 'trainer' ? '/portal/trainer' : '/portal/promo-codes')
-    LoginPage->>Layout: navegação client-side
-    Layout->>Layout: verifica isAuthenticated && role esperado
-    alt papel incorreto ou não autenticado
-        Layout->>LoginPage: router.replace('/portal/login')
-    end
+  participant U as Corredor
+  participant Chat as useChat
+  participant CA as chat-agent
+  U->>Chat: envia texto (+ imagens)
+  Chat->>Chat: adiciona mensagem do usuário (otimista)
+  Chat->>CA: POST /api/v1/chat/message (ou /message/attachments multipart)
+  alt 200
+    CA-->>Chat: response, conversationId, title
+    Chat->>Chat: parse de blocos (paragraph, list, video)
+    Chat-->>U: bolha do assistente
+  else 429
+    Chat-->>U: aviso de limite diário + botão "Fazer upgrade"
+  else erro
+    Chat-->>U: "Erro ao enviar mensagem. Tente novamente."
+  end
 ```
 
-### Fluxo faltante (a ser desenhado pela intent): aprovação de plano + triagem de segurança
+Texto alternativo: a mensagem do usuário aparece na hora; o hook envia ao `chat-agent` (multipart quando há imagens); em sucesso interpreta os blocos e mostra a resposta; em 429 mostra o aviso de limite com botão de upgrade; em outro erro mostra mensagem de falha.
 
-Não existe hoje nenhum fluxo equivalente no código para classificação automática, aprovação de plano de 12 semanas, triagem de sinais clínicos, ou fila de exceções — o diagrama acima de "login + navegação por papel" e o de "editar regra via React Query + invalidação" são os únicos padrões arquiteturais reutilizáveis que a fase de design (inception/construction) deve seguir para as novas telas.
+### Refresh de token em 401 (runmidApiClient)
+
+```mermaid
+flowchart TD
+  A[Resposta 401] --> B{code == REAUTH_REQUIRED?}
+  B -- sim --> C[Rejeita: chamador pede novo login OAuth]
+  B -- não --> D{já tentou?}
+  D -- sim --> E[Rejeita]
+  D -- não --> F{tem refresh token?}
+  F -- não --> G[Limpa tokens e vai para /login]
+  F -- sim --> H[POST cara-cracha /api/auth/refresh]
+  H -- ok --> I[Grava tokens e repete a requisição]
+  H -- falha --> G
+```
+
+Texto alternativo: num 401, se o código for `REAUTH_REQUIRED` o erro volta para o chamador; caso contrário, sem refresh token o app limpa a sessão e vai para `/login`; com refresh token chama o `cara-cracha`, e em sucesso repete a requisição, em falha limpa a sessão e vai para `/login`.

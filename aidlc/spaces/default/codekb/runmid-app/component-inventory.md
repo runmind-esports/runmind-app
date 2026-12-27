@@ -1,130 +1,108 @@
 # Inventário de Componentes — runmid-app
 
-Nomes de seção abaixo (`###`) são usados verbatim como nomes de componente em `reverse-engineering-timestamp.md` → `analyzed.components`.
+Cada título abaixo é um componente (os nomes são usados literalmente no bloco Scope of Analysis). "Escopo Flutter" indica se o módulo é referência para a reescrita. Endpoints de cada módulo: ver `api-documentation.md`.
 
-## Portal Auth
+## Base e infraestrutura
 
-- **PortalSidebar** (`features/portal-auth/components/PortalSidebar.tsx`) — Navegação lateral do portal admin; depende de `usePortalAuth`, `next/navigation`, `lucide-react`. Lista apenas "Códigos promocionais" e "Usuários" — não inclui link para `/portal/trainer`.
-- **usePortalAuth** (hook) — login/logout, estado de autenticação/role/email/id decodificados do JWT do portal; depende de `portalAuthApi`.
-- **portalAuthApi** (service) — login contra `portalApiClient`, decodificação e expiração de JWT local.
+### app-routes
+`src/app/` — rotas, layouts com guarda de auth (`events`, `group`, `training`, `portal`), callbacks OAuth (`auth/{google,strava,garmin}/callback`), páginas legais, `layout.tsx` (providers, `lang="pt-BR"`, script de tema, `RegisterSW`). Depende de todos os módulos. Escopo Flutter: sim (navegação e callbacks).
 
-## Portal Coaching (núcleo da intent)
+### shared
+`src/shared/` — `apiClient.ts` (5 clientes axios + `tokenStorage` + `portalTokenStorage` + refresh), `frontendHost.ts` (gate de produção), `pwaInstall.ts`, `featureFlags.ts` (`GOOGLE_INTEGRATION_ENABLED`), `useTheme`, `useUserProfile`, `QueryProvider`, `ThemeProvider`. Escopo Flutter: sim (contratos de rede e sessão).
 
-- **TrainerPortal** (`features/portal-coaching/components/TrainerPortal.tsx`) — Componente de página completo (shell com rail lateral + área principal); orquestra modo "Atletas"/"Perfis", seleção, busca, e todos os modais abaixo. Depende de `useCoachingAthletes`, `useCoachingProfiles`, `useAthleteDetail`.
-- **RuleCard** — Apresentação de uma regra/orientação (quando se aplica, o que fazer, exceções, exemplo, status, ações editar/excluir/confirmar). Sem dependências de dados, puramente controlado por props.
-- **RuleModal** — Modal de criação/edição de `Rule` (formulário).
-- **ProfileFormModal** — Modal de criação/edição de `CoachingProfile`.
-- **DeleteProfileModal** — Modal de exclusão de perfil com fluxo de reatribuição de atletas afetados.
-- **ConfirmModal** — Modal de confirmação genérico (usado para exclusão de regra).
-- **useCoachingProfiles** (hook) — Lista perfis + mutações de regra/perfil (criar, editar, excluir, confirmar regra; criar, editar, excluir perfil; reatribuir e excluir).
-- **useCoachingAthletes** (hook) — Lista de atletas (resumo).
-- **useAthleteDetail** (hook) — Detalhe de um atleta + mutações de override/perfil atribuído.
-- **coachingApi** (service) — 11 métodos cobrindo perfis, regras, atletas, overrides (ver `api-documentation.md`).
+### components-ui
+`src/components/` — primitivos `avatar`, `button` (CVA), `card`, `scroll-area`, `shimmer`, `textarea`; `InstallPWAButton`, `RegisterSW`. Depende de Radix, `src/lib/utils.ts`. Escopo Flutter: referência visual.
 
-## Portal Accounts (admin)
+### lib
+`src/lib/utils.ts` — `cn()` e `generateId()`.
 
-- **AccountsSection** — Tela de listagem/gestão de contas do portal.
-- **PortalAccountFormModal** — Modal de criação/edição de conta.
-- **DeletePortalAccountModal** — Modal de confirmação de exclusão.
-- **PortalAccountsTable** — Tabela de apresentação.
-- **usePortalAccountsAdmin** (hook) — CRUD completo via React Query.
-- **portalAccountsApi** (service).
+### public-pwa
+`public/` — `manifest.json` (standalone, retrato), `sw.js` (install/activate/fetch), ícones 192/512, marcas (RunMind, Strava, Garmin Connect IQ), imagens. Escopo Flutter: ativos de marca.
 
-## Portal Promo Codes (admin)
+### deploy
+`Dockerfile`, `cloudbuild.yaml`, `scripts/deploy.sh`, `.github/workflows/deploy.yml`. Escopo Flutter: não.
 
-- **PromoCodesSection** — Tela de listagem/gestão de códigos promocionais.
-- **CreatePromoCodeModal** — Modal de criação.
-- **PromoCodesTable** — Tabela de apresentação.
-- **usePromoCodesAdmin** (hook).
-- **promoCodeAdminApi** (service).
+## App do corredor (referência para o Flutter)
 
-## Auth (consumidor)
+### auth
+Login sem senha (Google, Strava, Garmin): `LoginPage`, `AuthLayout`, `SocialLoginButton`, `PlatformButton`, `LoginDivider`; `useAuth` (login por provedor, logout, `isAuthenticated`, perfil do JWT); `authApi`. Depende de `shared`, `strava`, `garmin`.
 
-- **AuthLayout**, **LoginDivider**, **PlatformButton**, **SocialLoginButton** — Componentes de UI de autenticação social.
-- **useAuth** (hook) — perfil, username, estado de autenticação do consumidor.
-- **authApi** (service).
+### onboarding
+`OnboardingFlow`, `WelcomeStep`, `QuestionStep` (+ `ChipSelect`, `OptionButton`, `ScaleInput`, `TextareaInput`, `TimeInput`, `YesNoInput`), `IntegrationsStep`, `ProgressBar`, `OnboardingNavigation`, `AhaMomentScreen`, `PlanilhaScreen`; `useOnboarding`, `useSpreadsheetDownload`; `onboardingApi`; `goalToDistancia`; `i18n/translations.ts`, `theme.ts`, ícones próprios.
 
-## Chat
+### chat
+`Chat` (guarda de auth, checagem de perfil, `IntegrationAlertDialog`), `ChatHeader`, `MessageList`, `MessageBubble` (HTML de blocos, botão de upgrade), `ChatInput`, `AttachmentButton`, `ImagePreview`, `TypingIndicator`, `MessageSkeleton`, `WelcomeScreen` (sugestões); `Sidebar/*` (menu lateral: Chat, Plano de treino, Eventos; conversas; projetos com `IconPicker`, `CreateProjectModal`); hooks `useChat`, `useChatInput`, `useChatScroll`, `useConversations`, `useProjects`, `useSidebar`, `useImageAttachments`, `useTypingEffect`; `chatApi`, `projectsApi`; `imageValidation`.
 
-- **Chat** (componente raiz), **ChatHeader**, **ChatInput**, **AttachmentButton**, **ImagePreview**, **MessageBubble**, **MessageList**, **MessageSkeleton**, **TypingIndicator**, **WelcomeScreen**.
-- **Sidebar** (subdiretório): **Sidebar**, **SidebarHeader**, **SidebarContent**, **ConversationItem**, **ProjectItem**, **ProjectSection**, **FolderItem**, **IconPicker**, **CreateProjectModal**.
-- Hooks: **useChat**, **useChatInput**, **useChatScroll**, **useConversations**, **useProjects**, **useImageAttachments**, **useSidebar**, **useTypingEffect**.
-- Services: **chatApi**, **projectsApi**.
-- Utils: **imageValidation**.
+### my-group
+`MyGroupScreen` (rota `/group`, "Plano de treino"), `GroupCalendar`, `WeekDayList`, `WeekPreview`; `useMyGroup`, `useSkipDia`, `useRetryTeste3km`; `myGroupApi`; `currentWeek`, `workoutType`.
 
-## Onboarding
+### events
+`EventsScreen`, `EventCard`; `useEvents`; `eventsApi`.
 
-- **OnboardingFlow**, **WelcomeStep**, **QuestionStep**, **ProgressBar**, **OnboardingNavigation**, **PlanilhaScreen**, **OptionButton**, **ScaleInput**, **YesNoInput**, **ChipSelect**, **TextareaInput**, **SuccessScreen**.
-- Hooks: **useOnboarding**, **useSpreadsheetDownload**.
-- Service: **onboardingApi**. i18n: **translations**.
+### training
+`TrainingLayout`, `BottomTabs` (Dashboard/Semana/Histórico), `TrainingHeader`, `FAB` arrastável; `dashboard/*` (`DashboardScreen`, `LastActivityCard`, `MetricCard`, `StravaConnectCTA`), `week/*`, `history/*` (`HistoryScreen`, `ActivityDetailScreen`, `HRZonesChart`, `SplitsTable`, filtros), `workout/*`, `placeholders/*`; hooks `useInfiniteActivities`, `useWeekNavigation`, `useDraggable`, `useFABPosition`. Dados do Strava via `strava`. Não aparece no menu lateral.
 
-## Strava
+### settings
+`IntegrationsSection`, `IntegrationCard`, `PlansSection`, `InstallAppSection`; a página `/settings` compõe também `runPoints`, `subscription`, `whatsapp-cta`, `whatsapp-device`, `account`.
 
-- Services: **stravaApi** (OAuth/token/disconnect), **stravaActivitiesApi** (chamadas diretas à Strava pública).
-- Hooks: **useStrava**, **useStravaActivities** (+ `useStravaStats`, `useActivityDetail`, `useActivityLaps`, `useActivityZones`).
-- Util: **oauth**.
+### strava
+`useStrava`, `useStravaActivities`; `stravaApi` (login, conexão, status, desconexão), `stravaActivitiesApi` (Strava API v3); `oauth.ts` (URL + `state`).
 
-## Google Health
+### garmin
+`useGarmin`; `garminApi`; `oauth.ts`.
 
-- **useGoogleHealth** (hook), **googleHealthApi** (service).
+### google-health
+`useGoogleHealth`; `googleHealthApi`; tipos. Ligado por `GOOGLE_INTEGRATION_ENABLED`.
 
-## WhatsApp CTA
+### integration-alert
+`IntegrationAlertDialog`, `useIntegrationAlert` (abre quando nenhuma integração está conectada; dispensa persistível). Depende de `strava`, `garmin`, `google-health`. Ainda não commitado.
 
-- **WhatsAppCTA**, **WhatsAppCTAButton**, **WhatsAppQR**.
-- **useWhatsAppInitToken** (hook), **whatsappCtaApi** (service). i18n: **translations**.
+### subscription
+`useSubscription`, `useUserTier`; `subscriptionApi` (planos, tier, checkout, portal).
 
-## WhatsApp Device
+### runPoints
+`ConsumptionSection`, `useRunPointsStatus`; `runPointsApi` (`/api/v1/mana/status` no chat-agent).
 
-- **WhatsAppDeviceSection**, **WhatsAppDeviceCard**, **UnlinkConfirmModal**.
-- **useWhatsAppDevice** (hook), **whatsappDeviceApi** (service). i18n: **translations**.
+### promoCode
+`PromoCodeInput`, `usePromoCode`; `promoCodeApi`.
 
-## Training
+### triage
+`useReportSinal`; `triageApi` (`POST /api/v1/corredor/triage`).
 
-- **TrainingLayout**, **TrainingHeader**, **TrainingTabs** (`BottomTabs.tsx`), **FAB**.
-- Dashboard: **DashboardScreen**, **MetricCard**, **LastActivityCard**, **StravaConnectCTA**.
-- History: **HistoryScreen**, **ActivityDetailScreen**, **ActivityListItem**, **ActivityFilters**, **SplitsTable**, **HRZonesChart**.
-- Week: **WeekScreen**, **WeekSelector**, **DayCard**, **WeekSummary**.
-- Workout: **WorkoutScreen**, **WorkoutParts**, **WorkoutSummary**.
-- Placeholders: **DashboardPlaceholder**, **WeekPlaceholder**, **HistoryPlaceholder**.
-- Hooks: **useDraggable**, **useFABPosition**, **useInfiniteActivities**, **useWeekNavigation**.
-- Utils: **formatters**.
+### whatsapp-cta
+`WhatsAppCTA`, `WhatsAppCTAButton` (`wa.me` com token), `WhatsAppQR` (`qrcode.react`); `useWhatsAppInitToken`; `whatsappCtaApi`; i18n.
 
-## Account
+### whatsapp-device
+`WhatsAppDeviceSection`, `WhatsAppDeviceCard`, `UnlinkConfirmModal`; `useWhatsAppDevice` (reauth e nova tentativa); `whatsappDeviceApi`; i18n.
 
-- **DeleteAccountSection**, **DeleteAccountModal**.
-- **useDeleteAccount** (hook), **accountApi** (service).
+### account
+`AccountSection`, `DeleteAccountSection`, `DeleteAccountModal`; `useDeleteAccount`; `accountApi`.
 
-## Subscription
+## Fora do escopo da reescrita Flutter
 
-- **useSubscription**, **useUserTier** (hooks), **subscriptionApi** (service).
+### landing
+`LandingPage`, `LandingHeader`, `HeroSection`, `HowItWorksSection`, `ConversationSection`, `TrainerSection`, `PlansSection`, `AboutSection`, `FaqSection`, `ClosingSection`, `LandingFooter`; `content.ts`. Site web (rota `/`).
 
-## Promo Code (consumidor)
+### waitlist
+`WaitlistModal`, `LoginModal`, `LaunchCountdown`; `useLaunchCountdown`, `useModalDismiss`; `waitlistApi`, `waitlist.schema.ts`, `launch.ts` (`2027-01-04T00:00:00-03:00`). Parte da landing.
 
-- **PromoCodeInput** (componente), **usePromoCode** (hook), **promoCodeApi** (service).
+### portal-auth
+Login do portal e token separado; `portalAuthApi`.
 
-## RunPoints
+### portal-accounts
+CRUD de usuários do portal.
 
-- **ConsumptionSection**, **CircularGauge**, **LowRunPointsCard**, **WeeklyBarChart**.
-- **useRunPointsStatus** (hook), **runPointsApi** (service).
+### portal-events
+CRUD de eventos (`EventFormModal`).
 
-## Settings
+### portal-promo-codes
+Criar/listar/desativar códigos promocionais.
 
-- **IntegrationsSection**, **IntegrationCard**, **PlansSection**, **InstallAppSection** (componentes de composição; sem hooks/services próprios, consomem outras features).
+### portal-waitlist
+Lista de inscritos na espera.
 
-## Shared / Cross-cutting
+### portal-trainer
+Portal do treinador: grupos (`GroupsDashboard`, `GroupCard`, `GroupDetailPage`), classificação, atribuição manual, plano do grupo, triagem, fila de exceções. Arquivos com alterações não commitadas.
 
-- **apiClient, tokenStorage, portalApiClient, portalTokenStorage, authApiClient, runmidApiClient, chatApiClient, backofficeApiClient** (`shared/lib/apiClient.ts`).
-- **QueryProvider**, **ThemeProvider** (`shared/providers/`).
-- **useTheme**, **useUserProfile** (`shared/hooks/`).
-- **featureFlags** (`shared/config/`).
-- **InstallPWAButton**, **RegisterSW** (`components/`).
-- **UI primitivos**: **Button**, **Avatar**, **Card**, **ScrollArea**, **Shimmer**, **Textarea**, **ThemeToggle** (`components/ui/`, baseados em Radix + CVA).
-- **cn()** (`lib/utils.ts`).
-
-## Dependências Entre Componentes (seleção relevante à intent)
-
-- `TrainerPortal` → `useCoachingProfiles`, `useCoachingAthletes`, `useAthleteDetail`, `RuleCard`, `RuleModal`, `ProfileFormModal`, `ConfirmModal`, `DeleteProfileModal`.
-- `useCoaching.ts` (3 hooks) → `coachingApi` → `portalApiClient` → `runmid-api`.
-- `PortalAdminLayout`/`PortalTrainerPage` → `usePortalAuth`, `PortalSidebar` (só no admin layout).
-- `training` → `strava` (consome `stravaActivitiesApi` para atividades).
-- `shared/hooks/useUserProfile` → `auth`, `strava`, `subscription` (agrega três features).
+### portal-coaching
+`TrainerPortal`: perfis de coaching, regras, atletas e overrides.

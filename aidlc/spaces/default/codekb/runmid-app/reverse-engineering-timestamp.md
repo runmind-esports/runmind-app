@@ -2,176 +2,65 @@
 
 ## Run Record
 
-- Date: 2026-12-19
-- Commit: f279df4433e23dbb24938ef5bad78ad8af8da8fb
+- Date: 2026-12-27
+- Commit: e2473df4ed5f8444a328149a137892c18eaa256b
+- Tipo: varredura completa (full rescan), profundidade Standard, substituição integral dos 9 artefatos.
+- Intent: reverse-eng-runmid-app-n (reescrita do app mobile RunMind em Flutter; este código é referência).
+- Observação: a árvore de trabalho tinha alterações não commitadas no momento da varredura (`src/features/integration-alert/` novo; `Chat.tsx`, `portal-trainer/*`, `globals.css`, `tailwind.config.ts` modificados); a análise reflete os arquivos como estavam no disco.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: full
-intent: portal-treinador
-fingerprint: 4b837d7dc7efe2bf1bce59fe94af2037487c8ad4
+intent: reverse-eng-runmid-app-n
+fingerprint: 22741b3be1b0c663bebab25d463efb77f83dcb03
 analyzed:
   paths:
     - ./
   components:
-    - PortalSidebar
-    - usePortalAuth
-    - portalAuthApi
-    - TrainerPortal
-    - RuleCard
-    - RuleModal
-    - ProfileFormModal
-    - DeleteProfileModal
-    - ConfirmModal
-    - useCoachingProfiles
-    - useCoachingAthletes
-    - useAthleteDetail
-    - coachingApi
-    - AccountsSection
-    - PortalAccountFormModal
-    - DeletePortalAccountModal
-    - PortalAccountsTable
-    - usePortalAccountsAdmin
-    - portalAccountsApi
-    - PromoCodesSection
-    - CreatePromoCodeModal
-    - PromoCodesTable
-    - usePromoCodesAdmin
-    - promoCodeAdminApi
-    - AuthLayout
-    - LoginDivider
-    - PlatformButton
-    - SocialLoginButton
-    - useAuth
-    - authApi
-    - Chat
-    - ChatHeader
-    - ChatInput
-    - AttachmentButton
-    - ImagePreview
-    - MessageBubble
-    - MessageList
-    - MessageSkeleton
-    - TypingIndicator
-    - WelcomeScreen
-    - Sidebar
-    - SidebarHeader
-    - SidebarContent
-    - ConversationItem
-    - ProjectItem
-    - ProjectSection
-    - FolderItem
-    - IconPicker
-    - CreateProjectModal
-    - useChat
-    - useChatInput
-    - useChatScroll
-    - useConversations
-    - useProjects
-    - useImageAttachments
-    - useSidebar
-    - useTypingEffect
-    - chatApi
-    - projectsApi
-    - imageValidation
-    - OnboardingFlow
-    - WelcomeStep
-    - QuestionStep
-    - ProgressBar
-    - OnboardingNavigation
-    - PlanilhaScreen
-    - OptionButton
-    - ScaleInput
-    - YesNoInput
-    - ChipSelect
-    - TextareaInput
-    - SuccessScreen
-    - useOnboarding
-    - useSpreadsheetDownload
-    - onboardingApi
-    - stravaApi
-    - stravaActivitiesApi
-    - useStrava
-    - useStravaActivities
-    - oauth
-    - useGoogleHealth
-    - googleHealthApi
-    - WhatsAppCTA
-    - WhatsAppCTAButton
-    - WhatsAppQR
-    - useWhatsAppInitToken
-    - whatsappCtaApi
-    - WhatsAppDeviceSection
-    - WhatsAppDeviceCard
-    - UnlinkConfirmModal
-    - useWhatsAppDevice
-    - whatsappDeviceApi
-    - TrainingLayout
-    - TrainingHeader
-    - TrainingTabs
-    - FAB
-    - DashboardScreen
-    - MetricCard
-    - LastActivityCard
-    - StravaConnectCTA
-    - HistoryScreen
-    - ActivityDetailScreen
-    - ActivityListItem
-    - ActivityFilters
-    - SplitsTable
-    - HRZonesChart
-    - WeekScreen
-    - WeekSelector
-    - DayCard
-    - WeekSummary
-    - WorkoutScreen
-    - WorkoutParts
-    - WorkoutSummary
-    - DashboardPlaceholder
-    - WeekPlaceholder
-    - HistoryPlaceholder
-    - useDraggable
-    - useFABPosition
-    - useInfiniteActivities
-    - useWeekNavigation
-    - formatters
-    - DeleteAccountSection
-    - DeleteAccountModal
-    - useDeleteAccount
-    - accountApi
-    - useSubscription
-    - useUserTier
-    - subscriptionApi
-    - PromoCodeInput
-    - usePromoCode
-    - promoCodeApi
-    - ConsumptionSection
-    - CircularGauge
-    - LowRunPointsCard
-    - WeeklyBarChart
-    - useRunPointsStatus
-    - runPointsApi
-    - IntegrationsSection
-    - IntegrationCard
-    - PlansSection
-    - InstallAppSection
+    - app-routes
+    - shared
+    - components-ui
+    - lib
+    - public-pwa
+    - deploy
+    - auth
+    - onboarding
+    - chat
+    - my-group
+    - events
+    - training
+    - settings
+    - strava
+    - garmin
+    - google-health
+    - integration-alert
+    - subscription
+    - runPoints
+    - promoCode
+    - triage
+    - whatsapp-cta
+    - whatsapp-device
+    - account
+    - landing
+    - waitlist
+    - portal-auth
+    - portal-accounts
+    - portal-events
+    - portal-promo-codes
+    - portal-waitlist
+    - portal-trainer
+    - portal-coaching
 shallow:
   paths:
-    - src/features/chat/
-    - src/features/training/
-    - src/features/onboarding/
-    - src/features/whatsapp-cta/
-    - src/features/whatsapp-device/
-    - src/features/google-health/
-    - src/features/subscription/
-    - src/features/promoCode/
-    - src/features/runPoints/
-    - src/features/settings/
-    - src/components/ui/
-    - public/
-    - docs/
     - .planning/
     - Product-Definition/
+    - docs/
+    - public/brand/
+    - public/images/
+    - public/icons/
+    - .agents/skills/
+    - .junie/skills/
+    - .qwen/skills/
 ```

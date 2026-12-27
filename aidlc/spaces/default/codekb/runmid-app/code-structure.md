@@ -1,93 +1,71 @@
 # Estrutura de Código — runmid-app
 
-## Organização de Pacotes/Módulos
-
-Aplicação única (sem workspaces). Estrutura sob `src/`:
+## Árvore de alto nível
 
 ```
 src/
-├── app/            # Next.js App Router — rotas/páginas (thin, delegam para features)
-├── components/     # Primitivos de UI compartilhados (ui/) + PWA (InstallPWAButton, RegisterSW)
-├── features/       # 17 módulos de domínio (ver abaixo)
-├── lib/            # Utilitário único: cn() em utils.ts
-└── shared/         # Infra cross-cutting: apiClient, providers, hooks, config
+  app/            rotas App Router (38 arquivos): páginas finas, layouts com guarda de auth, callbacks OAuth
+  features/       27 módulos de feature (barrel index.ts): components/ hooks/ services/ types/ utils/ i18n/
+  shared/         apiClient.ts, frontendHost.ts, pwaInstall.ts, featureFlags.ts, useTheme, useUserProfile, QueryProvider, ThemeProvider
+  components/     ui/ (avatar, button, card, scroll-area, shimmer, textarea) + InstallPWAButton, RegisterSW
+  lib/utils.ts    cn(), generateId()
+public/           manifest.json, sw.js, icons/, brand/, images/
+scripts/deploy.sh deploy manual / dev local
+.github/workflows/deploy.yml  CI/CD
+.planning/, Product-Definition/, docs/  documentação de processo e produto (não código)
 ```
 
-### Rotas (`src/app/`)
+Cerca de 23 mil linhas versionadas em `src/` (mais o módulo `integration-alert`, ainda não commitado). Maiores arquivos: `portal-coaching/components/TrainerPortal.tsx` (440), `settings/components/PlansSection.tsx` (431), `shared/lib/apiClient.ts` (354), `app/auth/strava/callback/page.tsx` (260), `chat/hooks/useChat.ts` (275).
 
-| Rota | Arquivo | Propósito |
+## Mapa de rotas (`src/app`)
+
+| Rota | Arquivo | Feature | Observação |
+|---|---|---|---|
+| `/` | `page.tsx` (server) | landing | JSON-LD com CNPJ; `showLogin` falso em produção |
+| `/login` | `(auth)/login/page.tsx` | auth | redireciona para `/` em produção |
+| `/auth/google/callback` | `auth/google/callback/page.tsx` | auth | tokens na query; trata marcadores de reauth |
+| `/auth/strava/callback` | `auth/strava/callback/page.tsx` | strava/auth | login ou conexão; valida `state` |
+| `/auth/garmin/callback` | `auth/garmin/callback/page.tsx` | garmin | |
+| `/onboarding` | `onboarding/page.tsx` | onboarding | `Suspense` |
+| `/chat` | `chat/page.tsx` | chat | tela inicial; checa perfil |
+| `/group` | `group/{layout,page}.tsx` | my-group | layout com guarda de auth |
+| `/events` | `events/{layout,page}.tsx` | events | layout com guarda de auth |
+| `/training`, `/training/week`, `/training/history`, `/training/history/[id]`, `/training/workout/[id]` | `training/*` | training | `TrainingLayout` com abas inferiores e FAB |
+| `/settings` | `settings/page.tsx` | settings + runPoints, subscription, whatsapp-*, account | abas por `?tab=` |
+| `/terms`, `/privacy`, `/data-deletion` | páginas estáticas | — | |
+| `/portal`, `/portal/login` | `portal/*` | portal-auth | redireciona por papel (`trainer` → `/portal/trainer`) |
+| `/portal/(admin)/{accounts,events,promo-codes,waitlist}` | `portal/(admin)/*` | portal-* | fora do escopo Flutter |
+| `/portal/trainer/{,groups,groups/[id],triage,exceptions}` | `portal/trainer/*` | portal-trainer / portal-coaching | fora do escopo Flutter |
+
+## Padrão de módulo de feature
+
+`features/<nome>/index.ts` reexporta com divisores `// Components`, `// Hooks`, `// Services`, `// Types`. Serviços são objetos literais (`chatApi.sendMessage()`) que usam o cliente axios certo e devolvem `response.data`. Hooks combinam React Query/estado local e devolvem `{ estado, ações }`. Exceção: `waitlist` tem `waitlistApi.ts`, `waitlist.schema.ts` e `launch.ts` na raiz do módulo.
+
+## Classificação de arquivos
+
+| Categoria | Onde |
+|---|---|
+| Model/Entity (tipos, DTOs, schemas) | `features/*/types/*`, `waitlist/waitlist.schema.ts`, `chat/services/chatApi.ts` (tipos Api*) |
+| Controller/Handler (páginas, rotas) | `src/app/**/page.tsx`, `layout.tsx` |
+| Service | `features/*/services/*Api.ts` |
+| Hooks de estado (casos de uso no cliente) | `features/*/hooks/*` |
+| Utility | `src/lib/utils.ts`, `features/*/utils/*`, `shared/lib/frontendHost.ts`, `shared/lib/pwaInstall.ts` |
+| Configuration | `shared/config/featureFlags.ts`, `next.config.js`, `tailwind.config.ts`, `tsconfig.json`, `components.json` |
+| Middleware | interceptores em `shared/lib/apiClient.ts`; guardas de auth nos layouts |
+| Static/Asset | `public/*`, `app/globals.css`, `onboarding/components/AhaMomentScreen.module.css`, `onboarding/assets/*` |
+| Test / Migration | nenhum |
+
+## Armazenamento no navegador
+
+| Chave | Tipo | Dono |
 |---|---|---|
-| `/` | `app/page.tsx` | Landing page (estática, 1094 linhas, sem API calls) |
-| `/(auth)/login` | `app/(auth)/login/page.tsx` | Login do consumidor |
-| `/(auth)/signup` | — (não encontrado arquivo dedicado; ver onboarding) | — |
-| `/(auth)/forgot-password` | `app/(auth)/forgot-password/page.tsx`* | Recuperação de senha |
-| `/(auth)/connect-apps` | `app/(auth)/connect-apps/page.tsx`* | Conectar Strava/Google |
-| `/auth/google/callback` | `app/auth/google/callback/page.tsx` | OAuth callback Google |
-| `/auth/strava/callback` | `app/auth/strava/callback/page.tsx` | OAuth callback Strava |
-| `/chat` | `app/chat/page.tsx` | Interface de chat com a IA |
-| `/onboarding` | `app/onboarding/page.tsx` | Fluxo multi-step de perfil do corredor |
-| `/training`, `/training/week`, `/training/history`, `/training/history/[id]`, `/training/workout/[id]` | `app/training/*` | Telas de treino (dashboard/semana/histórico/workout) |
-| `/settings` | `app/settings/page.tsx` | Configurações e integrações |
-| `/data-deletion`, `/privacy`, `/terms` | `app/{data-deletion,privacy,terms}/page.tsx` | Páginas legais/LGPD |
-| `/portal` | `app/portal/page.tsx` | Redirecionamento condicional por papel |
-| `/portal/login` | `app/portal/login/page.tsx` | Login do portal (admin/trainer) |
-| `/portal/trainer` | `app/portal/trainer/page.tsx` | Portal do treinador (guard de papel `trainer`) |
-| `/portal/promo-codes` | `app/portal/(admin)/promo-codes/page.tsx` | Admin: códigos promocionais (guard de papel `admin`, via layout) |
-| `/portal/accounts` | `app/portal/(admin)/accounts/page.tsx` | Admin: contas do portal (guard de papel `admin`, via layout) |
+| `runmind_access_token`, `runmind_refresh_token`, `runmind_username` | localStorage | `shared/lib/apiClient.ts` |
+| `runmind_portal_access_token` | localStorage | `shared/lib/apiClient.ts` (portal) |
+| `runmind-theme` | localStorage | `shared/hooks/useTheme.ts`, script em `app/layout.tsx` |
+| `runmind_integration_alert_dismissed` | localStorage | `integration-alert/hooks/useIntegrationAlert.ts` |
+| `strava_oauth_state` | storage | `strava/utils/oauth.ts` |
+| marcadores de desvincular WhatsApp / excluir conta pendentes | sessionStorage | `whatsapp-device`, `account`, callbacks |
 
-*arquivos não lidos linha a linha (skimmed), apenas confirmados por listagem de diretório.
+## Convenções
 
-### Módulos de Domínio (`src/features/*`)
-
-| Módulo | Propósito | Padrão de estado |
-|---|---|---|
-| `auth` | Login social, perfil, tokens do consumidor | `useState` manual |
-| `chat` | Conversas, mensagens, projetos, anexos de imagem | `useState`/`useCallback` manual |
-| `onboarding` | Formulário multi-step de perfil do corredor, geração de planilha | `useState` manual |
-| `strava` | OAuth Strava, atividades, estatísticas (chamada direta à API pública) | React Query |
-| `google-health` | OAuth Google Health, status de conexão | React Query |
-| `whatsapp-cta` | CTA/QR code para vincular WhatsApp | React Query |
-| `whatsapp-device` | Gestão do dispositivo WhatsApp vinculado (limite 1) | React Query |
-| `training` | Dashboard, histórico, semana, workout (consome `strava`) | React Query (infinite) |
-| `account` | Exclusão de conta (LGPD) | `useState` manual |
-| `subscription` | Planos, checkout, portal de billing, tier do usuário | React Query |
-| `promoCode` | Validação de código promocional no checkout do consumidor | `useState` manual |
-| `runPoints` | Status de "mana"/RunPoints, gráficos de consumo | React Query |
-| `settings` | Seções de configurações e integrações (agrega outras features) | — (componentes de composição) |
-| **`portal-auth`** | Login do portal, sidebar, papel/role | `useState` manual |
-| **`portal-coaching`** | Perfis de coaching, regras, atletas, overrides — **núcleo desta intent** | React Query |
-| **`portal-accounts`** | CRUD de contas do portal (admin) | React Query |
-| **`portal-promo-codes`** | CRUD de códigos promocionais (admin) | React Query |
-
-### Padrão de Módulo (convenção observada em todos os 17)
-
-```
-features/<nome>/
-├── components/     # *.tsx, PascalCase
-├── hooks/          # use*.ts
-├── services/        # *Api.ts — funções que retornam response.data
-├── types/          # *.types.ts ou index.ts
-├── i18n/           # (apenas onboarding, whatsapp-cta, whatsapp-device)
-├── assets/         # (apenas onboarding)
-├── utils/          # (apenas chat, strava, training)
-└── index.ts        # barrel — único ponto de import para outras features
-```
-
-## Classificação de Arquivos (amostra representativa)
-
-- **Service/API**: `coachingApi.ts`, `portalAuthApi.ts`, `portalAccountsApi.ts`, `promoCodeAdminApi.ts`, `chatApi.ts`, `stravaActivitiesApi.ts`, `accountApi.ts` — todos seguem o padrão "objeto literal com métodos async, retorna `data` desembrulhado do Axios".
-- **Hook/Orquestração de estado**: `useCoaching.ts`, `usePortalAuth.ts`, `usePortalAccountsAdmin.ts`, `usePromoCodesAdmin.ts` — encapsulam React Query + tratamento de erro em português.
-- **Componente de composição (Controller-like)**: `TrainerPortal.tsx` — orquestra múltiplos hooks e modais, é o maior componente do domínio do portal (440 linhas).
-- **Componente de apresentação**: `RuleCard.tsx` — puramente apresentacional, recebe `rule` + callbacks.
-- **Model/Type**: `coaching.types.ts`, `portal-account.types.ts`, `promo-code-admin.types.ts` — interfaces TypeScript simples, sem classes nem ORMs (não há camada de persistência no frontend).
-- **Middleware/Guard**: lógica de guarda de rota embutida nos próprios componentes de página (`PortalAdminLayout`, `PortalTrainerPage`) via `useEffect` + `router.replace` — não há middleware do Next.js (`middleware.ts`) identificado na raiz.
-- **Configuration**: `featureFlags.ts` (único, com uma flag `GOOGLE_INTEGRATION_ENABLED`), `apiClient.ts` (configuração centralizada de clientes HTTP).
-- **Utility/Helper**: `src/lib/utils.ts` (`cn()`), `training/utils/formatters.ts`, `chat/utils/imageValidation.ts`.
-- **Static/Asset**: `src/app/globals.css`, `public/*` (ícones PWA, manifest).
-
-## Padrões de Código Observados
-
-- Barrel exports (`index.ts`) como única superfície pública de cada feature — imports entre features usam `@/features/<nome>` (nunca caminho profundo).
-- Helper `errorMessage(err, fallback)` reimplementado de forma idêntica em `useCoaching.ts`, `usePortalAccountsAdmin.ts`, `usePromoCodesAdmin.ts` — candidato a extração para `shared/` (duplicação, não abstraído).
-- Decodificação de JWT client-side (`decodeJwtPayload`/`isTokenExpired`) duplicada entre `auth/services/authApi.ts` e `portal-auth/services/portalAuthApi.ts`.
-- Nomenclatura de query keys centralizada por feature (`coachingKeys`, `portalAccountsKeys`) como objeto exportado — padrão consistente para novas features de React Query.
+Ver `CLAUDE.md` (nomes PascalCase/camelCase, aspas simples, sem ponto e vírgula, 2 espaços, `export function`, `'use client'`, alias `@/*`). Identificadores e comentários em inglês; textos de UI e mensagens de erro em pt-BR; tipos do domínio de treino às vezes em português (`DiaTreino`, `SemanaTreino`, `GrupoInfo`, `teste3kmSegundos`).

@@ -14,6 +14,10 @@
       "name": "chat-agent",
       "path": "/Users/douglas.mesquita/Documents/siiix-platform/chat-agent/chat-agent",
       "url": "git@github.com:siiix-plataform/chat-agent.git"
+    },
+    {
+      "name": "runmind-app-flutter",
+      "path": "/Users/douglas.mesquita/Documents/runmid/runmind-app-flutter"
     }
   ]
 }

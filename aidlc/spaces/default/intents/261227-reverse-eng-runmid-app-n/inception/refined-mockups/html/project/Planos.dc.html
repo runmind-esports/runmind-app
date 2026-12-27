@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>S6 Planos com compra pela loja</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Manrope,sans-serif;cursor:pointer}
+.dark{--bg:#14162E;--bg2:#1C2040;--bg3:#252952;--fg:#E4E4E7;--mut:#9CA3AF;--acc:#00DB4D}
+.light{--bg:#F0F0F3;--bg2:#E8E9EC;--bg3:#DDDDE2;--fg:#1A1A2E;--mut:#4B5563;--acc:#1A1A2E}
+</style>
+</helmet>
+<div class="{{tema}}" style="width: 412px; height: 892px; box-sizing: border-box; overflow: hidden; background: var(--bg2,#1C2040); color: var(--fg,#E4E4E7); font-family: Manrope, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; padding: 0 10px">
+    <button aria-label="Voltar ao chat" style="width: 44px; height: 44px; border: none; background: transparent; color: var(--mut,#9CA3AF); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+    </button>
+    <span style="font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px">Configurações</span>
+  </header>
+  <nav aria-label="Abas" style="flex: none; display: flex; gap: 4px; padding: 0 12px 12px">
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: var(--mut,#9CA3AF)">Integrações</span>
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--bg3,#252952)">Planos</span>
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: var(--mut,#9CA3AF)">Consumo</span>
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: var(--mut,#9CA3AF)">Conta</span>
+  </nav>
+  <main style="flex: 1; padding: 12px 20px; display: flex; flex-direction: column; gap: 12px">
+    <div>
+      <h1 style="margin: 0 0 4px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 18px; line-height: 27px">Seu plano: Gratuito</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--mut,#9CA3AF)">Os preços vêm da loja e a cobrança é feita pela sua conta {{store}}.</p>
+    </div>
+    <section aria-label="Plano Pro" style="padding: 18px; border-radius: 16px; background: var(--bg,#14162E); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-family: Poppins, sans-serif; font-weight: 700; font-size: 16px">Pro</h2><span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(0,219,77,0.15); color: var(--acc,#00DB4D)">Mais popular</span></div>
+      <div style="font-size: 22px; font-weight: 700">[PREÇO DA LOJA]<span style="font-size: 13px; font-weight: 500; color: var(--mut,#9CA3AF)"> /mês</span></div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: var(--mut,#9CA3AF)">Mais RunPoints por sessão e plano ajustado toda semana.</p>
+      <button style="margin-top: 4px; height: 48px; border: none; border-radius: 12px; background: #00DB4D; color: #14162E; font-family: Poppins, sans-serif; font-size: 14px; font-weight: 700">Assinar Pro</button>
+    </section>
+    <section aria-label="Plano Premium" style="padding: 18px; border-radius: 16px; background: var(--bg,#14162E); display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Poppins, sans-serif; font-weight: 700; font-size: 16px">Premium</h2>
+      <div style="font-size: 22px; font-weight: 700">[PREÇO DA LOJA]<span style="font-size: 13px; font-weight: 500; color: var(--mut,#9CA3AF)"> /mês</span></div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: var(--mut,#9CA3AF)">Tudo do Pro, com RunPoints sem limite diário.</p>
+      <button style="margin-top: 4px; height: 48px; border: none; border-radius: 12px; background: var(--bg3,#252952); color: var(--fg,#E4E4E7); font-family: Poppins, sans-serif; font-size: 14px; font-weight: 700">Assinar Premium</button>
+    </section>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="promo" style="font-size: 13px; font-weight: 600">Tem um código promocional?</label>
+      <div style="display: flex; gap: 8px">
+        <input id="promo" placeholder="Código" style="flex: 1; height: 48px; box-sizing: border-box; border: none; border-radius: 12px; background: var(--bg,#14162E); color: var(--fg,#E4E4E7); padding: 0 14px; font-family: Manrope, sans-serif; font-size: 14px">
+        <button style="height: 48px; padding: 0 16px; border: none; border-radius: 12px; background: var(--bg3,#252952); color: var(--fg,#E4E4E7); font-size: 14px; font-weight: 700">Aplicar</button>
+      </div>
+    </div>
+    <button style="align-self: center; min-height: 44px; padding: 0 12px; border: none; background: transparent; color: var(--fg,#E4E4E7); font-size: 14px; font-weight: 700; text-decoration: underline">Restaurar compras</button>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["dark","light"],"default":"dark"},"plataforma":{"editor":"enum","options":["iOS","Android"],"default":"iOS"},"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ios = (this.props.plataforma ?? 'iOS') === 'iOS';
+    return { tema: this.props.tema ?? 'dark', store: ios ? 'da App Store' : 'do Google Play' };
+  }
+}
+</script>
+</body>
+</html>

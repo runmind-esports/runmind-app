@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>S1 Integrações no Flutter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Manrope,sans-serif;cursor:pointer}
+.dark{--bg:#14162E;--bg2:#1C2040;--bg3:#252952;--fg:#E4E4E7;--mut:#9CA3AF;--ok:#00DB4D;--err:#FF4D4D}
+.light{--bg:#F0F0F3;--bg2:#E8E9EC;--bg3:#DDDDE2;--fg:#1A1A2E;--mut:#4B5563;--ok:#1A1A2E;--err:#C62828}
+</style>
+</helmet>
+<div class="{{tema}}" style="width: 412px; height: 892px; box-sizing: border-box; overflow: hidden; background: var(--bg2,#1C2040); color: var(--fg,#E4E4E7); font-family: Manrope, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; padding: 0 10px">
+    <button aria-label="Voltar ao chat" style="width: 44px; height: 44px; border: none; background: transparent; color: var(--mut,#9CA3AF); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+    </button>
+    <span style="font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px">Configurações</span>
+  </header>
+  <nav aria-label="Abas" style="flex: none; display: flex; gap: 4px; padding: 0 12px 12px">
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--bg3,#252952)">Integrações</span>
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 500; color: var(--mut,#9CA3AF)">Planos</span>
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 500; color: var(--mut,#9CA3AF)">Consumo</span>
+    <span style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 500; color: var(--mut,#9CA3AF)">Conta</span>
+  </nav>
+  <main style="flex: 1; padding: 12px 20px; display: flex; flex-direction: column; gap: 12px">
+    <div>
+      <h1 style="margin: 0 0 4px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 18px; line-height: 27px">Integrações</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--mut,#9CA3AF)">Toque no botão de cada cartão para ver os estados.</p>
+    </div>
+    <sc-for list="{{cards}}" as="it" hint-placeholder-count="3">
+      <section aria-label="{{it.name}}" style="padding: 16px; border-radius: 16px; background: var(--bg,#14162E); display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: {{it.logo}}"></span>
+          <span style="flex: 1; font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px">{{it.name}}</span>
+          <span style="font-size: 12px; font-weight: 700; color: {{it.statusColor}}">{{it.statusText}}</span>
+        </div>
+        <p style="margin: 0; font-size: 13px; line-height: 19px; color: var(--mut,#9CA3AF)">{{it.desc}}</p>
+        <div style="display: flex; justify-content: flex-end">
+          <button onClick="{{it.act}}" aria-label="{{it.btn}}: {{it.name}}" style="min-height: 44px; padding: 0 16px; border: none; border-radius: 999px; background: {{it.btnBg}}; color: {{it.btnFg}}; font-size: 13px; font-weight: 700">{{it.btn}}</button>
+        </div>
+      </section>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["dark","light"],"default":"dark"},"plataforma":{"editor":"enum","options":["iOS","Android"],"default":"iOS"},"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { strava: 'connected', saude: 'denied', garmin: 'disconnected' }; }
+  renderVals() {
+    const ios = (this.props.plataforma ?? 'iOS') === 'iOS';
+    const look = {
+      connected: { statusText: '✓ Conectado', statusColor: 'var(--ok)', btn: 'Desconectar', btnBg: 'var(--bg3)', btnFg: 'var(--fg)', next: 'disconnected' },
+      disconnected: { statusText: '', statusColor: 'var(--mut)', btn: 'Conectar', btnBg: '#00DB4D', btnFg: '#14162E', next: 'connecting' },
+      connecting: { statusText: '… Conectando', statusColor: 'var(--mut)', btn: 'Aguarde', btnBg: 'var(--bg3)', btnFg: 'var(--mut)', next: 'failed' },
+      failed: { statusText: '! Falhou', statusColor: 'var(--err)', btn: 'Tentar de novo', btnBg: '#00DB4D', btnFg: '#14162E', next: 'connected' },
+      denied: { statusText: '! Permissão negada', statusColor: 'var(--err)', btn: 'Abrir ajustes', btnBg: '#00DB4D', btnFg: '#14162E', next: 'connected' }
+    };
+    const defs = [
+      { key: 'strava', name: 'Strava', logo: '#FC4C02', desc: 'Seu histórico de corridas vem junto, sem digitar nada. Última sincronização: hoje 08:12.' },
+      { key: 'saude', name: ios ? 'Apple Saúde' : 'Health Connect', logo: '#FF2D55', desc: 'O plano da semana se ajusta ao que você realmente treinou. Sem permissão, o atalho abre os ajustes do sistema.' },
+      { key: 'garmin', name: 'Garmin', logo: '#007CC3', desc: 'Agora também no iOS. Treinos do relógio direto para o coach.' }
+    ];
+    const cards = defs.map((d) => {
+      const s = look[this.state[d.key]];
+      return { ...d, ...s, act: () => this.setState({ [d.key]: s.next }) };
+    });
+    return { tema: this.props.tema ?? 'dark', cards };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "stage": "domain-design",
+  "upstream_ids": ["US1.1", "US1.2", "US2.1", "US3.1", "US8.1", "US4.1", "US9.1", "US5.1", "US6.1", "US7.1", "US10.1", "US11.1", "US12.1"],
+  "coverage": [
+    { "id": "US1.1", "status": "OK", "target": "NetworkCore" },
+    { "id": "US1.2", "status": "OK", "target": "AppShell" },
+    { "id": "US2.1", "status": "OK", "target": "Login" },
+    { "id": "US3.1", "status": "OK", "target": "Onboarding" },
+    { "id": "US8.1", "status": "OK", "target": "Integrations" },
+    { "id": "US4.1", "status": "OK", "target": "Chat" },
+    { "id": "US9.1", "status": "OK", "target": "Subscription" },
+    { "id": "US5.1", "status": "OK", "target": "Events" },
+    { "id": "US6.1", "status": "OK", "target": "TrainingPlan" },
+    { "id": "US7.1", "status": "OK", "target": "Activities" },
+    { "id": "US10.1", "status": "OK", "target": "Account" },
+    { "id": "US11.1", "status": "OK", "target": "WhatsApp" },
+    { "id": "US12.1", "status": "N/A", "target": "Publicação e rollout nas lojas são processo do mantenedor, não um bloco de código; as exigências do binário (Sentry, tokens fora de log, sem client_secret) ficam em AppShell, Session e NetworkCore" }
+  ]
+}

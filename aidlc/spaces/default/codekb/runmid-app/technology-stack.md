@@ -1,81 +1,46 @@
-# Stack Tecnológico — runmid-app
+# Stack Tecnológica — runmid-app
 
 ## Linguagens
+- TypeScript 5.x (strict, target ES2022, `moduleResolution: bundler`, alias `@/*` → `src/*`) — todo o código em `src/`.
+- JavaScript — `next.config.js`, `postcss.config.js`, `public/sw.js`.
+- CSS — Tailwind + `src/app/globals.css` (variáveis de tema) + um CSS module (`AhaMomentScreen.module.css`).
+- Bash — `scripts/deploy.sh`.
 
-- **TypeScript 5.x** — todo o código de aplicação (`src/**/*.ts`, `src/**/*.tsx`), modo `strict` habilitado
-- **JavaScript** — arquivos de configuração (`next.config.js`, `postcss.config.js`)
+## Runtime e build
+- Node.js 20 (`node:20-alpine` no Dockerfile e no CI), npm com `package-lock.json`.
+- Next.js 14.2.21 (App Router, SWC), `output: 'standalone'`, `images.unoptimized: true`, headers `Cache-Control: no-store` nas rotas autenticadas.
+- Docker multi-stage, usuário não-root `nextjs`, porta 8080.
 
-## Runtime
+## Frameworks e bibliotecas (versões do `package.json`)
 
-- **Node.js 20** (Alpine), conforme `Dockerfile` (`node:20-alpine` para build e runtime)
-- **npm** como gerenciador de pacotes (lockfile `package-lock.json` presente e versionado)
-
-## Framework Principal
-
-- **Next.js 14.2.21** — App Router, `output: 'standalone'` (otimizado para Docker)
-- **React 18** / **React DOM 18**
-- Compilador: SWC (built-in do Next.js)
-
-## Bibliotecas de Produção
-
-| Biblioteca | Versão | Propósito |
+| Biblioteca | Versão | Papel |
 |---|---|---|
-| `axios` | ^1.13.6 | Cliente HTTP para todos os 6 clientes internos |
-| `@tanstack/react-query` | ^5.90.21 | Estado de servidor, cache, mutações (padrão predominante nas features mais recentes) |
-| `react-hook-form` | ^7.71.2 | Gerenciamento de formulários |
-| `@hookform/resolvers` | ^5.2.2 | Resolvers de validação baseados em schema |
-| `zod` | ^4.3.6 | Validação de schema |
-| `tailwindcss` | ^3.4.1 | Framework CSS utility-first |
-| `autoprefixer` | ^10.4.27 | Prefixos CSS |
-| `@radix-ui/react-avatar` | ^1.0.4 | Primitivo acessível de avatar |
-| `@radix-ui/react-scroll-area` | ^1.0.5 | Primitivo acessível de scroll |
-| `@radix-ui/react-slot` | ^1.0.2 | Composição polimórfica |
-| `lucide-react` | ^0.312.0 | Ícones |
-| `class-variance-authority` | ^0.7.0 | Variantes de componente estilizado |
-| `clsx` | ^2.1.0 | Composição condicional de classes |
-| `tailwind-merge` | ^2.2.0 | Deduplicação de classes Tailwind |
-| `qrcode.react` | ^4.2.0 | Geração de QR code (fluxo de vínculo WhatsApp) |
+| next | 14.2.21 | framework |
+| react / react-dom | ^18 | UI |
+| axios | ^1.13.6 | HTTP |
+| @tanstack/react-query | ^5.90.21 | estado de servidor |
+| react-hook-form | ^7.71.2 | formulários |
+| @hookform/resolvers | ^5.2.2 | integração com zod |
+| zod | ^4.3.6 | validação (lista de espera) |
+| tailwindcss | ^3.4.1 | estilos (`darkMode: 'class'`) |
+| postcss / autoprefixer | ^8 / ^10.4.27 | CSS |
+| @radix-ui/react-avatar, -scroll-area, -slot | ^1.0.x | primitivos |
+| class-variance-authority, clsx, tailwind-merge | ^0.7.0, ^2.1.0, ^2.2.0 | variantes/classes |
+| lucide-react | ^0.312.0 | ícones |
+| qrcode.react | ^4.2.0 | QR do WhatsApp |
+| @fontsource/barlow, barlow-condensed | ^5.3.1 | fontes da landing |
+| eslint + eslint-config-next | ^8 / 14.2.21 | lint |
 
-## Ferramentas de Desenvolvimento
+## Identidade visual (referência para o Flutter)
+- Fontes (`tailwind.config.ts`): `sans` Manrope, `body` Inter, `display` Poppins, `landing` Barlow.
+- Cores por variáveis CSS (`--background`, `--foreground`, `--accent`, `--border`…); verde de destaque `#00DB4D` e azul-escuro `#14162E` aparecem na tela de login.
+- Tema claro/escuro por classe `dark`; preferência em `runmind-theme`, senão a do sistema.
+- shadcn configurado (`components.json`, estilo `default`, cor base `neutral`), sem componentes shadcn instalados além dos primitivos locais.
 
-| Ferramenta | Versão | Propósito |
-|---|---|---|
-| `typescript` | ^5 | Checagem de tipos (`tsconfig.json`, `noEmit`, `strict`) |
-| `eslint` | ^8 | Linting |
-| `eslint-config-next` | 14.2.21 | Regras `core-web-vitals` |
-| `postcss` | ^8 | Processamento CSS |
-| `@types/node`, `@types/react`, `@types/react-dom` | ^20/^18 | Definições de tipo |
-
-## Configuração
-
-- **Target**: ES2022, `moduleResolution: bundler`
-- **Strict mode**: habilitado
-- **Path alias**: `@/*` → `./src/*`
-- **Dark mode**: baseado em classe (`darkMode: 'class'` no Tailwind); `html` root força `className="dark"` fixo em `layout.tsx` (não há atualmente toggle dinâmico de SSR, só client-side via `useTheme`)
-- **Fontes**: Manrope (sans), Inter (body), Poppins (display)
-- **Imagens**: `unoptimized: true` (sem otimizador de imagem do Next.js — compatível com export estático/Cloud Run sem CDN de imagem)
-- **SVG**: `dangerouslyAllowSVG: false`
-
-## Plataforma de Execução/Deploy
-
-- **Node.js 20+** requerido
-- **Google Cloud Run** (região `us-central1`), container Docker multi-stage (`node:20-alpine` builder + runner)
-- **Google Cloud Build** (`cloudbuild.yaml`) e **GitHub Actions** (`.github/workflows/deploy.yml`) — dois pipelines paralelos, ver `code-quality-assessment.md`
-- **Google Artifact Registry** para armazenamento de imagens de container
-
-## Variáveis de Ambiente (`NEXT_PUBLIC_*`)
-
-| Variável | Propósito |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | URL base da API genérica |
-| `NEXT_PUBLIC_AUTH_API_URL` | Serviço de autenticação (cara-cracha) |
-| `NEXT_PUBLIC_RUNMID_API_URL` | Backend runmid-api (atividades, Strava, portal) |
-| `NEXT_PUBLIC_CHAT_API_URL` | Serviço de chat/agente de IA |
-| `NEXT_PUBLIC_BACKOFFICE_API_URL` | Serviço de analytics de backoffice |
-| `NEXT_PUBLIC_STRAVA_CLIENT_ID` | Client ID OAuth da Strava |
-
-Resolvidas em tempo de build via `.env.production` (ler comentário em `Dockerfile` — abordagem deliberada após um bug anterior de variáveis vazias) ou via `--build-arg` no pipeline de CI/CD.
+## Plataforma de execução
+- Google Cloud Run, serviço `runmind-app`, `us-central1`, projeto `runmind-483617`.
+- Registro de imagens: GCR (`gcr.io/runmind-483617/runmind-app`, CI) e Artifact Registry (`cloud-run-source-deploy`, Cloud Build).
+- Mobile: PWA (manifest + service worker). **Sem Capacitor, sem projetos Android/iOS neste repo.**
 
 ## Testes
-
-- **Nenhum framework de teste configurado** — sem Jest, Vitest, Playwright, Cypress, Testing Library no `package.json` ou em arquivos de configuração na raiz. Nenhum arquivo `*.test.*`/`*.spec.*` encontrado em todo o repositório.
+Nenhum framework nem arquivo de teste (detalhes em `code-quality-assessment.md`).

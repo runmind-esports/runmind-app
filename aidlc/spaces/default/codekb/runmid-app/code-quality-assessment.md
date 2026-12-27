@@ -1,53 +1,53 @@
 # Avaliação de Qualidade de Código — runmid-app
 
-## Cobertura de Testes
+## Resumo
 
-- **Nenhum teste automatizado existe no repositório**: zero arquivos `*.test.*`/`*.spec.*`, nenhum framework de teste no `package.json`, nenhum arquivo de configuração de teste na raiz (sem `jest.config.*`, `vitest.config.*`, `playwright.config.*`).
-- **Coverage config**: ausente.
-- Isso é especialmente relevante para esta intent: qualquer código novo em `portal-coaching` (classificação, planos, segurança, exceções) entrará num módulo sem nenhum teste de referência para seguir como padrão — a primeira suíte de testes do domínio `portal-coaching` provavelmente nascerá junto com esta feature.
+| Critério | Nota | Evidência |
+|---|---|---|
+| Clareza de nomes | boa | convenções do `CLAUDE.md` seguidas nos 27 módulos; tipos de domínio em pt-BR coerentes |
+| Tamanho de funções/arquivos | razoável | maioria < 250 linhas; `TrainerPortal.tsx` (440) e `PlansSection.tsx` (431) concentram muita coisa |
+| Tratamento de erros | razoável | try/catch nos hooks com mensagens pt-BR e `console.error`; sem error boundary global; `chatApiClient` não trata 401 |
+| Presença de testes | ruim | zero testes |
+| Duplicação | razoável | interceptor de refresh copiado entre `apiClient` e `runmidApiClient`; lógica de callback repetida nas três páginas `auth/*/callback` |
+| Código morto | razoável | `apiClient` e `backofficeApiClient` sem uso; `CLAUDE.md` cita rotas que não existem (`/signup`, `/forgot-password`, `/connect-apps`) |
 
-## Linting
+## Testes
+- Nenhum arquivo `*.test.*`/`*.spec.*`, nenhum framework, nenhum script `test`, nenhuma config de cobertura.
+- Postura do time (memória `team.md`): test-after, com revisão manual e UAT por fase como gate principal; itens de UAT ficam em `.planning/phases/*`.
 
-- **ESLint 8** com `eslint-config-next/core-web-vitals` (`.eslintrc.json` — configuração mínima de uma linha, sem regras customizadas adicionais).
-- Executado como etapa obrigatória do pipeline GitHub Actions (`npm run lint` antes de build/deploy) — mas **não** executado pelo pipeline `cloudbuild.yaml`/`scripts/deploy.sh` (deploy manual local pula lint).
-- Nenhum `eslint-disable` encontrado nos arquivos lidos em profundidade (portal-*, apiClient, chat services) — sugere que o código dessas áreas está limpo quanto a regras padrão. CLAUDE.md menciona um `eslint-disable-next-line` ocasional para `react-hooks/exhaustive-deps`, confirmado em `TrainerPortal` não é usado, mas é um padrão comum nos guards de página do portal (`PortalAdminLayout`, `PortalTrainerPage`, `PortalIndexPage` — todos usam esse disable para rodar o guard apenas no mount).
+## Lint e formatação
+- ESLint `next/core-web-vitals` (`.eslintrc.json`), sem regras próprias; 16 `eslint-disable` em `src/` (principalmente `react-hooks/exhaustive-deps`).
+- Sem Prettier. 3 ocorrências de `any` em `src/`. Nenhum `TODO`/`FIXME`.
 
 ## CI/CD
-
-- **Dois pipelines de deploy coexistentes e divergentes**:
-  - `.github/workflows/deploy.yml` (GitHub Actions) — gatilho em push para `main` (exceto mudanças em `.planning/**`, `*.md`, `.claude/**`); roda lint, builda imagem Docker com 6 build-args (incluindo `NEXT_PUBLIC_BACKOFFICE_API_URL`), publica em GCR, faz deploy via action oficial.
-  - `cloudbuild.yaml` + `scripts/deploy.sh prod` — build/push/deploy manual, **sem etapa de lint**, com apenas 4 build-args (**falta** `NEXT_PUBLIC_BACKOFFICE_API_URL` e usa client ID da Strava diferente do script `deploy.sh`, que tem outro valor ainda — ver inconsistência abaixo).
-  - **Inconsistência de `NEXT_PUBLIC_STRAVA_CLIENT_ID`**: `cloudbuild.yaml` usa `263776`; `scripts/deploy.sh` usa `165299` — os dois arquivos de configuração de deploy manual discordam entre si sobre qual client ID Strava é o de produção. Isso é um risco de configuração ativo, não apenas um achado teórico.
-  - Nenhum ambiente de staging/homologação é visível nos pipelines — ambos fazem deploy direto ao serviço `runmind-app` de produção no Cloud Run.
-- Build Docker multi-stage razoavelmente bem comentado (explica por que `.env.production` é a fonte de verdade e não `ARG`/`ENV` — ver comentário no topo do `Dockerfile`).
+- `.github/workflows/deploy.yml`: push em `main` (ignora `.planning/**`, `*.md`, `.claude/**`) → `npm ci` → `npm run lint` → build Docker → push GCR → `deploy-cloudrun@v2`. Lint é o único gate; não há build de tipo separado nem testes.
+- `cloudbuild.yaml` + `scripts/deploy.sh prod`: caminho manual sem lint.
+- Sem staging, sem rollback documentado; deploy direto em produção.
 
 ## Documentação
+- `README.md` e `CLAUDE.md` presentes; `CLAUDE.md` está parcialmente desatualizado (rotas de auth, ausência dos módulos novos).
+- Comentários de "por quê" de boa qualidade em pontos delicados (`apiClient.ts`, `next.config.js`, `Dockerfile`, callbacks OAuth, `frontendHost.ts`).
+- `.planning/` e `Product-Definition/` guardam decisões e verificações por fase.
 
-- `README.md`: mínimo (254 bytes).
-- `CLAUDE.md` (raiz): extenso e geralmente bem escrito, mas **desatualizado em pontos relevantes a esta intent**:
-  - Lista `auth`, `chat`, `strava`, `settings` como os módulos de `src/features/`, omitindo 13 dos 17 módulos reais, incluindo todo o domínio `portal-*`.
-  - Descreve a landing page (`/`) como "Big Numbers via `runmidApiClient` existente" — `src/app/page.tsx` atual não contém nenhuma chamada de API.
-  - Não menciona `portalApiClient`/`portalTokenStorage` na tabela de clientes Axios (só lista 4 dos 6 clientes reais).
-- Comentários JSDoc raros e concentrados (ex.: `stravaApi.ts` conforme citado no CLAUDE.md, `accountApi.ts` com nota de débito técnico bem documentada).
-- Nenhuma documentação de API formal (sem OpenAPI/Swagger deste frontend — fazem sentido já que não expõe endpoints; há um `docs/google-health-api-openapi.json` para a API de terceiros consumida, não para este app).
+## Segurança
+- **Tokens na URL**: o callback Google recebe `accessToken`/`refreshToken` na query string (`app/auth/google/callback/page.tsx`), o que os expõe ao histórico e a logs.
+- **Tokens no `localStorage`**: acessíveis a qualquer script da página.
+- **HTML no chat**: `dangerouslySetInnerHTML` em `MessageBubble.tsx`, com `escapeHtml` e allowlist de URLs/miniaturas do YouTube em `useChat.ts`. Também usado em `layout.tsx` (script de tema), `page.tsx` (JSON-LD) e `AuthLayout.tsx`.
+- **Perfil sem verificação**: `authApi.getProfile` decodifica o JWT no cliente sem validar assinatura (só para exibição; a autorização é do backend).
+- **Portal**: token de 7 dias, sem refresh, separado do token do corredor.
+- `.env.production` versionado de propósito, só com valores públicos (comentário no `.gitignore`).
 
-## Débitos Técnicos (consolidado)
+## Dívida técnica (priorizada)
+1. Refresh de token quebrado em produção (`/api/auth/refresh` 404, segundo comentário em `apiClient.ts`) — sessões expiram e mandam o usuário para `/login`.
+2. Tokens via query string e `localStorage`.
+3. Divergência de configuração entre caminhos de deploy (Strava client ID e regiões; ver `dependencies.md`).
+4. Ausência total de testes automatizados.
+5. Renderização de HTML cru no chat.
+6. Clientes HTTP sem uso e `CLAUDE.md` desatualizado.
+7. Trabalho não commitado no momento da varredura: `integration-alert/` (novo), `chat/components/Chat.tsx`, `portal-trainer/*`, `globals.css`, `tailwind.config.ts`.
 
-| # | Achado | Severidade | Evidência |
-|---|---|---|---|
-| 1 | `DELETE /api/v1/users/me` chamado pelo frontend não existe no backend ainda | Alta (funcional) | Comentário explícito em `accountApi.ts` |
-| 2 | Pipelines de deploy divergentes (build-args e client ID Strava diferentes) | Alta (operacional) | `cloudbuild.yaml` vs `deploy.yml` vs `scripts/deploy.sh` |
-| 3 | `CLAUDE.md` desatualizado (módulos de feature, clientes Axios, landing page) | Média (onboarding/manutenção) | Comparação direta com `src/` |
-| 4 | Navegação do portal sem entrada para `/portal/trainer` | Média (UX, relevante à intent) | `PortalSidebar.tsx` |
-| 5 | Zero testes automatizados em toda a base | Alta (qualidade/regressão) | Busca exaustiva por `*.test.*`/`*.spec.*` |
-| 6 | Duplicação de `decodeJwtPayload`/`isTokenExpired` entre `auth` e `portal-auth` | Baixa (manutenibilidade) | `authApi.ts` vs `portalAuthApi.ts` |
-| 7 | Duplicação de `errorMessage()` helper em 3+ hooks | Baixa (manutenibilidade) | `useCoaching.ts`, `usePortalAccountsAdmin.ts`, `usePromoCodesAdmin.ts` |
-| 8 | Nomenclatura inconsistente (`promoCode` camelCase vs `portal-promo-codes`/`portal-accounts` kebab-case) | Baixa (convenção) | Nomes de diretório em `src/features/` |
-| 9 | Sem ambiente de staging nos pipelines de deploy | Média (processo de release) | `cloudbuild.yaml`, `deploy.yml` |
-
-## Pontos Fortes
-
-- Convenção de feature-module com barrel `index.ts` é consistente e bem seguida nos 17 módulos.
-- Padrão de tratamento de erro em português, com fallback amigável, é consistente nas features mais recentes (React Query based).
-- Separação de identidade consumidor/portal é bem pensada e documentada em comentário no próprio código (`apiClient.ts`).
-- `portal-coaching` (base mais relevante à intent) é um módulo limpo, sem código morto aparente, com tipos bem definidos e mutações corretamente invalidando cache.
+## Implicações para a reescrita Flutter
+- Não há lógica nativa a portar; o contrato a reproduzir são os endpoints de `api-documentation.md` e os fluxos de `architecture.md`.
+- Sessão precisa de desenho novo (armazenamento seguro, deep links de OAuth em vez de query string em página web, refresh funcionando).
+- Blocos do chat (`paragraph`, `list`, `video`) devem virar widgets, não HTML.
+- `/training` existe no web mas fica fora do menu lateral; a navegação de referência é chat + menu lateral (Chat, Plano de treino, Eventos, Configurações).

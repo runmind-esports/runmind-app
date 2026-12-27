@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>M1 Atualização obrigatória</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Poppins,sans-serif;cursor:pointer}
+.dark{--bg:#14162E;--bg2:#1C2040;--fg:#E4E4E7;--mut:#9CA3AF}
+.light{--bg:#F0F0F3;--bg2:#E8E9EC;--fg:#1A1A2E;--mut:#4B5563}
+</style>
+</helmet>
+<div class="{{tema}}" style="width: 412px; height: 892px; box-sizing: border-box; overflow: hidden; background: var(--bg,#14162E); color: var(--fg,#E4E4E7); font-family: Manrope, sans-serif; display: flex; flex-direction: column; justify-content: center; padding: 40px 28px; gap: 16px">
+  <div style="font-family: Poppins, sans-serif; font-weight: 700; font-size: 28px"><span style="color: #00DB4D">R</span>unmind</div>
+  <div style="width: 56px; height: 56px; border-radius: 16px; background: var(--bg2,#1C2040); display: flex; align-items: center; justify-content: center">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+  </div>
+  <h1 style="margin: 0; font-family: Poppins, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.3">Atualize o RunMind para continuar</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.6; color: var(--mut,#9CA3AF)">Esta versão do app não é mais suportada. A atualização leva poucos segundos e seus dados continuam salvos.</p>
+  <button style="margin-top: 12px; height: 52px; border: none; border-radius: 12px; background: #00DB4D; color: #14162E; font-size: 15px; font-weight: 700">{{storeBtn}}</button>
+  <p style="margin: 0; font-size: 12px; line-height: 1.6; color: var(--mut,#9CA3AF)">Esta tela bloqueia o resto do app. Aparece em qualquer chamada que receba HTTP 426.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["dark","light"],"default":"dark"},"plataforma":{"editor":"enum","options":["iOS","Android"],"default":"iOS"},"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ios = (this.props.plataforma ?? 'iOS') === 'iOS';
+    return { tema: this.props.tema ?? 'dark', storeBtn: ios ? 'Abrir a App Store' : 'Abrir o Google Play' };
+  }
+}
+</script>
+</body>
+</html>

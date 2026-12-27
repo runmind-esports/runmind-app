@@ -30,7 +30,9 @@
     "dirName": "261227-reverse-eng-runmid-app-n",
     "scope": "mvp",
     "repos": [
-      "runmid-app"
+      "runmid-api",
+      "runmid-app",
+      "runmind-app-flutter"
     ],
     "repos_named": true,
     "status": "in-flight"

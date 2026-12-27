@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>S16 Conta com tema e idioma</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Manrope,sans-serif;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.dark{--bg:#14162E;--bg2:#1C2040;--bg3:#252952;--fg:#E4E4E7;--mut:#9CA3AF;--acc:#00DB4D;--bd:rgba(255,255,255,0.08)}
+.light{--bg:#F0F0F3;--bg2:#E8E9EC;--bg3:#DDDDE2;--fg:#1A1A2E;--mut:#4B5563;--acc:#1A1A2E;--bd:#D5D5DC}
+</style>
+</helmet>
+<div class="{{cls}}" style="width: 412px; height: 892px; box-sizing: border-box; overflow: hidden; background: var(--bg2,#1C2040); color: var(--fg,#E4E4E7); font-family: Manrope, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; padding: 0 10px">
+    <button aria-label="{{t.back}}" style="width: 44px; height: 44px; border: none; background: transparent; color: var(--mut,#9CA3AF); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+    </button>
+    <span style="font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px">{{t.settings}}</span>
+  </header>
+  <main style="flex: 1; padding: 8px 20px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-family: Poppins, sans-serif; font-weight: 700; font-size: 18px; line-height: 27px">{{t.account}}</h1>
+    <section style="padding: 16px 18px; border-radius: 16px; background: var(--bg,#14162E)">
+      <h2 style="margin: 0 0 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px">{{t.theme}}</h2>
+      <div role="radiogroup" aria-label="{{t.theme}}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{themes}}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 52px; border: none; border-radius: 12px; background: {{o.bg}}; color: {{o.fg}}; font-size: 12px; font-weight: 700">{{o.mark}}{{o.label}}</button>
+        </sc-for>
+      </div>
+    </section>
+    <section style="padding: 16px 18px; border-radius: 16px; background: var(--bg,#14162E)">
+      <h2 style="margin: 0 0 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px">{{t.lang}}</h2>
+      <div role="radiogroup" aria-label="{{t.lang}}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{langs}}" as="o" hint-placeholder-count="2">
+          <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 48px; border: none; border-radius: 12px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 700">{{o.mark}}{{o.label}}</button>
+        </sc-for>
+      </div>
+    </section>
+    <section style="padding: 6px 18px; border-radius: 16px; background: var(--bg,#14162E); display: flex; flex-direction: column">
+      <a href="https://runmind.com.br" style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600">{{t.privacy}}<span aria-hidden="true">›</span></a>
+      <a href="https://runmind.com.br" style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; border-top: 1px solid var(--bd)">{{t.terms}}<span aria-hidden="true">›</span></a>
+    </section>
+    <button style="align-self: flex-start; min-height: 44px; padding: 8px 18px; border: none; border-radius: 999px; background: var(--bg3,#252952); color: var(--fg,#E4E4E7); font-size: 13px; font-weight: 700">{{t.logout}}</button>
+    <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--bd)">
+      <h2 style="margin: 0 0 6px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 14px; color: var(--mut,#9CA3AF)">{{t.delete}}</h2>
+      <p style="margin: 0 0 10px; font-size: 12px; line-height: 17px; color: var(--mut,#9CA3AF)">{{t.deleteBody}}</p>
+      <button style="min-height: 44px; padding: 8px 18px; border: none; border-radius: 999px; background: var(--bg3,#252952); color: var(--mut,#9CA3AF); font-size: 13px; font-weight: 700">{{t.deleteBtn}}</button>
+    </div>
+    <p style="margin: 4px 0 0; font-size: 12px; color: var(--mut,#9CA3AF)">{{t.version}} 2.0.0 (build 123)</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sistema":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { theme: 'system', lang: 'pt' }; }
+  renderVals() {
+    const sys = this.props.sistema ?? 'dark';
+    const cls = this.state.theme === 'system' ? sys : this.state.theme;
+    const pt = this.state.lang === 'pt';
+    const t = pt ? {
+      back: 'Voltar ao chat', settings: 'Configurações', account: 'Sua conta', theme: 'Tema', lang: 'Idioma', privacy: 'Política de privacidade', terms: 'Termos de uso', logout: 'Sair', delete: 'Excluir conta', deleteBody: 'Apaga seu perfil, treinos, integrações e o vínculo do WhatsApp. Sua assinatura na loja não é cancelada sozinha: cancele em Gerenciar assinatura.', deleteBtn: 'Excluir minha conta', version: 'Versão', sys: 'Sistema', light: 'Claro', dark: 'Escuro'
+    } : {
+      back: 'Back to chat', settings: 'Settings', account: 'Your account', theme: 'Theme', lang: 'Language', privacy: 'Privacy policy', terms: 'Terms of use', logout: 'Sign out', delete: 'Delete account', deleteBody: 'Deletes your profile, workouts, integrations and WhatsApp link. Your store subscription is not cancelled automatically: cancel it in Manage subscription.', deleteBtn: 'Delete my account', version: 'Version', sys: 'System', light: 'Light', dark: 'Dark'
+    };
+    const opt = (on, label, pick) => ({ on: on ? 'true' : 'false', label, pick, mark: on ? '✓ ' : '', bg: on ? 'rgba(0,219,77,0.15)' : 'var(--bg3)', fg: on ? 'var(--acc)' : 'var(--mut)' });
+    const themes = [['system', t.sys], ['light', t.light], ['dark', t.dark]].map(([k, l]) => opt(this.state.theme === k, l, () => this.setState({ theme: k })));
+    const langs = [['pt', 'Português'], ['en', 'English']].map(([k, l]) => opt(this.state.lang === k, l, () => this.setState({ lang: k })));
+    return { cls, t, themes, langs };
+  }
+}
+</script>
+</body>
+</html>

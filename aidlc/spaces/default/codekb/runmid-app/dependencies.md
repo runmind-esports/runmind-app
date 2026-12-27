@@ -1,53 +1,46 @@
 # Dependências — runmid-app
 
-## Dependências Externas (de produção)
+Versões das bibliotecas npm: ver `technology-stack.md`.
 
-Ver `technology-stack.md` para a lista completa com versões e propósito. Resumo por categoria:
+## Serviços externos em tempo de execução
 
-- **HTTP/Dados**: `axios`, `@tanstack/react-query`
-- **Formulários/Validação**: `react-hook-form`, `@hookform/resolvers`, `zod`
-- **UI/Estilo**: `tailwindcss`, `autoprefixer`, `@radix-ui/react-avatar`, `@radix-ui/react-scroll-area`, `@radix-ui/react-slot`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`
-- **Funcionalidade específica**: `qrcode.react` (QR code WhatsApp)
-- **Framework**: `next`, `react`, `react-dom`
-
-## Dependências Externas (desenvolvimento)
-
-`typescript`, `eslint`, `eslint-config-next`, `postcss`, `@types/node`, `@types/react`, `@types/react-dom`.
-
-## Dependências de Infraestrutura/Backend (fora deste repositório)
-
-Nenhuma destas é um pacote npm — são serviços HTTP externos ao repositório, todos em outros repositórios/deploys:
-
-| Serviço | Papel | Consumido por |
+| Serviço | Como é alcançado | Para quê |
 |---|---|---|
-| `runmid-api` (Go) | Atividades, Strava, perfil, conta, WhatsApp, Google Health, assinatura, **portal admin/trainer** | `runmidApiClient`, `portalApiClient` |
-| `cara-cracha` | Autenticação/refresh de token do consumidor | `authApiClient` |
-| `chat-agent` | Chat com IA, mana | `chatApiClient` |
-| serviço de backoffice (não nomeado no código) | Analytics de mana | `backofficeApiClient` |
-| **Strava API v3** (strava.com) | Dados de atividade (externo à organização) | `stravaActivitiesApi.ts` via `fetch` direto |
+| runmid-api | `NEXT_PUBLIC_RUNMID_API_URL` (`runmidApiClient`, `portalApiClient`) | OAuth, perfil, grupo, eventos, integrações, assinatura, WhatsApp, conta, portal |
+| chat-agent | `NEXT_PUBLIC_CHAT_API_URL` | chat com IA, projetos, mana |
+| cara-cracha | `NEXT_PUBLIC_AUTH_API_URL` | refresh de token |
+| backoffice | `NEXT_PUBLIC_BACKOFFICE_API_URL` | cliente declarado, sem uso |
+| API geral | `NEXT_PUBLIC_API_URL` | cliente declarado, sem uso |
+| Strava | `strava.com/oauth/authorize`, `strava.com/api/v3`; `NEXT_PUBLIC_STRAVA_CLIENT_ID` | login, conexão, atividades |
+| Garmin, Google (OAuth e Google Health) | via runmid-api | login e integrações |
+| Stripe | via runmid-api (URLs de checkout/portal) | cobrança |
+| WhatsApp | `wa.me/{número}?text=runmid-init-{token}` | canal do coach |
+| YouTube | links/miniaturas nos blocos `video` do chat | conteúdo |
 
-## Dependências Internas Cross-Package
+## Variáveis de ambiente
+`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AUTH_API_URL`, `NEXT_PUBLIC_RUNMID_API_URL`, `NEXT_PUBLIC_CHAT_API_URL`, `NEXT_PUBLIC_BACKOFFICE_API_URL`, `NEXT_PUBLIC_STRAVA_CLIENT_ID`, `NEXT_PUBLIC_STRAVA_REDIRECT_URI` (`.env.example`). Em build, `.env.production` (versionado, só valores públicos) é a fonte; o CI ainda passa 6 build-args e o Cloud Build 5.
 
-Não há pacotes internos npm (sem workspaces/monorepo de pacotes) — a "dependência interna" relevante é entre **módulos de feature** dentro do mesmo `src/features/`:
+Divergências entre caminhos de deploy:
+- Strava client ID: `263776` (`cloudbuild.yaml`) vs `165299` (`scripts/deploy.sh`).
+- cara-cracha e chat-agent: `us-central1` (`cloudbuild.yaml`) vs `southamerica-east1` (`scripts/deploy.sh`).
+
+## Dependências internas entre módulos
 
 ```mermaid
 flowchart LR
-    training --> strava
-    useUserProfile["shared/hooks/useUserProfile"] --> auth
-    useUserProfile --> strava
-    useUserProfile --> subscription
-    settings -.->|"compõe"| strava
-    settings -.->|"compõe"| google-health
-    settings -.->|"compõe"| whatsapp_device["whatsapp-device"]
-    settings -.->|"compõe"| subscription
-    portal_coaching["portal-coaching"] -.->|"athletes.profileSlug referencia"| nenhuma["(nenhuma dependência de import — apenas contrato de dados no backend)"]
+  appRoutes[app-routes] --> chat & onboarding & auth & settings & myGroup[my-group] & events & training & landing & portal[portal-*]
+  chat --> auth & onboarding & integrationAlert[integration-alert]
+  integrationAlert --> strava & garmin & googleHealth[google-health]
+  settings --> strava & garmin & googleHealth & subscription & promoCode
+  appRoutes --> runPoints & whatsappCta[whatsapp-cta] & whatsappDevice[whatsapp-device] & account
+  training --> strava
+  auth --> strava & garmin
+  chat & onboarding & auth & settings & myGroup & events & training & strava & garmin & googleHealth & subscription & runPoints & promoCode & triage & whatsappCta & whatsappDevice & account & waitlist & portal --> shared
+  shared --> axios[(axios)]
 ```
 
-- `features/training` importa diretamente de `features/strava` (`stravaActivitiesApi`, hooks) — dependência direta de import, não apenas via tipo.
-- `shared/hooks/useUserProfile.ts` importa de `features/auth`, `features/strava`, `features/subscription` — um hook compartilhado que agrega três domínios (violação leve do isolamento por feature, mas documentada/intencional).
-- `features/portal-auth` é importado por `features/portal-coaching` apenas indiretamente (via páginas em `src/app/portal/`), não há import direto feature-a-feature entre os módulos `portal-*` — cada um é consumido isoladamente pelas páginas.
-- Nenhuma dependência circular foi identificada nos módulos analisados em profundidade.
+Texto alternativo: as rotas dependem dos módulos de feature; o chat depende de auth, onboarding e integration-alert; integration-alert depende de strava, garmin e google-health; settings depende das integrações, de subscription e de promoCode; a página de configurações também usa runPoints, whatsapp-cta, whatsapp-device e account; training e auth dependem de strava (e auth de garmin); todos os módulos usam `shared`, que usa axios. Não há dependência circular evidente entre módulos.
 
-## Ausência de Circularidade Conhecida
-
-Nenhuma referência circular entre arquivos foi detectada nas áreas analisadas em profundidade (`portal-*`, `shared/lib/apiClient.ts`, `chat`, `strava`, `training`). Uma varredura de import circular completa (ferramenta automatizada) não foi executada — esta avaliação é baseada em leitura manual dos barrels e grep de `import`.
+## Dependências de build e entrega
+- GitHub Actions: `actions/checkout@v4`, `actions/setup-node@v4`, `google-github-actions/auth@v2`, `setup-gcloud@v2`, `deploy-cloudrun@v2`; segredo `GCP_SA_KEY`, variáveis `vars.NEXT_PUBLIC_*`.
+- Cloud Build: `gcr.io/cloud-builders/docker`, `gcr.io/google.com/cloudsdktool/cloud-sdk`.
