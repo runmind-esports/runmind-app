@@ -4,11 +4,35 @@
     "slug": "portal-treinador",
     "dirName": "261218-portal-treinador",
     "scope": "express",
-    "status": "in-flight",
+    "status": "complete",
     "request": "90223a6a",
     "repos": [
       "runmid-api",
       "runmid-app"
     ]
+  },
+  {
+    "uuid": "01a2908a-7345-734e-b597-921c54eacb3c",
+    "slug": "chat-agent-classificacao",
+    "dirName": "261219-chat-agent-classificacao",
+    "scope": "express",
+    "repos": [
+      "chat-agent",
+      "runmid-api",
+      "runmid-app"
+    ],
+    "status": "in-flight",
+    "request": "44e14e98"
+  },
+  {
+    "uuid": "01a2b80f-c0b5-7805-a97b-5ad4dc6bb0f9",
+    "slug": "reverse-eng-runmid-app-n",
+    "dirName": "261227-reverse-eng-runmid-app-n",
+    "scope": "mvp",
+    "repos": [
+      "runmid-app"
+    ],
+    "repos_named": true,
+    "status": "in-flight"
   }
 ]

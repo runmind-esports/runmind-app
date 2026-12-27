@@ -1,0 +1,1 @@
+"integrar o Portal do Treinador com o chat-agent: quando o corredor completar a anamnese e o teste de 3km na conversa com o agente de IA, chamar automaticamente a classificação (POST /api/v1/trainer/classification/run) do runmid-api"

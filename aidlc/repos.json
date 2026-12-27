@@ -9,6 +9,11 @@
       "name": "runmid-app",
       "path": ".",
       "url": "git@github.com:runmind-esports/runmind-app.git"
+    },
+    {
+      "name": "chat-agent",
+      "path": "/Users/douglas.mesquita/Documents/siiix-platform/chat-agent/chat-agent",
+      "url": "git@github.com:siiix-plataform/chat-agent.git"
     }
   ]
 }
