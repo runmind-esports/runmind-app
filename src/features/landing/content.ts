@@ -1,7 +1,7 @@
 export const HOW_IT_WORKS_STEPS = [
   {
     title: 'Conecte seus dados',
-    description: 'Strava, Garmin ou Google Health. O histórico vem junto, sem digitar nada.',
+    description: 'Strava ou Garmin. O histórico vem junto, sem digitar nada.',
   },
   {
     title: 'Conte seu objetivo',
