@@ -1,14 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { BILLING_PERIODS, LANDING_PLANS, type BillingPeriod } from '../content'
+import { BILLING_PERIODS, LANDING_PLANS, type BillingPeriod, type PlanName, type PlanPrices } from '../content'
 
 interface PlansSectionProps {
   onOpenWaitlist: () => void
-  // Absent until subscriptions open -- lanes then show a status instead of
-  // a button that leads nowhere. Passing it opens all three plans, so Elite's
-  // race features must ship first.
-  onSubscribe?: (planName: string, period: BillingPeriod) => void
+  // Absent until subscriptions open -- lanes then hide the prices and show a
+  // status instead of a button that leads nowhere. Passing it opens all three
+  // plans, so Elite's race features must ship first.
+  sale?: {
+    prices: PlanPrices
+    onSubscribe: (planName: PlanName, period: BillingPeriod) => void
+  }
 }
 
 const LANE =
@@ -17,8 +20,9 @@ const LANE_TITLE = 'font-condensed text-[52px] font-bold leading-none lg:text-[6
 const LANE_BUTTON =
   'min-h-[54px] justify-self-start bg-navy px-6 text-[19px] font-semibold text-white hover:bg-black lg:w-full'
 
-export function PlansSection({ onOpenWaitlist, onSubscribe }: PlansSectionProps) {
+export function PlansSection({ onOpenWaitlist, sale }: PlansSectionProps) {
   const [period, setPeriod] = useState<BillingPeriod>('monthly')
+  const hiddenPriceBilling = BILLING_PERIODS.find(({ value }) => value === period)?.billing
 
   return (
     <section id="plans" className="scroll-mt-[74px] border-b-[5px] border-track-line bg-track">
@@ -62,13 +66,24 @@ export function PlansSection({ onOpenWaitlist, onSubscribe }: PlansSectionProps)
           </div>
           <div aria-live="polite">
             <p className="whitespace-nowrap font-condensed text-[46px] font-bold leading-none">
-              {plan.prices[period].perMonth}
+              {sale ? (
+                sale.prices[plan.name][period].perMonth
+              ) : (
+                <>
+                  <span className="sr-only">Preço em breve</span>
+                  <span aria-hidden="true" className="line-through decoration-track-line decoration-dashed decoration-[4px]">
+                    R$ XX,XX
+                  </span>
+                </>
+              )}
               <span className="font-landing text-lg font-medium"> /mês</span>
             </p>
-            <p className="mt-1.5 text-balance text-base font-medium">{plan.prices[period].billing}</p>
+            <p className="mt-1.5 text-balance text-base font-medium">
+              {sale ? sale.prices[plan.name][period].billing : hiddenPriceBilling}
+            </p>
           </div>
-          {onSubscribe ? (
-            <button type="button" onClick={() => onSubscribe(plan.name, period)} className={LANE_BUTTON}>
+          {sale ? (
+            <button type="button" onClick={() => sale.onSubscribe(plan.name, period)} className={LANE_BUTTON}>
               Testar 15 dias
             </button>
           ) : (
