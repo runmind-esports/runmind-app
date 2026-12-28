@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { LANDING_PLANS } from '../content'
+import { BILLING_PERIODS, LANDING_PLANS, type BillingPeriod } from '../content'
 
 interface PlansSectionProps {
   onOpenWaitlist: () => void
   // Absent until subscriptions open -- lanes then show a status instead of
   // a button that leads nowhere.
-  onSubscribe?: (planName: string, isYearly: boolean) => void
+  onSubscribe?: (planName: string, period: BillingPeriod) => void
 }
 
 const LANE =
@@ -17,7 +17,7 @@ const LANE_BUTTON =
   'min-h-[54px] justify-self-start bg-navy px-6 text-[19px] font-semibold text-white hover:bg-black lg:w-full'
 
 export function PlansSection({ onOpenWaitlist, onSubscribe }: PlansSectionProps) {
-  const [isYearly, setIsYearly] = useState(false)
+  const [period, setPeriod] = useState<BillingPeriod>('monthly')
 
   return (
     <section id="plans" className="scroll-mt-[74px] border-b-[5px] border-track-line bg-track">
@@ -30,28 +30,26 @@ export function PlansSection({ onOpenWaitlist, onSubscribe }: PlansSectionProps)
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 text-[19px] font-semibold">
-          <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setIsYearly(false)}>
-            Mensal
-          </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={isYearly}
-            aria-label="Ver preços do plano anual"
-            onClick={() => setIsYearly((prev) => !prev)}
-            className="h-11 w-[76px] bg-navy p-1.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-navy"
-          >
-            <span
-              className={`block h-8 w-8 bg-[#00DB4D] transition-transform motion-reduce:transition-none ${
-                isYearly ? 'translate-x-8' : ''
-              }`}
-            />
-          </button>
-          <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setIsYearly(true)}>
-            Anual
-          </button>
-        </div>
+        <fieldset className="shrink-0">
+          <legend className="sr-only">Período de cobrança</legend>
+          <div className="grid grid-cols-3 bg-navy p-1.5 text-[17px] font-semibold text-white sm:inline-grid sm:text-[19px]">
+            {BILLING_PERIODS.map(({ value, label }) => (
+              <label key={value} className="relative cursor-pointer">
+                <input
+                  type="radio"
+                  name="billing-period"
+                  value={value}
+                  checked={period === value}
+                  onChange={() => setPeriod(value)}
+                  className="peer sr-only"
+                />
+                <span className="flex min-h-[44px] items-center justify-center px-4 transition-colors peer-checked:bg-[#00DB4D] peer-checked:text-navy peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-white motion-reduce:transition-none sm:px-5">
+                  {label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </div>
 
       {LANDING_PLANS.map((plan) => (
@@ -63,15 +61,13 @@ export function PlansSection({ onOpenWaitlist, onSubscribe }: PlansSectionProps)
           </div>
           <div aria-live="polite">
             <p className="whitespace-nowrap font-condensed text-[46px] font-bold leading-none">
-              {isYearly ? plan.yearlyMonthlyEquivalent : plan.monthlyPrice}
+              {plan.prices[period].perMonth}
               <span className="font-landing text-lg font-medium"> /mês</span>
             </p>
-            <p className="mt-1.5 text-base font-medium">
-              {isYearly ? `${plan.yearlyPrice} por ano, ${plan.yearlySavings} a menos` : 'Cobrado todo mês'}
-            </p>
+            <p className="mt-1.5 text-balance text-base font-medium">{plan.prices[period].billing}</p>
           </div>
           {onSubscribe && !plan.isInDevelopment ? (
-            <button type="button" onClick={() => onSubscribe(plan.name, isYearly)} className={LANE_BUTTON}>
+            <button type="button" onClick={() => onSubscribe(plan.name, period)} className={LANE_BUTTON}>
               Testar 15 dias
             </button>
           ) : (
