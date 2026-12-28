@@ -1,0 +1,22 @@
+{
+  "stage": "nfr-design",
+  "unit": "u10-eventos",
+  "upstream_ids": ["NFR4.4","NFR4.5","NFR4.6","NFR4.7","NFR4.8","NFR9.2","NFR9.1","NFR2.1","NFR2.3","NFR8.1","NFR2.7","NFR2.8","NFR2.9","NFR8.2","NFR2.10"],
+  "coverage": [
+    { "id": "NFR4.4", "status": "OK", "target": "GET /events com 30 s do ApiClient da U1, sem repetição automática (performance-design.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "EventsController: qualquer ApiError na carga → error com Tentar novamente (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "refresh com falha mantém loaded/empty com bannerError (performance-design.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "EventsApi decodifica item por item; data ilegível ignorada e reportada só com id (performance-design.md)" },
+    { "id": "NFR4.8", "status": "OK", "target": "_inFlight único; CancelToken do chamador no ApiClient com onDispose e ref.mounted (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "skeleton no primeiro quadro, ListView.builder e capa com cacheWidth (performance-design.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "nada no arranque; sem meta numérica própria, vale a medição da U1 (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "tokens seguem no SecureStore da U1; a U10 não guarda nada (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "ApiClient só HTTPS da U1 (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "filtro beforeSend da U1 como rede de segurança (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "SafeUrl com trim, sem espaço interno, esquema em minúsculas e host; só launchUrl externo; <queries> https (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "EventCover só https com placeholder (security-design.md)" },
+    { "id": "NFR2.9", "status": "OK", "target": "campos do evento só em Text; sem WebView (security-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "reportFailure com events.* e id, sem URL (security-design.md)" },
+    { "id": "NFR2.10", "status": "OK", "target": "EventsController autoDispose, sem cache em disco (security-design.md)" }
+  ]
+}

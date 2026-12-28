@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u14-publicacao-lojas",
+  "upstream_ids": ["NFR1","NFR2","NFR3","NFR4","NFR5","NFR6","NFR7","NFR8","NFR9","NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.5, NFR1.6" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.23, NFR2.24, NFR2.25, NFR2.26, NFR2.27" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.1, NFR3.2, NFR3.3, NFR3.4, NFR3.5" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.16" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.10" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.5" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.1, NFR7.2, NFR7.3, NFR7.4" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.5, NFR8.6" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.9" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.8" }
+  ]
+}

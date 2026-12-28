@@ -1,0 +1,26 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u6-integracoes",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR4.5","NFR4.6","NFR2.1","NFR2.2","NFR2.3","NFR2.4","NFR2.5","NFR2.6","NFR2.7","NFR3.1","NFR8.1","NFR7.1"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "medição da abertura da aba na rodada em aparelho (monitoring-design.md)" },
+    { "id": "NFR9.2", "status": "N/A", "target": "uma busca por sessão em memória no app; não pede infraestrutura" },
+    { "id": "NFR9.3", "status": "N/A", "target": "resposta ao toque no app; não pede infraestrutura" },
+    { "id": "NFR4.1", "status": "N/A", "target": "limites de tempo no app; não pede infraestrutura" },
+    { "id": "NFR4.2", "status": "N/A", "target": "Tentar de novo da última ação no app; não pede infraestrutura" },
+    { "id": "NFR4.3", "status": "OK", "target": "rotas de status existentes do runmid-api como fonte da verdade (infrastructure-specification.md)" },
+    { "id": "NFR4.4", "status": "OK", "target": "uma chave por provedor no Keychain/Keystore (infrastructure-specification.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "retorno com o app fechado verificado na rodada em aparelho (cicd-pipeline.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "arquivos da U5 como dependência; cartão em failed em 5 min (infrastructure-specification.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "callback domain e redirect_uri registrados nos portais, reusados da U2 (infrastructure-specification.md)" },
+    { "id": "NFR2.2", "status": "N/A", "target": "conferência do propósito no app; não pede infraestrutura" },
+    { "id": "NFR2.3", "status": "N/A", "target": "navegador do sistema no app; não pede infraestrutura" },
+    { "id": "NFR2.4", "status": "OK", "target": "client_secret só no runmid-api; ids públicos em env/<sabor>.json (infrastructure-specification.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "IntegrationStatus só em memória, nada em armazenamento (infrastructure-specification.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "evento integration_failed sem dado sensível no Sentry (monitoring-design.md)" },
+    { "id": "NFR2.7", "status": "N/A", "target": "confirmação antes do DELETE na tela; não pede infraestrutura" },
+    { "id": "NFR3.1", "status": "N/A", "target": "sem Saúde na U6; retirada do entitlement HealthKit é da U14" },
+    { "id": "NFR8.1", "status": "OK", "target": "evento integration_failed com 3 tags no Sentry (monitoring-design.md)" },
+    { "id": "NFR7.1", "status": "OK", "target": "métrica de log strava_token_requests com planos A e B de separação dos apps (monitoring-design.md)" }
+  ]
+}

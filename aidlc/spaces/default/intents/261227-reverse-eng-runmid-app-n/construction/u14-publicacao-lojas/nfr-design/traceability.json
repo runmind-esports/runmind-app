@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-design",
+  "unit": "u14-publicacao-lojas",
+  "upstream_ids": ["NFR2.4","NFR2.23","NFR2.24","NFR2.25","NFR2.26","NFR3.1","NFR3.2","NFR3.3","NFR3.4","NFR2.27","NFR3.5"],
+  "coverage": [
+    { "id": "NFR2.4", "status": "OK", "target": "check_secrets.sh da U1 com regras novas e scan_binary.sh antes de cada envio (security-design.md)" },
+    { "id": "NFR2.23", "status": "OK", "target": "scan_binary.sh com extração completa (libapp.so, App.framework/App), grep -a, UTF-16 e lista local; teste com segredo plantado (security-design.md)" },
+    { "id": "NFR2.24", "status": "OK", "target": "chaves de env/prod.json iguais às de env/prod.example.json, checadas antes da varredura (security-design.md)" },
+    { "id": "NFR2.25", "status": "OK", "target": "crashlytics-gate e busca de purchases_flutter, RevenueCat e FirebaseCrashlytics no pubspec.lock e nos binários (security-design.md)" },
+    { "id": "NFR2.26", "status": "OK", "target": "KEYSTORE_* por ambiente, Play App Signing, Keychain da Apple, extensões barradas no check_secrets.sh (security-design.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "PrivacyInfo.xcprivacy com NSPrivacyTracking falso e motivos de API; relatório do Xcode no checklist (security-design.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "tabela única store/data-declarations.md alimenta xcprivacy, rótulo da Apple e Data Safety (security-design.md)" },
+    { "id": "NFR3.3", "status": "OK", "target": "bundletool dump manifest e entitlements/Info.plist do IPA lidos no scan_binary.sh (security-design.md)" },
+    { "id": "NFR3.4", "status": "OK", "target": "store/review-notes.md e conta de teste com senha só nos consoles (security-design.md)" },
+    { "id": "NFR2.27", "status": "OK", "target": "SENTRY_AUTH_TOKEN só no ambiente; sentry.properties fora do git; padrão sntrys_ na varredura (security-design.md)" },
+    { "id": "NFR3.5", "status": "OK", "target": "uma só URL de privacidade nas lojas e na aba Conta, conferida antes do envio (security-design.md)" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u7-onboarding",
+  "upstream_ids": ["NFR9.2","NFR4.4","NFR4.6","NFR9.1","NFR9.3","NFR4.8","NFR4.5","NFR4.7","NFR5.4","NFR2.1","NFR2.2","NFR2.6","NFR8.1","NFR3.1","NFR2.8","NFR2.9","NFR2.7","NFR8.2","NFR2.10","NFR5.5","NFR6.2"],
+  "coverage": [
+    { "id": "NFR9.2", "status": "N/A", "target": "gravação do rascunho em segundo plano; lógica do app" },
+    { "id": "NFR4.4", "status": "OK", "target": "runmid-api existente: 5 s no gate do arranque, 30 s no resto, sem repetição (infrastructure-specification.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "404 PROFILE_NOT_FOUND conferido; falha aberta sem evento (infrastructure-specification.md, monitoring-design.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "medição da U1 mais o teto de 5 s; prova em modo avião no aparelho (monitoring-design.md, cicd-pipeline.md)" },
+    { "id": "NFR9.3", "status": "N/A", "target": "cache em memória no app" },
+    { "id": "NFR4.8", "status": "OK", "target": "retomada conferida na rodada em aparelho (cicd-pipeline.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "onboarding.save_failed no Sentry (monitoring-design.md)" },
+    { "id": "NFR4.7", "status": "N/A", "target": "conexões pela interface da U6; sem configuração nova" },
+    { "id": "NFR5.4", "status": "OK", "target": "ordem dos commits com teste antes (cicd-pipeline.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "Keychain first_unlock_this_device e backup do Android desligado, sem mudança de manifesto (infrastructure-specification.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "eventos só com código, variante e status (monitoring-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "clear() da U1 apaga runmind_onboarding_draft (infrastructure-specification.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "filtro da U1 com tags failure.*; sem breadcrumb novo (monitoring-design.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "SecureStore com chave própria; prova de reinstalação no iOS (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "rascunho ligado ao sub; prova com outra conta no aparelho (cicd-pipeline.md)" },
+    { "id": "NFR2.9", "status": "N/A", "target": "validação de entrada no app" },
+    { "id": "NFR2.7", "status": "OK", "target": "lesão e corpo do POST fora do Sentry (monitoring-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "reportFailure construído na U9 e reaproveitado; R-01 resolvido (infrastructure-specification.md)" },
+    { "id": "NFR2.10", "status": "N/A", "target": "falha aberta só escolhe a rota; autorização segue no servidor existente" },
+    { "id": "NFR5.5", "status": "OK", "target": "make check com 60% (cicd-pipeline.md)" },
+    { "id": "NFR6.2", "status": "OK", "target": "make codegen gera o ARB (cicd-pipeline.md)" }
+  ]
+}

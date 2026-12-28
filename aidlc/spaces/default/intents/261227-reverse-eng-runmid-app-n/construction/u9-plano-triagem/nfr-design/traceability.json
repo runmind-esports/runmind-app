@@ -1,0 +1,24 @@
+{
+  "stage": "nfr-design",
+  "unit": "u9-plano-triagem",
+  "upstream_ids": ["NFR4.4","NFR4.5","NFR4.6","NFR4.7","NFR4.8","NFR4.9","NFR9.2","NFR9.1","NFR2.2","NFR2.6","NFR8.1","NFR3.1","NFR3.2","NFR8.2","NFR3.3","NFR2.7","NFR2.8"],
+  "coverage": [
+    { "id": "NFR4.4", "status": "OK", "target": "tabela de chamadas com 30 s do ApiClient da U1 e nenhuma repetição automática (performance-design.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "ErrorState com Tentar de novo no PlanController (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "skip: canSkip, 204 marca pulado e relê, falha mantém o dia, botão desligado (performance-design.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "TriageController com status sending/failed, 1 POST, texto mantido na falha (performance-design.md)" },
+    { "id": "NFR4.8", "status": "OK", "target": "PlanApi.retest3km: GET falha não chama POST; sucesso relê o grupo (performance-design.md)" },
+    { "id": "NFR4.9", "status": "OK", "target": "NOT_CLASSIFIED ou planoDias vazio → G3/G4 com saídas (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "esqueleto no quadro 1, 1 GET semana-atual, PauseMarker síncrono, WeekView.derive pura (performance-design.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "a U9 não roda nada no arranque; carrega só ao abrir a rota plan (performance-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "herança da U1; reportFailure sem texto livre (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "PauseMarker apagado em ended via session.changes; clear() da U1 (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "filtro real beforeSend/beforeBreadcrumb testado com o marcador (security-design.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "texto só em memória, sem restorationId, sem aprendizado do teclado, PrivacyCurtain, autoDispose (security-design.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "ApiClient sensitive: extra runmind.sensitive, requestOptions.data limpo e message vazio no erro (security-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "ErrorReporter.reportFailure(code, error) com code [a-z0-9_.] (security-design.md)" },
+    { "id": "NFR3.3", "status": "OK", "target": "runmind_triage_pause com só sub, semana e data; apagado nos 5 eventos (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "TriageValidator 1–2.000, RetestValidator 360–2.400 s, skip com diaIndex 0–6 (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "ClinicalNotice fixo em G8 e G10 com chave ARB (security-design.md)" }
+  ]
+}

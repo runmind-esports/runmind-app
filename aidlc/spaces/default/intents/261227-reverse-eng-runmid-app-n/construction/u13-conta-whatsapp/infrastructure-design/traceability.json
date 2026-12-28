@@ -1,0 +1,22 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u13-conta-whatsapp",
+  "upstream_ids": ["NFR9.8","NFR4.12","NFR4.13","NFR4.14","NFR4.15","NFR2.19","NFR2.17","NFR2.18","NFR2.20","NFR2.21","NFR2.22","NFR8.4","NFR8.1","NFR2.1","NFR2.6"],
+  "coverage": [
+    { "id": "NFR9.8", "status": "N/A", "target": "tema, idioma e rodapé sem rede: lógica no app" },
+    { "id": "NFR4.12", "status": "OK", "target": "AccountFailure por code no Sentry (monitoring-design.md)" },
+    { "id": "NFR4.13", "status": "N/A", "target": "um toque só é regra de tela" },
+    { "id": "NFR4.14", "status": "OK", "target": "30 s da U1 nos quatro endpoints do runmid-api (infrastructure-specification.md)" },
+    { "id": "NFR4.15", "status": "OK", "target": "marca runmind_wipe_pending e conferência na rodada em aparelho (infrastructure-specification.md, monitoring-design.md)" },
+    { "id": "NFR2.19", "status": "OK", "target": "limpeza da chave da U12 pelo AccountDataWiper (infrastructure-specification.md, Shared Infrastructure)" },
+    { "id": "NFR2.17", "status": "N/A", "target": "confirmação e reautenticação: lógica no app e janela de 5 min no servidor existente" },
+    { "id": "NFR2.18", "status": "OK", "target": "U3 em produção antes do Internal, no checklist da U14 (cicd-pipeline.md)" },
+    { "id": "NFR2.20", "status": "OK", "target": "saída só para https://wa.me (infrastructure-specification.md)" },
+    { "id": "NFR2.21", "status": "N/A", "target": "máscara no parse do app" },
+    { "id": "NFR2.22", "status": "OK", "target": "três URLs fixas de runmind.com.br no navegador do sistema (infrastructure-specification.md)" },
+    { "id": "NFR8.4", "status": "OK", "target": "falhas tipadas sem corpo no Sentry (monitoring-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "mesmo projeto Sentry da U1 (infrastructure-specification.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "sem segredo novo; armazenamento seguro da U1 (infrastructure-specification.md)" },
+    { "id": "NFR2.6", "status": "N/A", "target": "Session.end com finally: lógica no app" }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-login",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR4.5","NFR4.6","NFR4.7","NFR2.1","NFR2.6","NFR8.1","NFR2.4","NFR2.2","NFR2.3","NFR2.5","NFR2.7","NFR2.8","NFR2.9","NFR2.10","NFR7.1"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "LoginController muda de estado de forma síncrona e só age em ready (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "state, verifier, challenge e nonce gerados no aparelho, LoginApi só na troca (performance-design.md)" },
+    { "id": "NFR9.3", "status": "OK", "target": "troca na mesma pilha do retorno; meta de 3 s por medição, com dono no backend (performance-design.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "tabela de saídas com 5 min e 30 s, testada com fake_async (performance-design.md)" },
+    { "id": "NFR4.2", "status": "OK", "target": "LoginApi sem política de repetição; segredos novos a cada Tentar de novo (performance-design.md)" },
+    { "id": "NFR4.3", "status": "OK", "target": "init da U1 mais o Stream orphanReturns para retorno sem Completer (performance-design.md)" },
+    { "id": "NFR4.4", "status": "OK", "target": "_release síncrono: segundo link igual cai em noFlow (performance-design.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "temporizador de 5 min fecha a tentativa com L6 (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "Future compartilhado no Reauthenticator e folha fechada em todo fim (performance-design.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "roteiro de dois caminhos de abertura como primeiro passo, com a U5 publicada como pré-condição (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "state de 32 bytes no fluxo pendente e casamento em 6 passos (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "três chaves públicas por sabor, BuildConfig falha sem elas, sem client_secret (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "evento login_failed com provedor, etapa e classe em tags (security-design.md)" },
+    { "id": "NFR2.4", "status": "OK", "target": "host e caminho exatos; intent-filter https por sabor com autoVerify, dependente da U5 (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "PKCE S256 com crypto, verifier no armazenamento seguro, vetor da RFC 7636 (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "nonce só em memória no AppleAuth, SHA-256 para a Apple (security-design.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "padrão novo das URLs de callback no ErrorReporter e teste de busca dos valores (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "expectedSub no fluxo, conferido antes de gravar nos quatro provedores (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "só WebAuthLauncher ou navegador externo, sem webview_flutter (security-design.md)" },
+    { "id": "NFR2.9", "status": "OK", "target": "AppleAuth e botão registrados só no iOS (security-design.md)" },
+    { "id": "NFR2.10", "status": "OK", "target": "SignOutAction chama Session.signOut da U1 depois da confirmação (security-design.md)" },
+    { "id": "NFR7.1", "status": "OK", "target": "falhas no Sentry por provedor e versão mais os logins dos logs do backend (security-design.md)" }
+  ]
+}

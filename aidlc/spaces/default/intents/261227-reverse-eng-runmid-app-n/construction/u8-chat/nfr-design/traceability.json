@@ -1,0 +1,31 @@
+{
+  "stage": "nfr-design",
+  "unit": "u8-chat",
+  "upstream_ids": ["NFR4.4","NFR9.1","NFR9.2","NFR9.3","NFR9.4","NFR9.5","NFR9.6","NFR9.7","NFR4.5","NFR4.6","NFR4.7","NFR4.8","NFR2.1","NFR2.3","NFR8.1","NFR2.7","NFR2.8","NFR2.9","NFR2.10","NFR2.11","NFR8.2","NFR2.12","NFR2.2","NFR2.13"],
+  "coverage": [
+    { "id": "NFR4.4", "status": "OK", "target": "tabela de tempos limite: 120 s envio, 30 s demais, sem repetição automática (performance-design.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "a U8 não roda nada no arranque; lista e projetos carregam ao abrir o menu (performance-design.md, logical-components.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "conversation_list_scroll_perf_test com FrameTiming p90 ≤ 16 ms no Android de referência (performance-design.md)" },
+    { "id": "NFR9.3", "status": "OK", "target": "ListView.builder com itemExtent/prototypeItem e addAutomaticKeepAlives false (performance-design.md)" },
+    { "id": "NFR9.4", "status": "OK", "target": "ConversationsRepository: 30 por página, gatilho a 5 do fim, guarda loading e nextPage (performance-design.md)" },
+    { "id": "NFR9.5", "status": "OK", "target": "conversa em ListView.builder reverse; tabela com rolagem própria de 320 px (performance-design.md)" },
+    { "id": "NFR9.6", "status": "OK", "target": "Image.network com cacheWidth e Image.file com cacheWidth 192 (performance-design.md)" },
+    { "id": "NFR9.7", "status": "OK", "target": "AttachmentValidator ao escolher e antes do envio, sem chamada de rede (performance-design.md, security-design.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "Não enviada + Tentar de novo com PendingMessage; sendInFlight; postMultipart com build() (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "429 do chat-agent (saldo e tier) → rateLimited → C8 com goNamed(plans) (performance-design.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "pageError mantém itens; ações só após Ok com StatusBanner (performance-design.md)" },
+    { "id": "NFR4.8", "status": "OK", "target": "404 no GET da conversa → ChatController volta ao C1 (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "nada da U8 no armazenamento seguro; tokens seguem no SecureStore da U1 (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "todas as chamadas pelo ApiClient só HTTPS da U1, inclusive os métodos novos (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "filtro beforeSend da U1 sem breadcrumb novo (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "Block sealed + switch exaustivo + RestrictedFallback; pubspec_forbidden_test (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "SafeUrl: links http/https externos, mídia só https, runmind: recusado (security-design.md)" },
+    { "id": "NFR2.9", "status": "OK", "target": "assinatura dos primeiros bytes; limites iguais à web, checagem mais rígida (security-design.md)" },
+    { "id": "NFR2.10", "status": "OK", "target": "ErrorReporter só com códigos; toString sem campos (security-design.md)" },
+    { "id": "NFR2.11", "status": "OK", "target": "providers só em memória, invalidateSelf no fim da sessão ou troca de sub (security-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "chat.<ação>_failed com variante, status e caminho com :id (security-design.md)" },
+    { "id": "NFR2.12", "status": "OK", "target": "mensagem ≤ 32.000, projeto 1 a 50 como a web, título 1 a 100 (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "nenhum log com texto, anexo ou token; filtro da U1 (security-design.md)" },
+    { "id": "NFR2.13", "status": "OK", "target": "runmind_integration_alert_dismissed com lista de sub nas Preferences (security-design.md)" }
+  ]
+}

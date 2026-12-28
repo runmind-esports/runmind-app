@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u5-web-associacao",
+  "upstream_ids": ["NFR1","NFR2","NFR3","NFR4","NFR5","NFR6","NFR7","NFR8","NFR9","NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "N/A", "target": "versões mínimas são do app; a U5 só serve arquivos da web" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.1, NFR2.2, NFR2.3, NFR2.4, NFR2.5, NFR2.6, NFR2.7" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.1, NFR3.2, NFR3.3" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.1" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.1, NFR5.2" },
+    { "id": "NFR6", "status": "N/A", "target": "os arquivos de associação não têm texto de interface; a política de privacidade segue no idioma atual da página" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.1, NFR7.2" },
+    { "id": "NFR8", "status": "N/A", "target": "arquivos estáticos sem lógica; a conferência é feita pelos itens de UAT de NFR5.2" },
+    { "id": "NFR9", "status": "N/A", "target": "dois arquivos JSON pequenos; não há meta de desempenho" },
+    { "id": "NFR10", "status": "N/A", "target": "a U5 não tem tela nova; a página de privacidade só muda de texto" }
+  ]
+}

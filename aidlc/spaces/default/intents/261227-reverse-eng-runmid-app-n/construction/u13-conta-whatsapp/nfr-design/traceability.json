@@ -1,0 +1,22 @@
+{
+  "stage": "nfr-design",
+  "unit": "u13-conta-whatsapp",
+  "upstream_ids": ["NFR9.8","NFR4.12","NFR4.13","NFR4.14","NFR4.15","NFR2.1","NFR2.6","NFR8.1","NFR2.17","NFR2.18","NFR2.19","NFR2.20","NFR2.21","NFR2.22","NFR8.4"],
+  "coverage": [
+    { "id": "NFR9.8", "status": "OK", "target": "MaterialApp observa a AppPreferences; PackageInfo do arranque num provider (performance-design.md)" },
+    { "id": "NFR4.12", "status": "OK", "target": "reautentica e repete o DELETE uma vez; false não manda nada (performance-design.md)" },
+    { "id": "NFR4.13", "status": "OK", "target": "Future da operação em curso; botões desativados (performance-design.md)" },
+    { "id": "NFR4.14", "status": "OK", "target": "tabela de tempos limite e saídas; 404 DEVICE_NOT_FOUND como semAparelho (performance-design.md)" },
+    { "id": "NFR4.15", "status": "OK", "target": "encerrarConta: wiper em try, Session.end(deleted) sempre publica, L3 pelo RouteGuard (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "a U13 não grava segredo; código da Apple só em memória na U2 (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "Session.end com finally e marca runmind_wipe_pending (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "eventos da U13 pelo beforeSend da U1 com só o sub (security-design.md)" },
+    { "id": "NFR2.17", "status": "OK", "target": "confirmação na W7 e no ConfirmDialog; Reauthenticator em REAUTH_REQUIRED (security-design.md)" },
+    { "id": "NFR2.18", "status": "OK", "target": "AppleAuthorizationCodeSource da U2 com leitura que apaga e 5 min; só no corpo (security-design.md)" },
+    { "id": "NFR2.19", "status": "OK", "target": "AccountDataWiper por sub e limpeza pendente na próxima abertura; tema e idioma ficam (security-design.md)" },
+    { "id": "NFR2.20", "status": "OK", "target": "walink só https://wa.me, externalApplication, fora de log e Sentry (security-design.md)" },
+    { "id": "NFR2.21", "status": "OK", "target": "DTO conferido com phone completo; máscara de 4 dígitos no parse do WhatsAppApi (security-design.md)" },
+    { "id": "NFR2.22", "status": "OK", "target": "três URLs fixas em inAppBrowserView, sem WebView (security-design.md)" },
+    { "id": "NFR8.4", "status": "OK", "target": "AccountFailure e WhatsAppFailure só com endpoint, status e code (security-design.md)" }
+  ]
+}

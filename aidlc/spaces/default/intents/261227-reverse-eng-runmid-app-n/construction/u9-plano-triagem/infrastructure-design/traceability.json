@@ -1,0 +1,28 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u9-plano-triagem",
+  "upstream_ids": ["NFR4.5","NFR4.4","NFR9.2","NFR9.1","NFR4.6","NFR4.7","NFR4.8","NFR4.9","NFR5.4","NFR2.2","NFR2.6","NFR8.1","NFR3.2","NFR3.1","NFR8.2","NFR3.3","NFR2.7","NFR2.8","NFR5.5","NFR6.2","NFR10.2"],
+  "coverage": [
+    { "id": "NFR4.5", "status": "N/A", "target": "estado de erro da tela; não pede infraestrutura" },
+    { "id": "NFR4.4", "status": "OK", "target": "runmid-api existente com 30 s e sem repetição (infrastructure-specification.md)" },
+    { "id": "NFR9.2", "status": "N/A", "target": "esqueleto e derivação no app; não pede infraestrutura" },
+    { "id": "NFR9.1", "status": "N/A", "target": "nada no arranque; medição é a da U1" },
+    { "id": "NFR4.6", "status": "N/A", "target": "regra de pular no app" },
+    { "id": "NFR4.7", "status": "N/A", "target": "estado do TriageController no app" },
+    { "id": "NFR4.8", "status": "N/A", "target": "sequência GET/POST no app sobre rotas existentes" },
+    { "id": "NFR4.9", "status": "N/A", "target": "tela G3/G4 no app" },
+    { "id": "NFR5.4", "status": "OK", "target": "ordem dos commits RED → GREEN, mudanças na U1 primeiro (cicd-pipeline.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "evento reportFailure sem texto livre, tags failure.* (monitoring-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "runmind_triage_pause em Preferences.keys, apagada em ended (infrastructure-specification.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "allow-list de tags failure.* no beforeSend; sem sentry_dio (infrastructure-specification.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "ApiClient sensitive construído na U9; teste da DioException original (cicd-pipeline.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "PrivacyCurtain em inactive/hidden/paused e prova em aparelho (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "formato do evento e métricas triage.* e plan.* (monitoring-design.md)" },
+    { "id": "NFR3.3", "status": "OK", "target": "shared_preferences com só sub, semana e data (infrastructure-specification.md)" },
+    { "id": "NFR2.7", "status": "N/A", "target": "validadores no app" },
+    { "id": "NFR2.8", "status": "N/A", "target": "widget ClinicalNotice com chave ARB" },
+    { "id": "NFR5.5", "status": "OK", "target": "make check com check_coverage.sh 60 (cicd-pipeline.md)" },
+    { "id": "NFR6.2", "status": "OK", "target": "make codegen gera o ARB antes do check (cicd-pipeline.md)" },
+    { "id": "NFR10.2", "status": "N/A", "target": "semântica e contraste nas telas; testes de widget" }
+  ]
+}

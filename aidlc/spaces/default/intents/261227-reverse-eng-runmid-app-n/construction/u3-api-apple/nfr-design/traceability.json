@@ -1,0 +1,32 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-api-apple",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR9.4","NFR9.5","NFR2.1","NFR2.2","NFR2.3","NFR2.4","NFR2.5","NFR2.6","NFR2.7","NFR2.8","NFR9.6","NFR9.7","NFR9.8","NFR9.9","NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR7.1","NFR7.2","NFR7.3","NFR8.2"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "orçamento de tempo e medição por duration_ms (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "AppleKeyCache com singleflight.DoChan e cliente de 5 s (performance-design.md)" },
+    { "id": "NFR9.3", "status": "OK", "target": "cache 24 h e janela de 60 s para kid desconhecido, que responde 401 (performance-design.md)" },
+    { "id": "NFR9.4", "status": "OK", "target": "prazo total de 6 s com context.WithTimeout dividido entre chaves e banco (performance-design.md)" },
+    { "id": "NFR9.5", "status": "OK", "target": "3 consultas com índices novos de LOWER(email) e LOWER(google_email) e username calculado no INSERT (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "parser com WithValidMethods RS256 e Keyfunc só RSA (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "iss, aud na lista APPLE_BUNDLE_IDS, leeway de 60 s e sub (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "nonce com SHA-256 e subtle.ConstantTimeCompare (security-design.md)" },
+    { "id": "NFR2.4", "status": "OK", "target": "junção só com e-mail verificado e não privado; UPDATE com apple_user_id IS NULL (security-design.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "linha de log com campos permitidos, sub_hash e error_kind (security-design.md, observability-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "JWT_SECRET no Secret Manager e APPLE_BUNDLE_IDS por ambiente (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "MaxBytesReader de 16 KB na rota, 8 KB por campo; sem limite de taxa na v1, com alerta de pico (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "GenerateLoginToken 24 h e GenerateRefreshToken 7 dias, os mesmos dos outros logins (security-design.md)" },
+    { "id": "NFR9.6", "status": "OK", "target": "tabela de capacidade e teste de carga local de 20 pedidos/s (scalability-design.md)" },
+    { "id": "NFR9.7", "status": "OK", "target": "cache de chaves por instância, sem armazenamento compartilhado (scalability-design.md)" },
+    { "id": "NFR9.8", "status": "OK", "target": "idx_users_apple_user_id único e parcial (scalability-design.md, performance-design.md)" },
+    { "id": "NFR9.9", "status": "OK", "target": "ADD COLUMN sem padrão com lock_timeout de 1 s e índices CONCURRENTLY com pg_try_advisory_lock (performance-design.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "chave em memória usada mesmo vencida; 503 só sem chave que sirva (reliability-design.md)" },
+    { "id": "NFR4.2", "status": "OK", "target": "limite de 5 s no banco e gravação em um comando só (reliability-design.md)" },
+    { "id": "NFR4.3", "status": "OK", "target": "23505 em idx_users_apple_user_id seguido de releitura pelo sub (reliability-design.md)" },
+    { "id": "NFR4.4", "status": "OK", "target": "repetição entra pela BR2.1 sem gravar; replay barrado pelo nonce (reliability-design.md, security-design.md)" },
+    { "id": "NFR7.1", "status": "OK", "target": "deploy antes da janela e nenhum push em main do runmid-api durante ela (reliability-design.md)" },
+    { "id": "NFR7.2", "status": "OK", "target": "volta pela troca de revisão no Cloud Run sem desfazer a migração (reliability-design.md)" },
+    { "id": "NFR7.3", "status": "OK", "target": "SLO de 99,5% sem APPLE_UNAVAILABLE, com o alerta de 5xx usando a mesma regra (reliability-design.md, observability-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "métricas de log auth_apple_requests e auth_apple_duration_ms e a taxa de sucesso do rollout (observability-design.md)" }
+  ]
+}

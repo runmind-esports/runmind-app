@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-esqueleto",
+  "upstream_ids": ["NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR9.1","NFR2.1","NFR2.2","NFR2.5","NFR2.3","NFR8.1","NFR2.4","NFR2.6"],
+  "coverage": [
+    { "id": "NFR4.1", "status": "OK", "target": "renovação única com Future compartilhado (performance-design.md)" },
+    { "id": "NFR4.2", "status": "OK", "target": "classificação recusa vs falha transitória do refresh (performance-design.md)" },
+    { "id": "NFR4.3", "status": "OK", "target": "três saídas por ApiError e AsyncValue nas telas (performance-design.md)" },
+    { "id": "NFR4.4", "status": "OK", "target": "tabela de tempos limite e repetição (performance-design.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "arranque sem esperar rede e medição no checkpoint (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "Keychain só neste aparelho e backup do Android desligado (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "logger sem auth e beforeSend do Sentry (security-design.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "porta única do runmind:// com validação em ordem (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "clientes dio só HTTPS com tempos limite (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "beforeSend com só o sub (security-design.md)" },
+    { "id": "NFR2.4", "status": "OK", "target": "scripts/check_secrets.sh desde a U1 e env/ fora do git (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "clear() antes de publicar ended (security-design.md)" }
+  ]
+}

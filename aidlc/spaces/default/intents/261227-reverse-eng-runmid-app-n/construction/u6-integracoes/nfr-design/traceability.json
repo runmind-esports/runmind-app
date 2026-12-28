@@ -1,0 +1,26 @@
+{
+  "stage": "nfr-design",
+  "unit": "u6-integracoes",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR4.5","NFR4.6","NFR2.1","NFR2.2","NFR2.4","NFR2.5","NFR2.6","NFR2.3","NFR2.7","NFR3.1","NFR8.1","NFR7.1"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "esqueleto no primeiro quadro, dois status com Future.wait e meta de 2 s por medição (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "IntegrationStatus keepAlive com uma busca compartilhada por sessão (performance-design.md)" },
+    { "id": "NFR9.3", "status": "OK", "target": "busy síncrono antes do primeiro await e toque repetido ignorado (performance-design.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "tabela de limites por ação, testada com fake_async (performance-design.md)" },
+    { "id": "NFR4.2", "status": "OK", "target": "failed(lastAction) repete a última ação; nada repete sozinho (performance-design.md)" },
+    { "id": "NFR4.3", "status": "OK", "target": "refresh do status antes de connected ou disconnected; statusMismatch (performance-design.md)" },
+    { "id": "NFR4.4", "status": "OK", "target": "ProviderReturns com um fluxo por provedor e chave própria (performance-design.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "ConnectReturnHandler por sessão escutando orphanReturns (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "temporizador de 5 min por provedor leva a failed expired (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "buildUrl da U2 com purpose connect, state e PKCE S256 (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "tabela de propósito: connect só com connect, login só com login (security-design.md)" },
+    { "id": "NFR2.4", "status": "OK", "target": "modelo só com connected e nenhum client_secret no app (security-design.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "IntegrationStatus só em memória e limpo em ended (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "rede segura da U2 cobre os retornos de connect; corpo das trocas fora do log (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "mesmo caminho de abertura da U2, sem WebView (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "DELETE só no callback do Desconectar do ConfirmDialog (security-design.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "lista fixa de dois cartões, sem pacote nem permissão de Saúde (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "evento integration_failed com provedor, ação e classe em tags (security-design.md)" },
+    { "id": "NFR7.1", "status": "OK", "target": "taxa de 2xx de /strava/token nos logs do Cloud Run, linha de base de 14 dias medida pelo mantenedor na Operação (security-design.md)" }
+  ]
+}

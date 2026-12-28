@@ -1,0 +1,25 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u11-atividades",
+  "upstream_ids": ["NFR9.2","NFR9.3","NFR9.4","NFR9.1","NFR9.5","NFR4.1","NFR4.3","NFR4.4","NFR4.2","NFR2.8","NFR2.7","NFR2.10","NFR2.9","NFR8.2","NFR8.1","NFR2.1","NFR2.6","NFR10.2"],
+  "coverage": [
+    { "id": "NFR9.2", "status": "N/A", "target": "paginação é lógica no app; não pede infraestrutura" },
+    { "id": "NFR9.3", "status": "OK", "target": "tetos de 10 e 5 páginas limitam a carga no runmid-api (infrastructure-specification.md, Tamanho)" },
+    { "id": "NFR9.4", "status": "N/A", "target": "regra de 15 min no app; não pede infraestrutura" },
+    { "id": "NFR9.1", "status": "OK", "target": "medição no DevTools no checkpoint da U11 (monitoring-design.md, cicd-pipeline.md etapa 6)" },
+    { "id": "NFR9.5", "status": "OK", "target": "2 pedidos por detalhe na cota da aplicação Strava (infrastructure-specification.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "30 s no ApiClient e 30 s no total para a API v3 (infrastructure-specification.md)" },
+    { "id": "NFR4.3", "status": "N/A", "target": "repetição só em 401 é lógica do StravaDetailClient" },
+    { "id": "NFR4.4", "status": "OK", "target": "teste dos dois códigos e dos 10 × 401 no make check (cicd-pipeline.md etapa 3)" },
+    { "id": "NFR4.2", "status": "N/A", "target": "estados de tela; não pede infraestrutura" },
+    { "id": "NFR2.8", "status": "OK", "target": "saída só para www.strava.com por URL constante, fora do env (infrastructure-specification.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "sem LogInterceptor e migalhas de www.strava.com descartadas (monitoring-design.md)" },
+    { "id": "NFR2.10", "status": "OK", "target": "make secrets e scan_binary.sh da U14 (cicd-pipeline.md)" },
+    { "id": "NFR2.9", "status": "N/A", "target": "regra do interceptador no app" },
+    { "id": "NFR8.2", "status": "OK", "target": "nada em disco; Sentry sem corpo nem cabeçalho (infrastructure-specification.md, monitoring-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "mesmo projeto Sentry da U1 com environment por sabor (infrastructure-specification.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "nenhum armazenamento novo; Keychain/Keystore da U1 (infrastructure-specification.md)" },
+    { "id": "NFR2.6", "status": "N/A", "target": "descarte em ended é lógica no app" },
+    { "id": "NFR10.2", "status": "N/A", "target": "acessibilidade de tela; não pede infraestrutura" }
+  ]
+}

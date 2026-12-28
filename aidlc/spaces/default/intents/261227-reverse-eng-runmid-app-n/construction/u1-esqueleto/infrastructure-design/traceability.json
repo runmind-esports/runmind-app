@@ -1,0 +1,19 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-esqueleto",
+  "upstream_ids": ["NFR4.1","NFR4.2","NFR2.6","NFR4.4","NFR4.3","NFR9.1","NFR2.1","NFR2.5","NFR2.3","NFR2.2","NFR8.1","NFR2.4"],
+  "coverage": [
+    { "id": "NFR4.1", "status": "N/A", "target": "lógica no app; não pede infraestrutura" },
+    { "id": "NFR4.2", "status": "N/A", "target": "lógica no app; não pede infraestrutura" },
+    { "id": "NFR2.6", "status": "N/A", "target": "lógica no app; não pede infraestrutura" },
+    { "id": "NFR4.4", "status": "N/A", "target": "configuração dos clientes no app" },
+    { "id": "NFR4.3", "status": "N/A", "target": "comportamento de tela" },
+    { "id": "NFR9.1", "status": "OK", "target": "medição no checkpoint da U1 (monitoring-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "Keychain/Keystore no aparelho (infrastructure-specification.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "entrada só por runmind:// no ProviderReturns (infrastructure-specification.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "saída HTTPS para os serviços existentes (infrastructure-specification.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "projeto Sentry único com filtro do ErrorReporter (infrastructure-specification.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "projeto Sentry com environment por sabor (monitoring-design.md)" },
+    { "id": "NFR2.4", "status": "OK", "target": "env/*.json fora do git e check_secrets.sh (cicd-pipeline.md)" }
+  ]
+}

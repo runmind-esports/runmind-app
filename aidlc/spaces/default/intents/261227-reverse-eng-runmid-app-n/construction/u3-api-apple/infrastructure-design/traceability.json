@@ -1,0 +1,33 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-api-apple",
+  "upstream_ids": ["NFR9.1","NFR9.4","NFR4.2","NFR9.2","NFR9.3","NFR9.7","NFR9.5","NFR9.8","NFR2.4","NFR9.9","NFR2.1","NFR2.2","NFR2.3","NFR4.4","NFR2.5","NFR2.7","NFR2.6","NFR2.8","NFR9.6","NFR4.1","NFR4.3","NFR7.1","NFR7.2","NFR7.3","NFR8.2","NFR8.3"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "métrica auth_apple_duration_ms e SLI p95 no painel (monitoring-design.md)" },
+    { "id": "NFR9.4", "status": "N/A", "target": "prazo de 6 s no código do handler; não pede infraestrutura" },
+    { "id": "NFR4.2", "status": "N/A", "target": "prazo de 5 s do banco no código; não pede infraestrutura" },
+    { "id": "NFR9.2", "status": "OK", "target": "saída HTTPS para appleid.apple.com a partir do Cloud Run (infrastructure-specification.md)" },
+    { "id": "NFR9.3", "status": "N/A", "target": "janela de 60 s no cache em memória; não pede infraestrutura" },
+    { "id": "NFR9.7", "status": "OK", "target": "cache por instância, sem cache compartilhado no Cloud Run (infrastructure-specification.md)" },
+    { "id": "NFR9.5", "status": "OK", "target": "índices idx_users_lower_email e idx_users_lower_google_email no Neon (infrastructure-specification.md)" },
+    { "id": "NFR9.8", "status": "OK", "target": "passo de migração com CONCURRENTLY, SET LOCAL e espera da coluna (infrastructure-specification.md)" },
+    { "id": "NFR2.4", "status": "N/A", "target": "regra de junção no UPDATE; não pede infraestrutura" },
+    { "id": "NFR9.9", "status": "OK", "target": "ensaio da migração numa branch do Neon (cicd-pipeline.md)" },
+    { "id": "NFR2.1", "status": "N/A", "target": "verificação RS256 no código; não pede infraestrutura" },
+    { "id": "NFR2.2", "status": "OK", "target": "variável APPLE_BUNDLE_IDS no Cloud Run (infrastructure-specification.md)" },
+    { "id": "NFR2.3", "status": "N/A", "target": "conferência do nonce no código; não pede infraestrutura" },
+    { "id": "NFR4.4", "status": "N/A", "target": "idempotência pelo sub no código; não pede infraestrutura" },
+    { "id": "NFR2.5", "status": "OK", "target": "linha event=auth_apple sem dado pessoal no Cloud Logging (monitoring-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "alerta de pico de token inválido no Cloud Monitoring (monitoring-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "JWT_SECRET no Secret Manager e APPLE_BUNDLE_IDS como env (infrastructure-specification.md)" },
+    { "id": "NFR2.8", "status": "N/A", "target": "mesmo gerador de tokens no código; não pede infraestrutura" },
+    { "id": "NFR9.6", "status": "OK", "target": "Cloud Run sem mudança de tamanho, conferido com services describe (cicd-pipeline.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "alerta Apple indisponível (monitoring-design.md)" },
+    { "id": "NFR4.3", "status": "OK", "target": "índice único idx_users_apple_user_id e espera da coluna no arranque (infrastructure-specification.md)" },
+    { "id": "NFR7.1", "status": "OK", "target": "passos 5 a 8 antes do primeiro degrau e congelamento do push em main (cicd-pipeline.md)" },
+    { "id": "NFR7.2", "status": "OK", "target": "update-traffic para a revisão anterior, sem desfazer o banco (cicd-pipeline.md)" },
+    { "id": "NFR7.3", "status": "OK", "target": "SLO de 99,5% sem APPLE_UNAVAILABLE em 30 dias (monitoring-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "métricas de log auth_apple_requests e auth_apple_duration_ms (monitoring-design.md)" },
+    { "id": "NFR8.3", "status": "OK", "target": "três políticas de alerta e canal de e-mail (monitoring-design.md)" }
+  ]
+}

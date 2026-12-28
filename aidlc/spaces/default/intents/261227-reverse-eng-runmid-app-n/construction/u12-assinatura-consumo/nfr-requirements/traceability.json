@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u12-assinatura-consumo",
+  "upstream_ids": ["NFR1","NFR2","NFR3","NFR4","NFR5","NFR6","NFR7","NFR8","NFR9","NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.3" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.11, NFR2.12, NFR2.13, NFR2.14, NFR2.15, NFR2.16" },
+    { "id": "NFR3", "status": "N/A", "target": "Saúde saiu da v1 (ADR-007); a U12 não lê dados de Saúde" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.5, NFR4.6, NFR4.7, NFR4.8, NFR4.9, NFR4.10, NFR4.11" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.6, NFR5.7" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.3" },
+    { "id": "NFR7", "status": "N/A", "target": "critério de rollout nas lojas; fica com a U14 e a fase de Operação" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.3" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.6, NFR9.7" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.4, NFR10.5" }
+  ]
+}

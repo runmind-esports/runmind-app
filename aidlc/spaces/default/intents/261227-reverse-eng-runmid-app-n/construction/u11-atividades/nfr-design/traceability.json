@@ -1,0 +1,24 @@
+{
+  "stage": "nfr-design",
+  "unit": "u11-atividades",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR9.4","NFR9.5","NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR2.1","NFR2.6","NFR8.1","NFR2.7","NFR2.8","NFR2.9","NFR8.2","NFR2.10"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "ListView.builder com itemExtent fixo e medição que confirma a meta no checkpoint (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "loadMore a 5 itens do fim com um único Future inFlight (performance-design.md)" },
+    { "id": "NFR9.3", "status": "OK", "target": "ensureCoverage com teto 10 no Dashboard e 5 por toque na Semana (performance-design.md)" },
+    { "id": "NFR9.4", "status": "OK", "target": "lista da sessão com loadedAt e relógio injetado; recarga só nos três casos (performance-design.md)" },
+    { "id": "NFR9.5", "status": "OK", "target": "resumo da lista no primeiro quadro; token em memória e Future.wait de detalhe e zonas (performance-design.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "30 s no ApiClient e temporizador total no StravaDetailClient (performance-design.md)" },
+    { "id": "NFR4.2", "status": "OK", "target": "tabela de estados sem beco com AsyncValue (performance-design.md)" },
+    { "id": "NFR4.3", "status": "OK", "target": "só em 401 da API v3: um token novo e uma repetição (performance-design.md)" },
+    { "id": "NFR4.4", "status": "OK", "target": "providerNotConnected antes da regra geral do 401 no interceptador (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "a U11 não grava no armazenamento seguro; tokens seguem no Keychain/Keystore da U1 (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "ActivitiesRepository e StravaDetailClient descartados em ended (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "eventos da U11 pelo beforeSend/beforeBreadcrumb da U1 com só o sub (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "token em campo privado; sem LogInterceptor; migalhas de www.strava.com descartadas (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "dio próprio com URL base fixa e host conferido antes do envio (security-design.md)" },
+    { "id": "NFR2.9", "status": "OK", "target": "só STRAVA_NOT_CONNECTED e STRAVA_TOKEN_EXPIRED mudam o caminho do 401 (security-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "atividades só em memória, cache HTTP desligado, Sentry sem corpo nem cabeçalho (security-design.md)" },
+    { "id": "NFR2.10", "status": "OK", "target": "sem troca de código nem client_secret no app; check_secrets.sh e busca no binário da U14 (security-design.md)" }
+  ]
+}

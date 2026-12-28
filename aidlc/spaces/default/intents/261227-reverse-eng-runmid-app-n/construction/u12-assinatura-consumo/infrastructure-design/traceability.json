@@ -1,0 +1,28 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u12-assinatura-consumo",
+  "upstream_ids": ["NFR4.6","NFR4.5","NFR4.8","NFR4.9","NFR4.7","NFR9.6","NFR4.10","NFR9.7","NFR4.11","NFR1.3","NFR2.11","NFR2.12","NFR2.14","NFR2.19","NFR2.13","NFR2.15","NFR2.16","NFR8.3","NFR2.1","NFR2.6","NFR8.1"],
+  "coverage": [
+    { "id": "NFR4.6", "status": "N/A", "target": "fila desde o arranque é lógica no app" },
+    { "id": "NFR4.5", "status": "OK", "target": "reembolsos automáticos do Play acompanhados no console (monitoring-design.md)" },
+    { "id": "NFR4.8", "status": "N/A", "target": "compra pendente é regra da fila no app" },
+    { "id": "NFR4.9", "status": "OK", "target": "item R-02 no checklist da U14 (cicd-pipeline.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "1 chamada + 3 repetições, teste com 4 chamadas e 7 s (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR9.6", "status": "N/A", "target": "esqueleto e pedidos em paralelo na tela" },
+    { "id": "NFR4.10", "status": "N/A", "target": "uma operação por vez na tela" },
+    { "id": "NFR9.7", "status": "N/A", "target": "releitura do tier é lógica no app" },
+    { "id": "NFR4.11", "status": "OK", "target": "30 s da U1 em runmid-api e chat-agent (infrastructure-specification.md)" },
+    { "id": "NFR1.3", "status": "OK", "target": "versões exatas, limites iOS 15/minSdk 28 e Billing Library exigida (infrastructure-specification.md, Versões fixadas)" },
+    { "id": "NFR2.11", "status": "OK", "target": "/verify da U4 no Cloud Run como único validador (infrastructure-specification.md)" },
+    { "id": "NFR2.12", "status": "OK", "target": "GET /subscriptions/user/me/tier como única fonte; nada em disco (infrastructure-specification.md)" },
+    { "id": "NFR2.14", "status": "OK", "target": "chave runmind_rejected_purchases_<sub> no armazenamento seguro (infrastructure-specification.md)" },
+    { "id": "NFR2.19", "status": "OK", "target": "a U13 apaga a chave compartilhada (infrastructure-specification.md, Shared Infrastructure)" },
+    { "id": "NFR2.13", "status": "OK", "target": "credenciais no Secret Manager com a U4; padrões novos no check_secrets.sh (cicd-pipeline.md)" },
+    { "id": "NFR2.15", "status": "OK", "target": "links fixos das lojas por pacote instalado (infrastructure-specification.md)" },
+    { "id": "NFR2.16", "status": "OK", "target": "preço só do console da loja; sem Stripe no app (infrastructure-specification.md, Configuração nas lojas)" },
+    { "id": "NFR8.3", "status": "OK", "target": "PurchaseFailure sem identificadores no Sentry (monitoring-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "armazenamento seguro da U1 (infrastructure-specification.md)" },
+    { "id": "NFR2.6", "status": "N/A", "target": "tier volta a loading em ended: lógica no app" },
+    { "id": "NFR8.1", "status": "OK", "target": "mesmo projeto Sentry da U1 (infrastructure-specification.md)" }
+  ]
+}

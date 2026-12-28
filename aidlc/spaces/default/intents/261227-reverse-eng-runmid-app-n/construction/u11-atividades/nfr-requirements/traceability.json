@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u11-atividades",
+  "upstream_ids": ["NFR1","NFR2","NFR3","NFR4","NFR5","NFR6","NFR7","NFR8","NFR9","NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.2" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.7, NFR2.8, NFR2.9, NFR2.10" },
+    { "id": "NFR3", "status": "N/A", "target": "Saúde saiu da v1 (ADR-007); a U11 não usa HealthKit nem Health Connect" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.1, NFR4.2, NFR4.3, NFR4.4" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.4, NFR5.5" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.2" },
+    { "id": "NFR7", "status": "N/A", "target": "critério de rollout nas lojas; fica com a U14 e a fase de Operação" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.2" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.1, NFR9.2, NFR9.3, NFR9.4, NFR9.5" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.2, NFR10.3" }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u2-login",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR4.1","NFR4.2","NFR4.3","NFR4.4","NFR4.5","NFR4.7","NFR4.6","NFR2.1","NFR2.2","NFR2.7","NFR2.4","NFR2.3","NFR2.9","NFR2.8","NFR2.5","NFR2.6","NFR2.10","NFR8.1","NFR7.1"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "N/A", "target": "estado do LoginController no app; não pede infraestrutura" },
+    { "id": "NFR9.2", "status": "N/A", "target": "preparo local antes do provedor; não pede infraestrutura" },
+    { "id": "NFR9.3", "status": "OK", "target": "medição na rodada em aparelho e p95 do backend no painel da U3 (monitoring-design.md)" },
+    { "id": "NFR4.1", "status": "N/A", "target": "fim garantido da tentativa no app; não pede infraestrutura" },
+    { "id": "NFR4.2", "status": "N/A", "target": "sem repetição automática no app; não pede infraestrutura" },
+    { "id": "NFR4.3", "status": "OK", "target": "intent-filter https por sabor e entitlements de Associated Domains (infrastructure-specification.md)" },
+    { "id": "NFR4.4", "status": "N/A", "target": "descarte do retorno duplicado no app; não pede infraestrutura" },
+    { "id": "NFR4.5", "status": "OK", "target": "arquivos de associação da U5 como dependência; fluxo expira em 5 min (infrastructure-specification.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "roteiro de NFR4.7 com pré-condição get-app-links verified (cicd-pipeline.md)" },
+    { "id": "NFR4.6", "status": "N/A", "target": "reautenticação única no app; não pede infraestrutura" },
+    { "id": "NFR2.1", "status": "N/A", "target": "state no armazenamento seguro do aparelho; coberto pela U1" },
+    { "id": "NFR2.2", "status": "OK", "target": "redirect_uri do Garmin registrado no portal (infrastructure-specification.md)" },
+    { "id": "NFR2.7", "status": "N/A", "target": "conferência de expectedSub no app; não pede infraestrutura" },
+    { "id": "NFR2.4", "status": "OK", "target": "intent-filter com autoVerify e path exato por sabor, e assetlinks da U5 (infrastructure-specification.md)" },
+    { "id": "NFR2.3", "status": "N/A", "target": "nonce em memória no app; não pede infraestrutura" },
+    { "id": "NFR2.9", "status": "OK", "target": "Sign in with Apple ligado nos dois App IDs e perfis regenerados (cicd-pipeline.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "callback domain do Strava e navegador do sistema, sem WebView (infrastructure-specification.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "projeto Sentry com limpeza de dados no servidor como segunda barreira (infrastructure-specification.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "chaves públicas em env/<sabor>.json fora do git e check_secrets.sh (cicd-pipeline.md)" },
+    { "id": "NFR2.10", "status": "N/A", "target": "Sair usa a Session da U1; não pede infraestrutura" },
+    { "id": "NFR8.1", "status": "OK", "target": "evento login_failed com 3 tags no Sentry (monitoring-design.md)" },
+    { "id": "NFR7.1", "status": "OK", "target": "sucesso de login por provedor com Sentry, painel da U3 e logs de requisição do Cloud Run (monitoring-design.md)" }
+  ]
+}

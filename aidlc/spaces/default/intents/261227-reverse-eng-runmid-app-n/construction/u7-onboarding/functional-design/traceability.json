@@ -1,0 +1,13 @@
+{
+  "stage": "functional-design",
+  "unit": "u7-onboarding",
+  "upstream_ids": ["AC3.1.1","AC3.1.2","AC3.1.3","AC3.1.4","AC3.1.5","AC3.1.6"],
+  "coverage": [
+    { "id": "AC3.1.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.1.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.1.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.1.4", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.1.5", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.1.6", "status": "OK", "target": "functional-spec.md" }
+  ]
+}

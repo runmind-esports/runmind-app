@@ -1,0 +1,26 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u10-eventos",
+  "upstream_ids": ["NFR4.5","NFR4.4","NFR4.6","NFR4.8","NFR9.2","NFR4.7","NFR9.1","NFR5.4","NFR2.3","NFR2.1","NFR8.1","NFR2.7","NFR2.8","NFR2.9","NFR2.10","NFR8.2","NFR5.5","NFR6.2","NFR10.2"],
+  "coverage": [
+    { "id": "NFR4.5", "status": "N/A", "target": "estado de erro da tela; não pede infraestrutura" },
+    { "id": "NFR4.4", "status": "OK", "target": "GET /api/v1/events no runmid-api existente, 30 s, sem repetição (infrastructure-specification.md)" },
+    { "id": "NFR4.6", "status": "N/A", "target": "faixa de erro no refresh; lógica do app" },
+    { "id": "NFR4.8", "status": "OK", "target": "ApiClient com CancelToken do chamador; runWithDeadline ouve os dois tokens (infrastructure-specification.md)" },
+    { "id": "NFR9.2", "status": "N/A", "target": "esqueleto e cacheWidth nas telas" },
+    { "id": "NFR4.7", "status": "OK", "target": "events.invalid_item com id no Sentry (monitoring-design.md)" },
+    { "id": "NFR9.1", "status": "N/A", "target": "nada no arranque; medição é a da U1" },
+    { "id": "NFR5.4", "status": "OK", "target": "ordem dos commits com teste antes (cicd-pipeline.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "saída só HTTPS para runmid-api e capas (infrastructure-specification.md)" },
+    { "id": "NFR2.1", "status": "N/A", "target": "tokens seguem no SecureStore da U1; a U10 não guarda nada" },
+    { "id": "NFR8.1", "status": "OK", "target": "filtro da U1 com tags failure.*; sem URL no evento (monitoring-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "<queries> https no AndroidManifest e SafeUrl de dono U10; prova em aparelho (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "capas só https, cache em memória (infrastructure-specification.md)" },
+    { "id": "NFR2.9", "status": "N/A", "target": "texto puro nas telas; sem WebView" },
+    { "id": "NFR2.10", "status": "OK", "target": "nada em disco; imageCache em memória (infrastructure-specification.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "métricas events.* (monitoring-design.md)" },
+    { "id": "NFR5.5", "status": "OK", "target": "make check com 60% (cicd-pipeline.md)" },
+    { "id": "NFR6.2", "status": "OK", "target": "make codegen gera o ARB (cicd-pipeline.md)" },
+    { "id": "NFR10.2", "status": "N/A", "target": "semântica e contraste nas telas; testes de widget" }
+  ]
+}

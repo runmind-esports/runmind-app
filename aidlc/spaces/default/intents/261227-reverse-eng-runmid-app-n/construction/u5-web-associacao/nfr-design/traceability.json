@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-design",
+  "unit": "u5-web-associacao",
+  "upstream_ids": ["NFR2.1","NFR2.2","NFR2.3","NFR2.4","NFR2.6","NFR2.5","NFR2.7","NFR3.1","NFR3.2","NFR3.3"],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "rewrites para Route Handler com GET e HEAD, 200 sem redirecionamento e application/json; host desconhecido dá 404 (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "AASA só com os dois callbacks; no Android o limite vem do intent-filter da U2 (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "mapa APP_LINKS com um app por host, escolhido pelo cabeçalho Host (security-design.md)" },
+    { "id": "NFR2.4", "status": "OK", "target": "Team ID e SHA-256 copiados dos consoles e conferidos pela Statement List API (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "deploy antes do primeiro envio e nada muda na janela, nos dois caminhos de deploy (security-design.md)" },
+    { "id": "NFR2.5", "status": "OK", "target": "mapa só com identificadores públicos e revisão do diff (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "Cache-Control public, max-age=3600 no handler, fora da lista no-store (security-design.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "conferência de conexões Google Health ativas antes de tirar as menções de Saúde (security-design.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "Última atualização e linha no Histórico da página (security-design.md)" },
+    { "id": "NFR3.3", "status": "OK", "target": "/privacy no mesmo caminho e item 8 da UAT (security-design.md)" }
+  ]
+}

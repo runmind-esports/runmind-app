@@ -1,0 +1,26 @@
+{
+  "stage": "nfr-design",
+  "unit": "u12-assinatura-consumo",
+  "upstream_ids": ["NFR4.5","NFR4.6","NFR4.7","NFR4.8","NFR4.9","NFR4.10","NFR4.11","NFR9.6","NFR9.7","NFR2.1","NFR2.6","NFR8.1","NFR2.11","NFR2.12","NFR2.13","NFR2.14","NFR8.3","NFR2.15","NFR2.16"],
+  "coverage": [
+    { "id": "NFR4.5", "status": "OK", "target": "tabela de conclusão por resposta e plataforma; Android 422 sem reconhecer, ligado à janela de 3 dias (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "PurchaseQueue iniciada no startup antes da primeira tela, com espera da sessão (performance-design.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "1 chamada + 3 repetições com 1, 2 e 4 s só em 503, tempo esgotado ou rede; relógio injetado (performance-design.md)" },
+    { "id": "NFR4.8", "status": "OK", "target": "compra pending na loja não vai ao /verify nem é concluída (performance-design.md)" },
+    { "id": "NFR4.9", "status": "OK", "target": "hash do token recusado no RejectedPurchasesStore; fila passa em silêncio por 7 dias (performance-design.md)" },
+    { "id": "NFR4.10", "status": "OK", "target": "campo operation único no PlansController; resultado por Stream fora da tela (performance-design.md)" },
+    { "id": "NFR4.11", "status": "OK", "target": "tabela de estados sem beco; saldo e histórico em AsyncValue separados (performance-design.md)" },
+    { "id": "NFR9.6", "status": "OK", "target": "esqueleto sem preço no primeiro quadro; produtos e tier começam juntos (performance-design.md)" },
+    { "id": "NFR9.7", "status": "OK", "target": "uma leitura do tier antes do W4 e uma no primeiro resumed depois de Gerenciar (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "lista de recusadas no mesmo flutter_secure_storage da U1, só neste aparelho (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "em ended o tier volta a loading e a PurchaseQueue cancela as chamadas (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "eventos da U12 pelo beforeSend da U1 com só o sub (security-design.md)" },
+    { "id": "NFR2.11", "status": "OK", "target": "sem validação de recibo no aparelho; só o /verify decide (security-design.md)" },
+    { "id": "NFR2.12", "status": "OK", "target": "provider do tier em memória como único estado do plano (security-design.md)" },
+    { "id": "NFR2.13", "status": "OK", "target": "sem purchases_flutter; check_secrets.sh com padrões do RevenueCat; busca no binário na U14 (security-design.md)" },
+    { "id": "NFR2.14", "status": "OK", "target": "RejectedPurchasesStore sobre SecureKeyValue, chave por sub, só o hash, 7 dias; substitui o Preferences (security-design.md)" },
+    { "id": "NFR8.3", "status": "OK", "target": "PurchaseFailure só com productId, plataforma, status e code (security-design.md)" },
+    { "id": "NFR2.15", "status": "OK", "target": "Uri.https com parâmetros e pacote do PackageInfo; código com trim e lista de caracteres (security-design.md)" },
+    { "id": "NFR2.16", "status": "OK", "target": "sem Stripe nas telas; Assinatura feita no site sem ação; preço da loja (security-design.md)" }
+  ]
+}

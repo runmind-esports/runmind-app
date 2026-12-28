@@ -1,0 +1,27 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u14-publicacao-lojas",
+  "upstream_ids": ["NFR2.4","NFR2.23","NFR3.3","NFR2.24","NFR2.25","NFR2.26","NFR2.27","NFR3.1","NFR3.5","NFR1.5","NFR1.6","NFR4.16","NFR9.9","NFR10.8","NFR7.1","NFR7.4","NFR8.5","NFR8.6","NFR3.2","NFR3.4"],
+  "coverage": [
+    { "id": "NFR2.4", "status": "OK", "target": "make secrets com extensões de chave e sentry.properties (cicd-pipeline.md etapa 3)" },
+    { "id": "NFR2.23", "status": "OK", "target": "scan_binary.sh com secret-values.txt obrigatório e datado; test_scan_binary.sh (cicd-pipeline.md etapas 6 e 9)" },
+    { "id": "NFR3.3", "status": "OK", "target": "HealthKit sai dos dois .entitlements e dos App IDs; scan_binary.sh confere (infrastructure-specification.md)" },
+    { "id": "NFR2.24", "status": "OK", "target": "chaves de env/prod.json iguais às do exemplo antes da varredura (cicd-pipeline.md etapa 9)" },
+    { "id": "NFR2.25", "status": "OK", "target": "crashlytics-gate e purchases_flutter fora do pubspec.lock (cicd-pipeline.md etapa 5)" },
+    { "id": "NFR2.26", "status": "OK", "target": "chave de upload por variáveis, Play App Signing, cópia no Secret Manager, android/app/keystore/ no .gitignore (infrastructure-specification.md)" },
+    { "id": "NFR2.27", "status": "OK", "target": "SENTRY_AUTH_TOKEN só no ambiente (infrastructure-specification.md, Chaves de assinatura)" },
+    { "id": "NFR3.1", "status": "OK", "target": "PrivacyInfo.xcprivacy criado no alvo Runner; relatório do Xcode (infrastructure-specification.md, cicd-pipeline.md etapa 12)" },
+    { "id": "NFR3.5", "status": "OK", "target": "mesma URL de privacidade nos dois consoles; condição de entrada (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR1.5", "status": "OK", "target": "targetSdk do dia, minSdk 28 com comentário alinhado, iOS 15 (infrastructure-specification.md, cicd-pipeline.md etapa 10)" },
+    { "id": "NFR1.6", "status": "OK", "target": "versionCode/versionName de flutter.* e make version-gate (infrastructure-specification.md, cicd-pipeline.md etapa 4)" },
+    { "id": "NFR4.16", "status": "OK", "target": "rodada completa em staging de release (cicd-pipeline.md etapa 13)" },
+    { "id": "NFR9.9", "status": "OK", "target": "abertura a frio no fumaça do prod (monitoring-design.md, cicd-pipeline.md etapa 14)" },
+    { "id": "NFR10.8", "status": "OK", "target": "VoiceOver, TalkBack e 200% na rodada em staging (cicd-pipeline.md etapa 13)" },
+    { "id": "NFR7.1", "status": "OK", "target": "degraus Internal, 20% e 100% por loja (cicd-pipeline.md, Promoção)" },
+    { "id": "NFR7.4", "status": "OK", "target": "lista de revisões do Cloud Run sem revisão nova na janela (monitoring-design.md, cicd-pipeline.md)" },
+    { "id": "NFR8.5", "status": "OK", "target": "release e símbolos pelo sentry_dart_plugin; crash forçado em staging (monitoring-design.md, cicd-pipeline.md etapa 11)" },
+    { "id": "NFR8.6", "status": "OK", "target": "consultas do log de pedidos do Cloud Run para login e Strava (monitoring-design.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "rótulos da Apple e Data Safety da mesma tabela store/data-declarations.md (infrastructure-specification.md, Configuração dos consoles)" },
+    { "id": "NFR3.4", "status": "OK", "target": "notas de revisão e conta de teste no campo de credenciais (infrastructure-specification.md, Configuração dos consoles)" }
+  ]
+}

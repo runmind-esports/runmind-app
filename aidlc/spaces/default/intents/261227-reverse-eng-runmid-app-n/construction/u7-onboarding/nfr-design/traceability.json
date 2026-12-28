@@ -1,0 +1,25 @@
+{
+  "stage": "nfr-design",
+  "unit": "u7-onboarding",
+  "upstream_ids": ["NFR4.4","NFR9.1","NFR4.5","NFR4.6","NFR4.7","NFR4.8","NFR9.2","NFR9.3","NFR2.1","NFR2.2","NFR2.6","NFR8.1","NFR3.1","NFR2.7","NFR2.8","NFR8.2","NFR2.9","NFR2.10"],
+  "coverage": [
+    { "id": "NFR4.4", "status": "OK", "target": "tabela de chamadas: 30 s no envio, 5 s do gate no arranque, sem repetição automática (performance-design.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "gate depois da _StartupScreen com teto de 5 s e falha aberta (performance-design.md)" },
+    { "id": "NFR4.5", "status": "OK", "target": "tabela de resultados do envio com ErroEnvio e rascunho intacto, botão desligado durante o envio (performance-design.md)" },
+    { "id": "NFR4.6", "status": "OK", "target": "TrainingProfileGate: 200 true, PROFILE_NOT_FOUND false, outro erro true sem cache (performance-design.md)" },
+    { "id": "NFR4.7", "status": "OK", "target": "conexões uma de cada vez após o 200; cancelado/expirado seguem (performance-design.md)" },
+    { "id": "NFR4.8", "status": "OK", "target": "OnboardingDraft.load abre na primeira pergunta sem resposta (performance-design.md)" },
+    { "id": "NFR9.2", "status": "OK", "target": "estado em memória primeiro e gravação unawaited com último vence (performance-design.md)" },
+    { "id": "NFR9.3", "status": "OK", "target": "cache em memória por sub, um Future em curso, markHasProfile após o 200 (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "SecureStore com first_unlock_this_device e backup do Android desligado (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "ErrorReporter só com variante e status; toString sem campos (security-design.md)" },
+    { "id": "NFR2.6", "status": "OK", "target": "clear() da U1 passa a apagar runmind_onboarding_draft (security-design.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "filtro beforeSend da U1 sem acréscimo de breadcrumb (security-design.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "rascunho só em runmind_onboarding_draft no SecureStore, com sub e savedAt de 30 dias (security-design.md)" },
+    { "id": "NFR2.7", "status": "OK", "target": "lesão e corpo do POST fora de log e Sentry; teste com texto marcador (security-design.md)" },
+    { "id": "NFR2.8", "status": "OK", "target": "ciclo de vida do rascunho: 200, sair, sub diferente, 30 dias (security-design.md)" },
+    { "id": "NFR8.2", "status": "OK", "target": "ErrorReporter recebe onboarding.save_failed com variante e status (security-design.md)" },
+    { "id": "NFR2.9", "status": "OK", "target": "QuestionValidator com enum, aparar e lesão até 500 caracteres como a web (security-design.md)" },
+    { "id": "NFR2.10", "status": "OK", "target": "falha aberta só escolhe a rota; servidor autoriza (security-design.md)" }
+  ]
+}

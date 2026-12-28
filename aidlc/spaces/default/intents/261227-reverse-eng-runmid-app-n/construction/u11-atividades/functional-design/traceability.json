@@ -1,0 +1,10 @@
+{
+  "stage": "functional-design",
+  "unit": "u11-atividades",
+  "upstream_ids": ["AC7.1.1","AC7.1.2","AC7.1.3"],
+  "coverage": [
+    { "id": "AC7.1.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.1.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.1.3", "status": "OK", "target": "functional-spec.md" }
+  ]
+}
