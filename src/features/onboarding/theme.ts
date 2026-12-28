@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 
 // Shared dark palette for the "cartões deslizantes" onboarding redesign.
 // Applied as inline CSS custom properties on each top-level screen
-// (OnboardingFlow, SuccessScreen) so every nested component can reference
+// (OnboardingFlow, AhaMomentScreen) so every nested component can reference
 // the same tokens via `var(--ob-*)` without redeclaring hex values.
 const vars: Record<string, string> = {
   '--ob-bg': '#0B0C1D',

@@ -44,7 +44,7 @@ export function ConsumptionSection() {
         </span>
       </div>
 
-      <div className="p-5 rounded-2xl border border-border space-y-3">
+      <div className="p-5 rounded-2xl bg-background space-y-3">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="font-display font-bold text-sm text-foreground">Consumo da sessão</h3>
           <span className="text-sm text-foreground-muted whitespace-nowrap">
@@ -59,7 +59,7 @@ export function ConsumptionSection() {
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-border space-y-1">
+      <div className="p-5 rounded-2xl bg-background space-y-1">
         <h3 className="font-display font-bold text-sm text-foreground">Limite reinicia</h3>
         <p className="text-sm text-foreground-muted">{formatResetTime(nextResetAt)}</p>
       </div>

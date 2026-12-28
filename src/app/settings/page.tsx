@@ -134,7 +134,7 @@ function SettingsContent() {
       {/* Full-bleed app section — sidebar + content, same shell as the rest of the app */}
       <div className="flex flex-col md:flex-row w-full h-screen bg-background">
         {/* Sidebar — vertical nav on desktop, horizontal scroll on mobile */}
-        <aside className="shrink-0 flex flex-col border-b border-border md:border-b-0 md:border-r md:w-56 bg-background">
+        <aside className="shrink-0 flex flex-col md:w-56 bg-background">
           <div className="flex items-center gap-3 h-14 px-4">
             <Link
               href="/chat"
@@ -172,7 +172,7 @@ function SettingsContent() {
 
         {/* Content */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
-          <div className="hidden md:flex items-center h-14 px-6 border-b border-border shrink-0">
+          <div className="hidden md:flex items-center h-14 px-6 shrink-0">
             <h2 className="font-display font-semibold text-sm text-foreground-muted">
               {TAB_TITLES[activeTab]}
             </h2>

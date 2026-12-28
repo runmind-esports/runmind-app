@@ -49,8 +49,8 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
     answer: (
       <>
         Pelo próprio WhatsApp ou em{' '}
-        <a href="mailto:contato@runmind.com.br" className="font-semibold text-navy underline">
-          contato@runmind.com.br
+        <a href="mailto:atendimento@runmind.com.br" className="font-semibold text-navy underline">
+          atendimento@runmind.com.br
         </a>
         .
       </>

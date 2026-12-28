@@ -35,7 +35,7 @@ export const translations = {
       },
       teste3km: {
         question: 'Qual foi o seu tempo no teste de 3km?',
-        hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. É esse resultado que define seu grupo de treino.',
+        hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. Precisa ser um teste recente (não vale um resultado de meses atrás) — é esse resultado que gera o seu plano de treino. Sem ele, seu plano fica pendente até você completar o teste.',
         skipLabel: 'Ainda não fiz o teste',
       },
       days: {
@@ -81,16 +81,6 @@ export const translations = {
       loading: 'Gerando sua planilha...',
       error: 'Erro ao gerar planilha. Tente novamente.',
     },
-    success: {
-      title: 'Perfil salvo!',
-      subtitle: 'Seu coach de IA esta pronto. Onde voce quer continuar?',
-      whatsappHint: 'Fala com o coach agora mesmo no WhatsApp',
-      webCta: 'Continuar no navegador',
-      planLoading: 'Montando seu plano...',
-      planLabel: 'Seu grupo',
-      planCta: 'Ver plano completo',
-      planPending: 'Seu plano está quase pronto — a Kili avisa assim que estiver disponível.',
-    },
   },
   en: {
     welcome: {
@@ -128,7 +118,7 @@ export const translations = {
       },
       teste3km: {
         question: 'What was your time on the 3km test?',
-        hint: 'Run 3km at your strongest effort and enter the total time. This result defines your training group.',
+        hint: "Run 3km at your strongest effort and enter the total time. It needs to be a recent test (a result from months ago won't do) — this is what generates your training plan. Without it, your plan stays pending until you complete the test.",
         skipLabel: "I haven't done the test yet",
       },
       days: {
@@ -173,16 +163,6 @@ export const translations = {
       chatCta: 'Go to chat',
       loading: 'Generating your spreadsheet...',
       error: 'Error generating spreadsheet. Try again.',
-    },
-    success: {
-      title: 'Profile saved!',
-      subtitle: 'Your AI coach is ready. Where do you want to continue?',
-      whatsappHint: 'Talk to your coach right now on WhatsApp',
-      webCta: 'Continue in the browser',
-      planLoading: 'Putting your plan together...',
-      planLabel: 'Your group',
-      planCta: 'See full plan',
-      planPending: "Your plan is almost ready — Kili will let you know when it's available.",
     },
   },
 }

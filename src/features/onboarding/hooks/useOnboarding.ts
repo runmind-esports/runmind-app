@@ -1,39 +1,34 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import { tokenStorage } from '@/shared/lib/apiClient'
 import { onboardingApi } from '../services/onboardingApi'
 import type { SaveProfileRequest } from '../types/onboarding.types'
+import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
+import { useStrava } from '@/features/strava/hooks/useStrava'
+import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 
+// teste3km is deliberately last: it's the one answer that actually gates
+// plan generation (ClassifyUseCase needs it), so it should be the final
+// commitment before submit rather than buried mid-flow. integrations sits
+// right before it — an optional "connect now" option, not its own screen.
 const QUESTION_KEYS = [
   'goal',
   'fitness',
   'running',
   'raced',
-  'teste3km',
   'days',
   'otherActivities',
   'injury',
   'strength',
+  'integrations',
+  'teste3km',
 ] as const
 
 type AnswerValue = string | boolean | number | string[] | null
 type Answers = Record<string, AnswerValue>
 
-// Maps the onboarding goal question's stable answer key to the race
-// distance the Portal do Treinador's classification (FR2) groups
-// corredores by. Both the "run X" and "improve time at X" goal variants
-// share the same target distance.
-const GOAL_TO_DISTANCIA: Record<string, string> = {
-  run5k: '5km',
-  improve5k: '5km',
-  run10k: '10km',
-  improve10k: '10km',
-  run21k: '21km',
-  improve21k: '21km',
-  run42k: '42km',
-  improve42k: '42km',
-}
 
 function getInitialUserName(): string {
   const stored = tokenStorage.getUsername()
@@ -106,6 +101,7 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
 }
 
 export function useOnboarding() {
+  const router = useRouter()
   const [currentStep, setCurrentStep] = useState(0)
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward')
   const [answers, setAnswers] = useState<Answers>({})
@@ -113,6 +109,8 @@ export function useOnboarding() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [showSuccess, setShowSuccess] = useState(false)
+  const strava = useStrava()
+  const garmin = useGarmin()
 
   const totalQuestions = QUESTION_KEYS.length
   const isLastQuestion = currentStep === totalQuestions
@@ -124,9 +122,10 @@ export function useOnboarding() {
     const questionKey = QUESTION_KEYS[currentStep - 1]
     const answer = answers[questionKey]
 
-    if (questionKey === 'otherActivities') {
-      // Multi-select: zero selections is a valid answer ("nenhuma")
-      return Array.isArray(answer)
+    if (questionKey === 'otherActivities' || questionKey === 'integrations') {
+      // Multi-select, both optional: zero selections is a valid answer
+      // ("nenhuma" / "conecto depois").
+      return true
     }
 
     if (answer === null || answer === undefined) return false
@@ -161,14 +160,44 @@ export function useOnboarding() {
   const goNext = useCallback(async () => {
     if (currentStep === totalQuestions) {
       const result = await submitProfile()
-      if (result) {
+      if (!result) return
+
+      // The integrations question only records intent (which app the
+      // person wants connected) — it never redirects by itself, so
+      // nothing is lost mid-wizard. Now that the whole profile is saved,
+      // act on it: connecting is a full-page OAuth redirect, so at most
+      // one fires here (the rest stay reachable from Settings/my-group
+      // afterward, same "one at a time" tradeoff as the my-group retry
+      // flow). Already-connected selections are a no-op by construction.
+      const selectedIntegrations = Array.isArray(answers.integrations)
+        ? (answers.integrations as string[])
+        : []
+      if (selectedIntegrations.includes('strava') && !strava.isConnected) {
+        strava.connect()
+        return
+      }
+      if (selectedIntegrations.includes('garmin') && !garmin.isConnected) {
+        garmin.connect()
+        return
+      }
+
+      // teste3km is the last question and the only one that actually gates
+      // plan generation (ClassifyUseCase needs a real time to resolve a
+      // group). Skipped it ("Ainda não fiz o teste" sets it to 0)? There's
+      // no plan to build yet, so skip the aha-moment screen entirely and
+      // go straight to chat — the "complete seu teste" prompt in
+      // my-group picks this up later instead.
+      const hasTeste3km = typeof answers.teste3km === 'number' && answers.teste3km > 0
+      if (hasTeste3km) {
         setShowSuccess(true)
+      } else {
+        router.push('/chat')
       }
       return
     }
     setDirection('forward')
     setCurrentStep((prev) => Math.min(prev + 1, totalQuestions))
-  }, [currentStep, submitProfile, totalQuestions])
+  }, [answers, currentStep, garmin, router, strava, submitProfile, totalQuestions])
 
   const goBack = useCallback(() => {
     if (currentStep === 0) return

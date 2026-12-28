@@ -7,6 +7,7 @@ export { OnboardingNavigation } from './components/OnboardingNavigation'
 export { PlanilhaScreen } from './components/PlanilhaScreen'
 export { OptionButton } from './components/OptionButton'
 export { TimeInput } from './components/TimeInput'
+export { AhaMomentScreen } from './components/AhaMomentScreen'
 
 // Hooks
 export { useOnboarding } from './hooks/useOnboarding'

@@ -23,6 +23,40 @@ const toLocalMessage = (apiMessage: ApiMessage): Message => ({
     })),
 })
 
+// Escapes text pulled from a tool result (e.g. a video title) before it's
+// embedded in HTML that MessageBubble renders via dangerouslySetInnerHTML.
+const escapeHtml = (text: string): string =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+// Only youtube.com/youtu.be http(s) links are allowed through — the video
+// block's url always comes from our own youtube_search tool, but this is
+// a defense-in-depth check before the link reaches an <a href>.
+const isSafeYoutubeUrl = (url: string): boolean => {
+  try {
+    const { protocol, hostname } = new URL(url)
+    return (
+      (protocol === 'https:' || protocol === 'http:') &&
+      /(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
+// YouTube serves thumbnails from a separate CDN host, not youtube.com.
+const isSafeYoutubeThumbnailUrl = (url: string): boolean => {
+  try {
+    const { protocol, hostname } = new URL(url)
+    return protocol === 'https:' && /(^|\.)ytimg\.com$/.test(hostname)
+  } catch {
+    return false
+  }
+}
+
 // Parse API response content (may be JSON with blocks or plain text)
 const parseResponseContent = (response: string): string => {
   try {
@@ -31,12 +65,19 @@ const parseResponseContent = (response: string): string => {
     // Handle blocks format
     if (parsed.blocks && Array.isArray(parsed.blocks)) {
       return parsed.blocks
-        .map((block: { content?: string; items?: { content: string }[]; type: string }) => {
+        .map((block: { content?: string; items?: { content: string }[]; type: string; url?: string; thumbnail?: string }) => {
           if (block.type === 'paragraph' && block.content) {
             return block.content
           }
           if (block.type === 'list' && block.items) {
             return block.items.map((item) => `• ${item.content}`).join('\n')
+          }
+          if (block.type === 'video' && block.url && isSafeYoutubeUrl(block.url)) {
+            const title = escapeHtml(block.content || 'Assistir no YouTube')
+            const thumbTag = block.thumbnail && isSafeYoutubeThumbnailUrl(block.thumbnail)
+              ? `<br/><img src="${block.thumbnail}" alt="${title}" style="max-width:280px;border-radius:12px;margin-top:4px" />`
+              : ''
+            return `<a href="${block.url}" target="_blank" rel="noopener noreferrer">▶ ${title}</a>${thumbTag}`
           }
           return ''
         })

@@ -31,7 +31,7 @@ export function AccountSection() {
         </p>
       </div>
 
-      <div className="p-5 rounded-2xl border border-border space-y-3">
+      <div className="p-5 rounded-2xl bg-background space-y-3">
         <div>
           <h3 className="font-display font-bold text-sm text-foreground mb-1">Aparência</h3>
           <p className="text-sm text-foreground-muted">
@@ -58,7 +58,7 @@ export function AccountSection() {
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-border space-y-3">
+      <div className="p-5 rounded-2xl bg-background space-y-3">
         <div>
           <h3 className="font-display font-bold text-sm text-foreground mb-1">Sessão</h3>
           <p className="text-sm text-foreground-muted">

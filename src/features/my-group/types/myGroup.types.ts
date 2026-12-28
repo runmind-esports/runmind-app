@@ -9,6 +9,13 @@ export interface DiaTreino {
   concluido?: boolean
   pulado?: boolean
   ajustadoMotivo?: string
+  // Pre-adjustment plan — present only when an OverrideReduzido actually
+  // overwrote tipo/titulo/descricao/km above, so the UI can show
+  // planejado vs. ajustado vs. feito instead of just the end result.
+  planejadoTipo?: string
+  planejadoTitulo?: string
+  planejadoDescricao?: string
+  planejadoKm?: string
 }
 
 export interface SemanaTreino {

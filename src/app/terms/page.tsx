@@ -21,7 +21,7 @@ export default function TermsPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Termos de Uso</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 26 de dezembro de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 27 de dezembro de 2026</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Aceitação</h2>
@@ -178,8 +178,8 @@ export default function TermsPage() {
           <h2 className="font-display font-semibold text-xl mb-3">13. Contato</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Dúvidas, notificações legais e solicitações relacionadas a estes Termos:{' '}
-            <a href="mailto:contato@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">
-              contato@runmind.com.br
+            <a href="mailto:atendimento@runmind.com.br" className="text-[#14162E] font-medium underline underline-offset-2">
+              atendimento@runmind.com.br
             </a>
             .
           </p>

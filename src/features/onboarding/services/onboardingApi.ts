@@ -15,6 +15,17 @@ export const onboardingApi = {
   },
 
   /**
+   * Fetch the saved runner profile (for the "complete seu teste de 3km"
+   * retry flow — needs every already-answered field so re-submitting
+   * just the 3km time doesn't blank out the rest of the profile).
+   * GET /api/v1/training/profile
+   */
+  getProfile: async (): Promise<RunnerProfileResponse> => {
+    const { data } = await runmidApiClient.get<RunnerProfileResponse>('/api/v1/training/profile')
+    return data
+  },
+
+  /**
    * Download personalized training spreadsheet as XLSX blob
    * GET /api/v1/training/profile/spreadsheet
    */

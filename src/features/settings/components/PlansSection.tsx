@@ -93,7 +93,7 @@ export function PlansSection() {
 
   return (
     <div className="space-y-6">
-      <div className="max-w-2xl p-5 rounded-2xl border border-border">
+      <div className="max-w-2xl p-5 rounded-2xl bg-background">
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-xs text-foreground-muted mb-1">Seu plano</p>
@@ -189,7 +189,7 @@ export function PlansSection() {
 function FreeCard({ plan }: { plan: SubscriptionPlan | undefined }) {
   const features = plan?.features ?? []
   return (
-    <div className="relative p-5 rounded-2xl border border-border bg-background flex flex-col">
+    <div className="relative p-5 rounded-2xl bg-background flex flex-col">
       <div className="mb-4">
         <span className="inline-block mb-2 px-2 py-0.5 bg-background-tertiary text-foreground-muted text-[10px] font-bold rounded-full tracking-wide uppercase">
           Grátis
@@ -242,7 +242,7 @@ function PremiumUpgradeCard({
 }) {
   if (!plan) {
     return (
-      <div className="relative p-5 rounded-2xl border border-border bg-background flex flex-col">
+      <div className="relative p-5 rounded-2xl bg-background flex flex-col">
         <div className="text-xs text-foreground-muted">
           Plano Premium indisponível no momento.
         </div>
@@ -343,7 +343,7 @@ function ProVariantCard({
 
   if (!plan) {
     return (
-      <div className="relative p-5 rounded-2xl border border-border bg-background flex flex-col">
+      <div className="relative p-5 rounded-2xl bg-background flex flex-col">
         <div className="text-xs text-foreground-muted">
           Plano {INTERVAL_DISPLAY[interval]} indisponível no momento.
         </div>
@@ -356,8 +356,8 @@ function ProVariantCard({
 
   return (
     <div
-      className={`relative p-5 rounded-2xl border transition-all duration-200 flex flex-col ${
-        highlighted ? 'border-[#00DB4D]/30 bg-background' : 'border-border bg-background'
+      className={`relative p-5 rounded-2xl transition-all duration-200 flex flex-col ${
+        highlighted ? 'border border-[#00DB4D]/30 bg-background' : 'bg-background'
       }`}
     >
       <div className="mb-4">

@@ -1,0 +1,386 @@
+/* Ported from the approved mockup (minimalist straight-line course).
+   Reuses the onboarding dark theme's own CSS vars (--ob-*) from theme.ts
+   rather than redefining a parallel token set. */
+
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  padding: 4px 2px 18px;
+}
+.brand {
+  font-family: var(--display-font, 'Poppins', sans-serif);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ob-text);
+}
+.brandDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ob-green);
+  box-shadow: 0 0 10px rgba(0, 219, 77, 0.65);
+}
+
+.stepHidden {
+  display: none !important;
+}
+
+@keyframes risein {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.revealStep {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.revealStep.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ---------- narration ---------- */
+.narration {
+  padding: 10px 4px 4px;
+  min-height: 104px;
+}
+.kili {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ob-muted);
+  margin-bottom: 10px;
+}
+.kiliAvatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ob-green) 0%, #3b82f6 120%);
+  color: #06230f;
+  font-family: var(--display-font, 'Poppins', sans-serif);
+  font-weight: 700;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+.kiliAvatar.working {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 219, 77, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(0, 219, 77, 0);
+  }
+}
+.line {
+  font-family: var(--display-font, 'Poppins', sans-serif);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.32;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(8px);
+  max-width: 21ch;
+  color: var(--ob-text);
+}
+.line.in {
+  animation: risein 0.45s ease forwards;
+}
+.line.final {
+  color: var(--ob-green);
+}
+.subline {
+  margin-top: 7px;
+  color: var(--ob-muted);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+}
+.subline.in {
+  animation: risein 0.45s 0.15s ease forwards;
+}
+
+/* ---------- the course: one quiet line, one green stroke ---------- */
+.scene {
+  position: relative;
+  overflow: hidden;
+  max-height: 160px;
+  transition: max-height 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.55s ease;
+}
+.scene.collapsed {
+  max-height: 0;
+  opacity: 0;
+}
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.trackOutline {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.routeProgress {
+  fill: none;
+  stroke: var(--ob-green);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.72s cubic-bezier(0.45, 0, 0.3, 1);
+}
+.scene.celebrate .routeProgress {
+  animation: lapdone 0.9s ease;
+}
+@keyframes lapdone {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.tick,
+.finishLine {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.4s;
+}
+.finish.lit .finishLine {
+  stroke: var(--ob-green);
+}
+.node {
+  fill: rgba(255, 255, 255, 0.25);
+  transition: fill 0.4s;
+}
+.node.lit {
+  fill: var(--ob-green);
+}
+.runnerCore {
+  fill: var(--ob-green);
+}
+.km {
+  font-family: 'Manrope', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  fill: var(--ob-muted);
+  opacity: 0;
+  transition: opacity 0.5s, fill 0.4s;
+}
+.km.lit {
+  opacity: 1;
+  fill: rgba(242, 243, 247, 0.78);
+}
+
+/* ---------- week reveal ---------- */
+.revealHead {
+  padding: 4px 4px 18px;
+}
+.revealEyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ob-green);
+  margin-bottom: 7px;
+}
+.revealTitle {
+  font-family: var(--display-font, 'Poppins', sans-serif);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  color: var(--ob-text);
+}
+.revealSub {
+  margin-top: 5px;
+  color: var(--ob-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.timeline {
+  position: relative;
+  padding: 2px 0 2px 6px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  bottom: 16px;
+  width: 0;
+  border-left: 2px dashed rgba(255, 255, 255, 0.12);
+}
+.day {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 8px 0;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.revealStep.show .day {
+  opacity: 1;
+  transform: translateY(0);
+}
+.dayNode {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: var(--ob-bg);
+  display: grid;
+  place-items: center;
+}
+.dayNode i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: block;
+}
+.dayCard {
+  flex: 1;
+  background: var(--ob-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--ob-border);
+  border-radius: 14px;
+  padding: 11px 15px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.day.rest .dayCard {
+  background: rgba(30, 33, 64, 0.28);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+.dayType {
+  font-weight: 700;
+  font-size: 14px;
+}
+.dayDesc {
+  font-size: 12px;
+  color: var(--ob-muted);
+  font-weight: 500;
+  margin-top: 1px;
+}
+.dayLabel {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ob-muted);
+}
+
+/* ---------- shared CTA ---------- */
+.cta {
+  margin-top: 22px;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 20px;
+  background: var(--ob-green);
+  color: #06230f;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 219, 77, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 32px rgba(0, 219, 77, 0.38);
+}
+.cta:focus-visible {
+  outline: 2px solid var(--ob-text);
+  outline-offset: 3px;
+}
+.cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+.ctaHint {
+  text-align: center;
+  color: var(--ob-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiliAvatar.working {
+    animation: none !important;
+  }
+  .scene.celebrate .routeProgress {
+    animation: none;
+  }
+  .line.in,
+  .subline.in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .revealStep,
+  .day,
+  .scene,
+  .routeProgress,
+  .finishLine,
+  .node,
+  .km {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+  .cta {
+    transition: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .shell {
+    padding-top: 36px;
+  }
+}

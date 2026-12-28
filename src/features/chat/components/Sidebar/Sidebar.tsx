@@ -9,6 +9,7 @@ import { SidebarContent } from './SidebarContent'
 import { Conversation, Project } from '../../types'
 import { cn } from '@/lib/utils'
 import { useUserProfile } from '@/shared/hooks/useUserProfile'
+import { useMyGroup } from '@/features/my-group'
 
 interface SidebarProps {
   isOpen: boolean
@@ -66,6 +67,12 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname()
   const { name, avatarUrl, plan, tier } = useUserProfile()
+  // null myGroup (once the query has actually settled) means no
+  // classification ever ran — i.e. the 3km test was skipped during
+  // onboarding (see MyGroupScreen's MissingTeste3km). Surface that here
+  // too, not just inside /group, so it isn't easy to miss.
+  const { myGroup, isLoading: isMyGroupLoading } = useMyGroup()
+  const needsTeste3km = !isMyGroupLoading && !myGroup
 
   const initials = name
     .split(' ')
@@ -150,6 +157,9 @@ export function Sidebar({
                       {item.icon}
                     </span>
                     {item.label}
+                    {item.id === 'group' && needsTeste3km && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-label="Pendente: complete o teste de 3km" />
+                    )}
                   </Link>
                 </li>
               ))}
