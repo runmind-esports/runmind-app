@@ -14,20 +14,13 @@ const TEAM: { name: string; role: string; instagram: string; bio: string; photo?
     bio: 'Nordestino, desenvolvedor e capoeirista de Angola. É quem constrói a tecnologia da Runmind.',
     photo: '/images/team/douglas.jpg',
   },
-  {
-    name: 'Joelso Cordeiro',
-    role: 'Head coach · CREF 03012-G/SC',
-    instagram: 'joelso.to2',
-    bio: 'Treinador de corrida e ultramaratonista de montanha. Transforma corredores comuns em atletas extraordinários.',
-    photo: '/images/team/joelso.jpg',
-  },
 ]
 
 export function AboutSection() {
   return (
     <section id="about" className="scroll-mt-[110px] px-5 pb-16 lg:px-[58px] lg:pb-28">
       <h2 className="mb-11 font-condensed text-[42px] font-bold leading-none lg:text-[68px]">Quem somos</h2>
-      <ul className="grid gap-10 md:grid-cols-3">
+      <ul className="grid gap-10 md:grid-cols-2 lg:max-w-[920px]">
         {TEAM.map((person) => (
           <li key={person.instagram} className="flex flex-col gap-4 border-t-4 border-navy pt-6">
             {person.photo ? (
