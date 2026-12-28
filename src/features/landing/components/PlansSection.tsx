@@ -6,7 +6,8 @@ import { BILLING_PERIODS, LANDING_PLANS, type BillingPeriod } from '../content'
 interface PlansSectionProps {
   onOpenWaitlist: () => void
   // Absent until subscriptions open -- lanes then show a status instead of
-  // a button that leads nowhere.
+  // a button that leads nowhere. Passing it opens all three plans, so Elite's
+  // race features must ship first.
   onSubscribe?: (planName: string, period: BillingPeriod) => void
 }
 
@@ -66,12 +67,12 @@ export function PlansSection({ onOpenWaitlist, onSubscribe }: PlansSectionProps)
             </p>
             <p className="mt-1.5 text-balance text-base font-medium">{plan.prices[period].billing}</p>
           </div>
-          {onSubscribe && !plan.isInDevelopment ? (
+          {onSubscribe ? (
             <button type="button" onClick={() => onSubscribe(plan.name, period)} className={LANE_BUTTON}>
               Testar 15 dias
             </button>
           ) : (
-            <p className="font-semibold">{plan.isInDevelopment ? 'Em desenvolvimento' : 'Abre em breve'}</p>
+            <p className="font-semibold">Abre em breve</p>
           )}
         </article>
       ))}

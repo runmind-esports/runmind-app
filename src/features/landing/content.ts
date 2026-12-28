@@ -25,7 +25,6 @@ export interface LandingPlan {
   description: string
   limits: string
   prices: Record<BillingPeriod, PlanPrice>
-  isInDevelopment?: boolean
 }
 
 export const BILLING_PERIODS: { value: BillingPeriod; label: string }[] = [
@@ -66,7 +65,5 @@ export const LANDING_PLANS: LandingPlan[] = [
       semestral: { perMonth: 'R$ 49,90', billing: 'R$ 299,40 por semestre, 17% a menos' },
       yearly: { perMonth: 'R$ 39,90', billing: 'R$ 478,80 por ano, 33% a menos' },
     },
-    // Race features are not built yet -- drop this flag when they ship.
-    isInDevelopment: true,
   },
 ]
