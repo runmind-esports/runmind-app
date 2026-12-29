@@ -1,4 +1,4 @@
-import { buildAasa, resolveFlavor, wellKnownResponse } from '../hosts'
+import { buildAasa, isPublicHost, wellKnownResponse } from '../hosts'
 
 // Served at /.well-known/apple-app-site-association through a rewrite in
 // next.config.js. The body depends on the Host header, so it must never be
@@ -6,8 +6,8 @@ import { buildAasa, resolveFlavor, wellKnownResponse } from '../hosts'
 export const dynamic = 'force-dynamic'
 
 export function GET(request: Request): Response {
-  const flavor = resolveFlavor(request.headers.get('host'))
-  return wellKnownResponse(flavor ? buildAasa(flavor) : null)
+  const isPublic = isPublicHost(request.headers.get('host'))
+  return wellKnownResponse(isPublic ? buildAasa() : null)
 }
 
 // Same status and headers as GET; the HTTP server drops the body for HEAD.

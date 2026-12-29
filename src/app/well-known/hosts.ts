@@ -1,18 +1,20 @@
 // Domain association files (Apple AASA and Android assetlinks.json) for the
-// RunMind Flutter app. Each public host points to exactly one app flavor, and
-// only the `Host` header decides which one: `X-Forwarded-Host` is ignored on
+// RunMind Flutter app. The app has two flavors, `prod` and `dev`, and both use
+// the same public host (runmind.com.br): there is no staging. Only the `Host`
+// header decides whether the files are served: `X-Forwarded-Host` is ignored on
 // purpose, since any caller can set it and Cloud Run does not overwrite it.
 //
 // The values are public identifiers (Apple Team ID, bundle IDs, package names,
 // certificate SHA-256 fingerprints) but still come from the environment by
 // name, so the real values live in the Cloud Run service config, not in git.
+// A flavor whose fingerprint is not configured is simply left out.
 
-export type AppFlavor = 'prod' | 'staging'
+export type AppFlavor = 'prod' | 'dev'
 
 interface FlavorConfig {
   appleBundleId: string
   androidPackageName: string
-  fingerprintEnvName: 'ANDROID_CERT_SHA256_PROD' | 'ANDROID_CERT_SHA256_STAGING'
+  fingerprintEnvName: 'ANDROID_CERT_SHA256_PROD' | 'ANDROID_CERT_SHA256_DEV'
 }
 
 const FLAVORS: Record<AppFlavor, FlavorConfig> = {
@@ -21,15 +23,16 @@ const FLAVORS: Record<AppFlavor, FlavorConfig> = {
     androidPackageName: 'com.br.runmind.app',
     fingerprintEnvName: 'ANDROID_CERT_SHA256_PROD',
   },
-  staging: {
-    appleBundleId: 'com.br.runmind.app.staging',
-    androidPackageName: 'com.br.runmind.app.staging',
-    fingerprintEnvName: 'ANDROID_CERT_SHA256_STAGING',
+  dev: {
+    appleBundleId: 'com.br.runmind.app.dev',
+    androidPackageName: 'com.br.runmind.app.dev',
+    fingerprintEnvName: 'ANDROID_CERT_SHA256_DEV',
   },
 }
 
-const PROD_HOSTS = ['runmind.com.br', 'www.runmind.com.br']
-const STAGING_HOST = 'staging.runmind.com.br'
+const FLAVOR_ORDER: AppFlavor[] = ['prod', 'dev']
+
+const PUBLIC_HOSTS = ['runmind.com.br', 'www.runmind.com.br']
 
 // Only the provider callback pages open the app; every other path of the site
 // stays in the browser.
@@ -48,18 +51,12 @@ const NOT_FOUND_HEADERS = {
   'Cache-Control': 'no-store',
 }
 
-export function isStagingEnabled(): boolean {
-  return process.env.WELL_KNOWN_STAGING === '1'
-}
-
-// Maps the raw `Host` header to a flavor. Unknown hosts, including the
-// `*.run.app` service URL, return null and must be answered with 404.
-export function resolveFlavor(hostHeader: string | null): AppFlavor | null {
-  if (!hostHeader) return null
+// True only for the public hosts. Unknown hosts, including the `*.run.app`
+// service URL, must be answered with 404.
+export function isPublicHost(hostHeader: string | null): boolean {
+  if (!hostHeader) return false
   const hostname = hostHeader.trim().toLowerCase().split(':')[0]
-  if (PROD_HOSTS.includes(hostname)) return 'prod'
-  if (hostname === STAGING_HOST && isStagingEnabled()) return 'staging'
-  return null
+  return PUBLIC_HOSTS.includes(hostname)
 }
 
 function readAppleTeamId(): string | null {
@@ -71,15 +68,17 @@ function readAppleTeamId(): string | null {
   return value
 }
 
-// Accepts one fingerprint or a comma-separated list (key rotation).
+// Accepts one fingerprint or a comma-separated list (key rotation). An empty
+// value means the flavor is not published; a malformed one is logged.
 function readFingerprints(flavor: AppFlavor): string[] | null {
   const envName = FLAVORS[flavor].fingerprintEnvName
   const fingerprints = (process.env[envName] ?? '')
     .split(',')
     .map((item) => item.trim().toUpperCase())
     .filter((item) => item.length > 0)
-  if (fingerprints.length === 0 || !fingerprints.every((item) => SHA256_FINGERPRINT_PATTERN.test(item))) {
-    console.error(`Error building assetlinks.json: ${envName} is missing or malformed`)
+  if (fingerprints.length === 0) return null
+  if (!fingerprints.every((item) => SHA256_FINGERPRINT_PATTERN.test(item))) {
+    console.error(`Error building assetlinks.json: ${envName} is malformed`)
     return null
   }
   return fingerprints
@@ -94,14 +93,14 @@ export interface AppleAppSiteAssociation {
   }
 }
 
-export function buildAasa(flavor: AppFlavor): AppleAppSiteAssociation | null {
+export function buildAasa(): AppleAppSiteAssociation | null {
   const teamId = readAppleTeamId()
   if (!teamId) return null
   return {
     applinks: {
       details: [
         {
-          appIDs: [`${teamId}.${FLAVORS[flavor].appleBundleId}`],
+          appIDs: FLAVOR_ORDER.map((flavor) => `${teamId}.${FLAVORS[flavor].appleBundleId}`),
           components: CALLBACK_PATHS.map((path) => ({ '/': path })),
         },
       ],
@@ -118,19 +117,25 @@ export interface AssetLinkStatement {
   }
 }
 
-export function buildAssetLinks(flavor: AppFlavor): AssetLinkStatement[] | null {
-  const fingerprints = readFingerprints(flavor)
-  if (!fingerprints) return null
-  return [
-    {
+export function buildAssetLinks(): AssetLinkStatement[] | null {
+  const statements: AssetLinkStatement[] = []
+  for (const flavor of FLAVOR_ORDER) {
+    const fingerprints = readFingerprints(flavor)
+    if (!fingerprints) continue
+    statements.push({
       relation: ['delegate_permission/common.handle_all_urls'],
       target: {
         namespace: 'android_app',
         package_name: FLAVORS[flavor].androidPackageName,
         sha256_cert_fingerprints: fingerprints,
       },
-    },
-  ]
+    })
+  }
+  if (statements.length === 0) {
+    console.error('Error building assetlinks.json: no ANDROID_CERT_SHA256_* is configured')
+    return null
+  }
+  return statements
 }
 
 export function wellKnownResponse(body: unknown): Response {

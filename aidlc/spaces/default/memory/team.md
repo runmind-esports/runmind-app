@@ -111,9 +111,13 @@
     em `main` e `release/*`) e as chaves `RC_IOS_KEY`/`RC_ANDROID_KEY` do
     RevenueCat que ele injeta são sobras, não fazem parte do fluxo; o
     RevenueCat é substituído por compras nativas validadas no `runmid-api`.
-  - Dois sabores continuam existindo: `staging`
-    (`com.br.runmind.app.staging`) e `prod` (`com.br.runmind.app`). O
-    número de build precisa ficar acima do app Capacitor em produção
+  - Dois flavors: `dev` (`com.br.runmind.app.dev`) e `prod`
+    (`com.br.runmind.app`). Não existe staging: os dois usam os serviços de
+    produção (`runmid-api` e `chat-agent`) e o domínio `runmind.com.br`
+    (retorno de OAuth e App Link). O serviço `cara-cracha` não existe mais; a
+    renovação do token fica no `runmid-api` (`/api/v1/auth/refresh`).
+    (Corrigido em 28/dez/2026; antes dizia `staging`/`com.br.runmind.app.staging`.)
+    O número de build precisa ficar acima do app Capacitor em produção
     (`make version-gate`).
   - **Rollout:** promoção manual no console de cada loja, feita pelo
     mantenedor: 7 dias em Internal → 7 dias em 20% → 100%, olhando

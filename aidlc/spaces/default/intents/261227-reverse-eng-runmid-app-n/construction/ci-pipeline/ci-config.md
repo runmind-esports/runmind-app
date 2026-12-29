@@ -88,8 +88,9 @@ contar.
 ## 3. Web — variáveis do `/.well-known` e smoke (Q3, resposta A)
 
 As rotas da u5 (`src/app/well-known/*`, servidas em `/.well-known/*` por
-rewrite) leem `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256_PROD`,
-`ANDROID_CERT_SHA256_STAGING` e `WELL_KNOWN_STAGING` em tempo de execução.
+rewrite) leem `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256_PROD` e `ANDROID_CERT_SHA256_DEV` em
+tempo de execução. Os dois flavors (`prod` e `dev`) usam o mesmo host
+`runmind.com.br`; não existe staging (correção de 28/dez/2026).
 Elas são configuradas **uma vez** no serviço. Os dois caminhos de deploy
 mantêm as variáveis que o serviço já tem: o `deploy-cloudrun` sem
 `env_vars` e o `gcloud run deploy` sem `--set-env-vars`.
@@ -110,8 +111,10 @@ gcloud run services update runmind-app \
   chave, aceita uma lista separada por vírgula. Nesse caso, use
   `--update-env-vars` com outro delimitador (`^@^APPLE_TEAM_ID=...@ANDROID_CERT_SHA256_PROD=a,b`)
   ou um arquivo `--env-vars-file`.
-- Staging (`ANDROID_CERT_SHA256_STAGING`, `WELL_KNOWN_STAGING=1`) só entra
-  quando `staging.runmind.com.br` existir.
+- `ANDROID_CERT_SHA256_DEV` (opcional): SHA-256 da chave que assina o flavor
+  `dev` (`com.br.runmind.app.dev`). Para o build de debug local, é a fingerprint
+  de `~/.android/debug.keystore`. Sem ela, só o prod é publicado, e o link do
+  `dev` precisa ser autorizado à mão no aparelho.
 - Lembrete do ambiente: `gcloud` aqui precisa de `CLOUDSDK_PYTHON=python3.14`.
 
 Arquivo alterado: `/Users/douglas.mesquita/Documents/runmid/runmid-app/.github/workflows/deploy.yml`.
