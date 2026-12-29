@@ -14,17 +14,17 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'Funciona para quem está começando?',
     answer:
-      'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você.',
+      'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você. E qualquer nível cabe em qualquer plano: ele define quanto acompanhamento você tem, não a intensidade do treino.',
   },
   {
-    question: 'Posso usar sem pagar?',
+    question: 'Posso começar de graça?',
     answer:
-      'Sim. O plano gratuito inclui treinos do Método Runmind e conversa no WhatsApp, com limite diário de RunPoints.',
+      'Sim, no Primeiro Pelotão. Quem entra com o cupom tem 30 dias grátis, sem cartão e sem assinar nada. As assinaturas dos planos Iniciante, Amador e Elite abrem em breve.',
   },
   {
     question: 'O que são RunPoints?',
     answer:
-      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. No plano gratuito você tem 20 RunPoints por dia, sem anexos; os planos Pro têm limites maiores.',
+      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. São 20 por dia no Iniciante, 100 no Amador e 300 no Elite. O suporte por áudio chega ao Amador e ao Elite na abertura das assinaturas e usa o mesmo saldo.',
   },
   {
     question: 'Meus dados ficam seguros?',
@@ -44,8 +44,8 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
     answer: (
       <>
         Pelo próprio WhatsApp ou em{' '}
-        <a href="mailto:contato@runmind.com.br" className="font-semibold text-navy underline">
-          contato@runmind.com.br
+        <a href="mailto:atendimento@runmind.com.br" className="font-semibold text-navy underline">
+          atendimento@runmind.com.br
         </a>
         .
       </>

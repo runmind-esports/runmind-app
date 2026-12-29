@@ -11,7 +11,7 @@ export function LandingFooter() {
       <Link href="/privacy" className="underline">Política de privacidade</Link>
       <Link href="/terms" className="underline">Termos de uso</Link>
       <Link href="/data-deletion" className="underline">Exclusão de dados</Link>
-      <a href="mailto:contato@runmind.com.br" className="underline">contato@runmind.com.br</a>
+      <a href="mailto:atendimento@runmind.com.br" className="underline">atendimento@runmind.com.br</a>
     </footer>
   )
 }
