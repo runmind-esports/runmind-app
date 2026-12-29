@@ -44,15 +44,21 @@ export const translations = {
       raced: {
         question: 'Ja participou de alguma prova oficial?',
       },
-      teste3km: {
-        question: 'Qual foi o seu tempo no teste de 3km?',
-        hint: 'É com esse tempo que o treinador define o seu nível e monta o seu plano. Sem o teste, o plano fica pendente.',
+      teste3kmIntro: {
+        question: 'Último passo: o teste de 3 km',
+        hint: 'É com o seu tempo nos 3 km que o treinador define o seu nível e monta o seu plano. Sem esse resultado, o plano fica pendente.',
         steps: [
-          'Percorra 3 km no melhor ritmo que você conseguir hoje.',
+          'Percorra 3 km no melhor ritmo que você conseguir.',
           'Vale correr forte, alternar corrida e caminhada ou caminhar. O importante é completar os 3 km.',
-          'Use um teste recente, feito nos últimos dias, e digite o tempo total.',
         ],
         healthNote: 'Se você tem lesão, dor, alguma condição de saúde ou está parado há muito tempo, fale com um médico antes de fazer o teste no seu máximo.',
+        doneCta: 'Já fiz o teste',
+        laterCta: 'Vou fazer depois',
+        laterHint: 'Sem problema. Quando fizer, registre o tempo em Plano de treino, no menu.',
+      },
+      teste3km: {
+        question: 'Qual foi o seu tempo no teste de 3 km?',
+        hint: 'Digite o tempo total de um teste recente, feito nos últimos dias.',
         skipLabel: 'Ainda não fiz o teste',
       },
       days: {
@@ -144,15 +150,21 @@ export const translations = {
       raced: {
         question: 'Have you participated in any official race?',
       },
-      teste3km: {
-        question: 'What was your time on the 3km test?',
-        hint: 'Your coach uses this time to set your level and build your plan. Without the test, your plan stays pending.',
+      teste3kmIntro: {
+        question: 'Last step: the 3 km test',
+        hint: 'Your coach uses your 3 km time to set your level and build your plan. Without it, your plan stays pending.',
         steps: [
-          'Cover 3 km at the best pace you can manage today.',
+          'Cover 3 km at the best pace you can manage.',
           'Running hard, mixing running and walking, or walking all count. What matters is finishing the 3 km.',
-          'Use a recent test, done in the last few days, and enter the total time.',
         ],
         healthNote: 'If you have an injury, pain, a health condition or have been inactive for a long time, talk to a doctor before doing the test at full effort.',
+        doneCta: 'I already did the test',
+        laterCta: 'I will do it later',
+        laterHint: 'No problem. Once you do it, log your time under Training plan in the menu.',
+      },
+      teste3km: {
+        question: 'What was your time on the 3 km test?',
+        hint: 'Enter the total time of a recent test, done in the last few days.',
         skipLabel: "I haven't done the test yet",
       },
       days: {

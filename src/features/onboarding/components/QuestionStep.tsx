@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
 
 interface QuestionConfig {
   key: string
-  type: 'single-select' | 'single-select-with-details' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'multi-select' | 'yes-no-with-details' | 'integrations'
+  type: 'single-select' | 'single-select-with-details' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'multi-select' | 'yes-no-with-details' | 'integrations' | 'intro'
   optionKeys?: string[]
 }
 
@@ -43,6 +43,9 @@ export const QUESTIONS: QuestionConfig[] = [
   // branches on this key before reaching <QuestionStep>. Still listed here
   // so the shared questionIndex→key lookup (QUESTIONS[currentStep-1]) works.
   { key: 'integrations', type: 'integrations' },
+  // Rendered by Teste3kmIntroStep (explains the test, then "Já fiz" /
+  // "Vou fazer depois"). Not counted in the "Pergunta n de N" label.
+  { key: 'teste3kmIntro', type: 'intro' },
   { key: 'teste3km', type: 'time-input' },
 ]
 
@@ -62,6 +65,13 @@ const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; s
 function TrainingContextIcon({ size = 32 }: { className?: string; size?: number }) {
   return <Users size={Math.round(size * 0.875)} color="#14162E" />
 }
+
+// Question number shown to the user, skipping intro screens.
+export function questionNumber(questionIndex: number) {
+  return QUESTIONS.slice(0, questionIndex + 1).filter((q) => q.type !== 'intro').length
+}
+
+export const QUESTION_TOTAL = QUESTIONS.filter((q) => q.type !== 'intro').length
 
 export interface QuestionStepProps {
   questionIndex: number
@@ -99,8 +109,8 @@ export function QuestionStep({
     <div className="rounded-[26px] border border-[var(--ob-border)] bg-[var(--ob-card)] backdrop-blur-md p-6">
       <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--ob-muted-dim)]">
         {t.navigation.progress
-          .replace('{n}', String(questionIndex + 1))
-          .replace('{total}', String(QUESTIONS.length))}
+          .replace('{n}', String(questionNumber(questionIndex)))
+          .replace('{total}', String(QUESTION_TOTAL))}
       </span>
 
       {IconComponent && (

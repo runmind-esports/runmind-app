@@ -11,6 +11,7 @@ import { getTranslations } from '../i18n/translations'
 import { WelcomeStep } from './WelcomeStep'
 import { QuestionStep, QUESTIONS } from './QuestionStep'
 import { IntegrationsStep } from './IntegrationsStep'
+import { Teste3kmIntroStep } from './Teste3kmIntroStep'
 import { ProgressBar } from './ProgressBar'
 import { OnboardingNavigation } from './OnboardingNavigation'
 import { AhaMomentScreen } from './AhaMomentScreen'
@@ -46,6 +47,7 @@ export function OnboardingFlow() {
     confirmName,
     showSuccess,
     submitProfile,
+    finishWithoutTest,
   } = useOnboarding()
   const t = getTranslations()
   const [hasProfile, setHasProfile] = useState<boolean | null>(null)
@@ -145,6 +147,12 @@ export function OnboardingFlow() {
           >
             {currentStep === 0 ? (
               <WelcomeStep name={userName} onConfirm={confirmName} />
+            ) : currentKey === 'teste3kmIntro' ? (
+              <Teste3kmIntroStep
+                onDone={goNext}
+                onLater={finishWithoutTest}
+                isSubmitting={isSubmitting}
+              />
             ) : QUESTIONS[currentStep - 1].key === 'integrations' ? (
               <IntegrationsStep
                 questionIndex={currentStep - 1}
@@ -168,7 +176,7 @@ export function OnboardingFlow() {
         </div>
 
         {/* Footer zone - navigation (only on question steps) */}
-        {currentStep > 0 && (
+        {currentStep > 0 && currentKey !== 'teste3kmIntro' && (
           <OnboardingNavigation
             onNext={goNext}
             isLast={isLastQuestion}

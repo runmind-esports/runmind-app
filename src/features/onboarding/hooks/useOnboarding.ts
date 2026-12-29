@@ -24,6 +24,7 @@ const QUESTION_KEYS = [
   'injury',
   'strength',
   'integrations',
+  'teste3kmIntro',
   'teste3km',
 ] as const
 
@@ -138,7 +139,7 @@ export function useOnboarding() {
     const questionKey = QUESTION_KEYS[currentStep - 1]
     const answer = answers[questionKey]
 
-    if (questionKey === 'otherActivities' || questionKey === 'integrations') {
+    if (questionKey === 'otherActivities' || questionKey === 'integrations' || questionKey === 'teste3kmIntro') {
       // Multi-select, both optional: zero selections is a valid answer
       // ("nenhuma" / "conecto depois").
       return true
@@ -158,11 +159,11 @@ export function useOnboarding() {
     return true
   }, [currentStep, userName, answers])
 
-  const submitProfile = useCallback(async () => {
+  const submitProfile = useCallback(async (answersToSave: Answers = answers) => {
     setIsSubmitting(true)
     setSubmitError(null)
     try {
-      const request = mapAnswersToRequest(answers)
+      const request = mapAnswersToRequest(answersToSave)
       const response = await onboardingApi.saveProfile(request)
       return response
     } catch (error) {
@@ -173,49 +174,60 @@ export function useOnboarding() {
     }
   }, [answers])
 
+  const finish = useCallback(async (finalAnswers: Answers) => {
+    const result = await submitProfile(finalAnswers)
+    if (!result) return
+
+    // The integrations question only records intent (which app the
+    // person wants connected) — it never redirects by itself, so
+    // nothing is lost mid-wizard. Now that the whole profile is saved,
+    // act on it: connecting is a full-page OAuth redirect, so at most
+    // one fires here (the rest stay reachable from Settings/my-group
+    // afterward, same "one at a time" tradeoff as the my-group retry
+    // flow). Already-connected selections are a no-op by construction.
+    const selectedIntegrations = Array.isArray(finalAnswers.integrations)
+      ? (finalAnswers.integrations as string[])
+      : []
+    if (selectedIntegrations.includes('strava') && !strava.isConnected) {
+      strava.connect()
+      return
+    }
+    if (selectedIntegrations.includes('garmin') && !garmin.isConnected) {
+      garmin.connect()
+      return
+    }
+
+    // teste3km is the last question and the only one that actually gates
+    // plan generation (ClassifyUseCase needs a real time to resolve a
+    // group). Skipped it ("Ainda não fiz o teste" / "Vou fazer depois"
+    // set it to 0)? There's no plan to build yet, so skip the aha-moment
+    // screen entirely and go straight to chat — the "complete seu teste"
+    // prompt in my-group picks this up later instead.
+    const hasTeste3km = typeof finalAnswers.teste3km === 'number' && finalAnswers.teste3km > 0
+    if (hasTeste3km) {
+      setShowSuccess(true)
+    } else {
+      router.push('/chat')
+    }
+  }, [garmin, router, strava, submitProfile])
+
+  // "Vou fazer depois" on the 3km intro: finish now with no test result.
+  const finishWithoutTest = useCallback(async () => {
+    const finalAnswers = { ...answers, teste3km: 0 }
+    setAnswers(finalAnswers)
+    await finish(finalAnswers)
+  }, [answers, finish])
+
   const goNext = useCallback(async () => {
     if (currentStep === totalQuestions) {
-      const result = await submitProfile()
-      if (!result) return
-
-      // The integrations question only records intent (which app the
-      // person wants connected) — it never redirects by itself, so
-      // nothing is lost mid-wizard. Now that the whole profile is saved,
-      // act on it: connecting is a full-page OAuth redirect, so at most
-      // one fires here (the rest stay reachable from Settings/my-group
-      // afterward, same "one at a time" tradeoff as the my-group retry
-      // flow). Already-connected selections are a no-op by construction.
-      const selectedIntegrations = Array.isArray(answers.integrations)
-        ? (answers.integrations as string[])
-        : []
-      if (selectedIntegrations.includes('strava') && !strava.isConnected) {
-        strava.connect()
-        return
-      }
-      if (selectedIntegrations.includes('garmin') && !garmin.isConnected) {
-        garmin.connect()
-        return
-      }
-
-      // teste3km is the last question and the only one that actually gates
-      // plan generation (ClassifyUseCase needs a real time to resolve a
-      // group). Skipped it ("Ainda não fiz o teste" sets it to 0)? There's
-      // no plan to build yet, so skip the aha-moment screen entirely and
-      // go straight to chat — the "complete seu teste" prompt in
-      // my-group picks this up later instead.
-      const hasTeste3km = typeof answers.teste3km === 'number' && answers.teste3km > 0
-      if (hasTeste3km) {
-        setShowSuccess(true)
-      } else {
-        router.push('/chat')
-      }
+      await finish(answers)
       return
     }
     setDirection('forward')
     // trainingContext only applies to people who already run.
     const skipNext = QUESTION_KEYS[currentStep] === 'trainingContext' && answers.running === false
     setCurrentStep((prev) => Math.min(prev + (skipNext ? 2 : 1), totalQuestions))
-  }, [answers, currentStep, garmin, router, strava, submitProfile, totalQuestions])
+  }, [answers, currentStep, finish, totalQuestions])
 
   const goBack = useCallback(() => {
     if (currentStep === 0) return
@@ -264,5 +276,6 @@ export function useOnboarding() {
     showSuccess,
     confirmName,
     submitProfile,
+    finishWithoutTest,
   }
 }
