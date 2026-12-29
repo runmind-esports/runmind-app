@@ -81,15 +81,15 @@ function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
     return (
       <div className="bg-background-secondary rounded-2xl p-5 text-center">
         <Timer className="h-8 w-8 mx-auto mb-3 text-accent" />
-        <p className="text-sm font-bold text-foreground mb-1">Complete o teste de 3km</p>
+        <p className="text-sm font-bold text-foreground mb-1">Faça o teste de 3 km para liberar seu plano</p>
         <p className="text-sm text-foreground-muted max-w-xs mx-auto mb-4">
-          Esse resultado é o que gera o seu plano de treino — sem ele, seu grupo fica pendente.
+          É com o seu tempo nos 3 km que o treinador define o seu nível e o seu grupo. Até lá, seu plano fica pendente.
         </p>
         <button
           onClick={() => setStep('input')}
           className="px-4 py-2.5 rounded-full bg-accent text-background text-sm font-bold hover:opacity-90 transition-all"
         >
-          Completar teste de 3km
+          Registrar meu tempo
         </button>
       </div>
     )
@@ -97,9 +97,12 @@ function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
 
   return (
     <div className="bg-background-secondary rounded-2xl p-5">
-      <p className="text-sm font-bold text-foreground mb-1 text-center">Qual foi o seu tempo no teste de 3km?</p>
+      <p className="text-sm font-bold text-foreground mb-1 text-center">Qual foi o seu tempo no teste de 3 km?</p>
+      <p className="text-xs text-foreground-muted text-center mb-2">
+        Percorra 3 km no seu melhor ritmo: vale correr forte, alternar corrida e caminhada ou caminhar. O importante é completar. Use um teste recente.
+      </p>
       <p className="text-xs text-foreground-muted text-center mb-5">
-        Precisa ser um teste recente — corra 3km no seu ritmo mais forte possível.
+        Se você tem lesão, dor, alguma condição de saúde ou está parado há muito tempo, fale com um médico antes de fazer o teste no seu máximo.
       </p>
       <div className="flex items-center justify-center gap-3">
         <TimeUnitInput

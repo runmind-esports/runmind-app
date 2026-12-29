@@ -20,6 +20,12 @@ export interface SaveProfileRequest {
   otherActivities?: Record<string, unknown>
   trainingPreference: string  // 'short_intense' | 'long_moderate' | 'any'
   includeStrengthTraining: boolean
+  // How the corredor trains today. 'none' when they answered "Não" to the
+  // running question (the trainingContext step is skipped then). Needs a
+  // matching field on the backend profile before this ships.
+  trainingContext?: 'solo' | 'assessoria' | 'personal_trainer' | 'club' | 'none'
+  // Free-text name of the assessoria, only when trainingContext is 'assessoria'.
+  assessoriaNome?: string
 }
 
 // Response type from GET /api/v1/training/profile and POST /api/v1/training/profile

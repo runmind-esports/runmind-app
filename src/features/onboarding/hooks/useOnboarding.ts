@@ -17,6 +17,7 @@ const QUESTION_KEYS = [
   'goal',
   'fitness',
   'running',
+  'trainingContext',
   'raced',
   'days',
   'otherActivities',
@@ -80,6 +81,19 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
     injuriesHistory.details = (answers.injuryDetails as string).trim()
   }
 
+  const trainingContextMap: Record<string, NonNullable<SaveProfileRequest['trainingContext']>> = {
+    solo: 'solo',
+    assessoria: 'assessoria',
+    personalTrainer: 'personal_trainer',
+    club: 'club',
+  }
+  const trainingContext = answers.running === false
+    ? 'none'
+    : trainingContextMap[answers.trainingContext as string] ?? 'none'
+  const assessoriaNome = trainingContext === 'assessoria' && typeof answers.assessoriaNome === 'string'
+    ? answers.assessoriaNome.trim()
+    : ''
+
   return {
     goals: [answers.goal as string],
     fitnessLevel,
@@ -97,6 +111,8 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
     // 'any' keeps the field's backend contract satisfied without biasing it.
     trainingPreference: 'any',
     includeStrengthTraining: answers.strength as boolean,
+    trainingContext,
+    ...(assessoriaNome ? { assessoriaNome } : {}),
   }
 }
 
@@ -196,20 +212,28 @@ export function useOnboarding() {
       return
     }
     setDirection('forward')
-    setCurrentStep((prev) => Math.min(prev + 1, totalQuestions))
+    // trainingContext only applies to people who already run.
+    const skipNext = QUESTION_KEYS[currentStep] === 'trainingContext' && answers.running === false
+    setCurrentStep((prev) => Math.min(prev + (skipNext ? 2 : 1), totalQuestions))
   }, [answers, currentStep, garmin, router, strava, submitProfile, totalQuestions])
 
   const goBack = useCallback(() => {
     if (currentStep === 0) return
     setDirection('backward')
-    setCurrentStep((prev) => prev - 1)
-  }, [currentStep])
+    const skipPrev = QUESTION_KEYS[currentStep - 2] === 'trainingContext' && answers.running === false
+    setCurrentStep((prev) => prev - (skipPrev ? 2 : 1))
+  }, [answers.running, currentStep])
 
   const setAnswer = useCallback((key: string, value: AnswerValue) => {
     setAnswers((prev) => {
       const next = { ...prev, [key]: value }
       if (key === 'running' && value === false) {
         delete next.weeklyKm
+        delete next.trainingContext
+        delete next.assessoriaNome
+      }
+      if (key === 'trainingContext' && value !== 'assessoria') {
+        delete next.assessoriaNome
       }
       if (key === 'injury' && value === false) {
         delete next.injuryDetails

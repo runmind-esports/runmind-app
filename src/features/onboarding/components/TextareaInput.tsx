@@ -6,14 +6,15 @@ interface TextareaInputProps {
   value: string
   onChange: (next: string) => void
   maxLength?: number
+  rows?: number
 }
 
-export function TextareaInput({ label, placeholder, value, onChange, maxLength = 500 }: TextareaInputProps) {
+export function TextareaInput({ label, placeholder, value, onChange, maxLength = 500, rows = 4 }: TextareaInputProps) {
   return (
     <div className="flex flex-col gap-2">
       <label className="text-sm font-semibold text-[var(--ob-text)]">{label}</label>
       <textarea
-        rows={4}
+        rows={rows}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

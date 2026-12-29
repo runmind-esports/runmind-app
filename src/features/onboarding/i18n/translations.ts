@@ -30,12 +30,29 @@ export const translations = {
         question: 'Você já corre regularmente?',
         options: ['Ate 5km', 'Ate 10km', '11 a 20km', '21 a 30km', 'Mais de 30km'],
       },
+      trainingContext: {
+        question: 'Como você treina hoje?',
+        options: [
+          'Sozinho, por conta própria',
+          'Com uma assessoria esportiva',
+          'Com um treinador particular',
+          'Com um grupo ou clube de corrida',
+        ],
+        detailsLabel: 'Qual assessoria? (opcional)',
+        detailsPlaceholder: 'Ex: nome da assessoria e cidade',
+      },
       raced: {
         question: 'Ja participou de alguma prova oficial?',
       },
       teste3km: {
         question: 'Qual foi o seu tempo no teste de 3km?',
-        hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. Precisa ser um teste recente (não vale um resultado de meses atrás) — é esse resultado que gera o seu plano de treino. Sem ele, seu plano fica pendente até você completar o teste.',
+        hint: 'É com esse tempo que o treinador define o seu nível e monta o seu plano. Sem o teste, o plano fica pendente.',
+        steps: [
+          'Percorra 3 km no melhor ritmo que você conseguir hoje.',
+          'Vale correr forte, alternar corrida e caminhada ou caminhar. O importante é completar os 3 km.',
+          'Use um teste recente, feito nos últimos dias, e digite o tempo total.',
+        ],
+        healthNote: 'Se você tem lesão, dor, alguma condição de saúde ou está parado há muito tempo, fale com um médico antes de fazer o teste no seu máximo.',
         skipLabel: 'Ainda não fiz o teste',
       },
       days: {
@@ -60,7 +77,7 @@ export const translations = {
       next: 'Continuar',
       back: 'Voltar',
       submit: 'Finalizar perfil',
-      progress: 'Pergunta {n} de 9',
+      progress: 'Pergunta {n} de {total}',
     },
     states: {
       submitting: 'Salvando seu perfil...',
@@ -113,12 +130,29 @@ export const translations = {
         question: 'Do you already run regularly?',
         options: ['Up to 5km', 'Up to 10km', '11 to 20km', '21 to 30km', '+30km'],
       },
+      trainingContext: {
+        question: 'How do you train today?',
+        options: [
+          'On my own',
+          'With a running coaching group',
+          'With a personal coach',
+          'With a running club or crew',
+        ],
+        detailsLabel: 'Which coaching group? (optional)',
+        detailsPlaceholder: 'E.g. group name and city',
+      },
       raced: {
         question: 'Have you participated in any official race?',
       },
       teste3km: {
         question: 'What was your time on the 3km test?',
-        hint: "Run 3km at your strongest effort and enter the total time. It needs to be a recent test (a result from months ago won't do) — this is what generates your training plan. Without it, your plan stays pending until you complete the test.",
+        hint: 'Your coach uses this time to set your level and build your plan. Without the test, your plan stays pending.',
+        steps: [
+          'Cover 3 km at the best pace you can manage today.',
+          'Running hard, mixing running and walking, or walking all count. What matters is finishing the 3 km.',
+          'Use a recent test, done in the last few days, and enter the total time.',
+        ],
+        healthNote: 'If you have an injury, pain, a health condition or have been inactive for a long time, talk to a doctor before doing the test at full effort.',
         skipLabel: "I haven't done the test yet",
       },
       days: {
@@ -143,7 +177,7 @@ export const translations = {
       next: 'Continue',
       back: 'Back',
       submit: 'Finish profile',
-      progress: 'Question {n} of 9',
+      progress: 'Question {n} of {total}',
     },
     states: {
       submitting: 'Saving your profile...',
