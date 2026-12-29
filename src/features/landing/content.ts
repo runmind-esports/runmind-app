@@ -46,12 +46,12 @@ export const LANDING_PLANS: LandingPlan[] = [
   {
     name: 'Amador',
     description: 'Para evoluir a cada treino. Tudo do Iniciante, e cada corrida concluída ajusta a sua semana seguinte.',
-    limits: '100 RunPoints por dia e suporte por áudio',
+    limits: '100 RunPoints por dia, suporte por áudio em breve',
   },
   {
     name: 'Elite',
     description:
       'Para preparar provas com estratégia. Tudo do Amador, calendário com até 3 provas-alvo, ritmo planejado para cada uma e atendimento com prioridade.',
-    limits: '300 RunPoints por dia e suporte por áudio',
+    limits: '300 RunPoints por dia, suporte por áudio em breve',
   },
 ]

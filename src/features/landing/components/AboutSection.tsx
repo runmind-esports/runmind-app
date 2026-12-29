@@ -5,20 +5,20 @@ const TEAM: { name: string; role: string; instagram: string; bio: string; photo?
     role: 'Cofundador · Estratégia e produto',
     instagram: 'runmarcos',
     photo: '/images/team/marcos.jpg',
-    bio: 'De Olinda para São Paulo, movido pela vida outdoor. Ultramaratonista de montanha, já correu mais de 200 provas entre rua e trilha e soma 10 pódios.',
+    bio: 'De Olinda para o mundo, hoje em São Paulo. Soma 20 ultramaratonas no currículo, 10 delas com troféu.',
   },
   {
     name: 'Douglas',
     role: 'Cofundador · Tecnologia',
     instagram: 'douglas_0.0.0',
-    bio: 'Nordestino, desenvolvedor e capoeirista de Angola. Responsável pela tecnologia por trás da Runmind, do app ao assistente inteligente que acompanha você no dia a dia.',
+    bio: 'Nordestino, desenvolvedor e capoeirista de Angola. É quem constrói a tecnologia da Runmind.',
     photo: '/images/team/douglas.jpg',
   },
   {
     name: 'Joelso Cordeiro',
     role: 'Head coach · CREF 03012-G/SC',
     instagram: 'joelso.to2',
-    bio: 'Treinador de corrida há mais de 10 anos, ex-atleta da seleção brasileira de skyrunning e ultramaratonista de montanha. Transforma corredores comuns em atletas extraordinários.',
+    bio: 'Treinador de corrida e ultramaratonista de montanha. Transforma corredores comuns em atletas extraordinários.',
     photo: '/images/team/joelso.jpg',
   },
 ]

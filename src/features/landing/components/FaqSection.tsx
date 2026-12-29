@@ -29,7 +29,7 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'O que são RunPoints?',
     answer:
-      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. São 20 por dia no Iniciante, 100 no Amador e 300 no Elite. No Amador e no Elite, você também conversa por áudio, que usa o mesmo saldo.',
+      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. São 20 por dia no Iniciante, 100 no Amador e 300 no Elite.',
   },
   {
     question: 'Meus dados ficam seguros?',
