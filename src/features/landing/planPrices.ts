@@ -1,8 +1,11 @@
 import type { PlanPrices } from './content'
 
-// Prices stay hidden until subscriptions open. Nothing imports this file until
-// then, which keeps the values out of the public bundle: import it only where
-// `sale` is passed to PlansSection, and leave it out of the barrel file.
+// Prices and the trial offer stay hidden until subscriptions open. Nothing
+// imports this file until then, which keeps the values out of the public
+// bundle: import it only where `sale` is passed to PlansSection, and leave it
+// out of the barrel file.
+export const SALE_CTA_LABEL = 'Testar 15 dias'
+
 export const PLAN_PRICES: PlanPrices = {
   Iniciante: {
     monthly: { perMonth: 'R$ 19,90', billing: 'Cobrado todo mês' },

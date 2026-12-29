@@ -7,9 +7,11 @@ interface PlansSectionProps {
   onOpenWaitlist: () => void
   // Absent until subscriptions open -- lanes then hide the prices and show a
   // status instead of a button that leads nowhere. Passing it opens all three
-  // plans, so Elite's race features must ship first.
+  // plans, so audio support and Elite's race features must ship first. Never
+  // open it by date.
   sale?: {
     prices: PlanPrices
+    ctaLabel: string
     onSubscribe: (planName: PlanName, period: BillingPeriod) => void
   }
 }
@@ -30,8 +32,7 @@ export function PlansSection({ onOpenWaitlist, sale }: PlansSectionProps) {
         <div>
           <h2 className="mb-3 font-condensed text-[42px] font-bold leading-none lg:text-[68px]">Escolha sua raia</h2>
           <p className="max-w-[640px] font-medium">
-            Todo plano começa com 15 dias grátis. Cancele nesse período e não pague nada. Depois, a assinatura renova
-            sozinha, e avisamos antes da primeira cobrança.
+            As assinaturas abrem em breve, já com suporte por áudio no Amador e no Elite.
           </p>
         </div>
 
@@ -84,7 +85,7 @@ export function PlansSection({ onOpenWaitlist, sale }: PlansSectionProps) {
           </div>
           {sale ? (
             <button type="button" onClick={() => sale.onSubscribe(plan.name, period)} className={LANE_BUTTON}>
-              Testar 15 dias
+              {sale.ctaLabel}
             </button>
           ) : (
             <p className="font-semibold">Abre em breve</p>
@@ -95,7 +96,7 @@ export function PlansSection({ onOpenWaitlist, sale }: PlansSectionProps) {
       <article className={`${LANE} border-navy bg-navy text-white`}>
         <h3 className="font-condensed text-[42px] font-bold leading-none lg:text-[48px]">Primeiro Pelotão</h3>
         <p className="max-w-[520px]">
-          Tem o cupom? Treine com os recursos do Amador, sem cartão e sem assinar nada.
+          Comece de graça com o cupom, sem cartão e sem assinar nada.
         </p>
         <p className="font-condensed text-[46px] font-bold leading-none">30 dias grátis</p>
         <button

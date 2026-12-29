@@ -17,19 +17,14 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
       'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você. E qualquer nível cabe em qualquer plano: ele define quanto acompanhamento você tem, não a intensidade do treino.',
   },
   {
-    question: 'Posso testar antes de pagar?',
+    question: 'Posso começar de graça?',
     answer:
-      'Sim. Todo plano começa com 15 dias grátis. Você assina, experimenta e pode cancelar nesse período sem pagar nada. Quem entra com o cupom do Primeiro Pelotão tem 30 dias grátis, sem cartão e sem assinar nada.',
-  },
-  {
-    question: 'Como funciona o cancelamento?',
-    answer:
-      'Você pode cancelar a qualquer momento. Dentro dos 15 dias grátis, não paga nada. Depois, a assinatura não renova e o acesso continua até o fim do período já pago.',
+      'Sim, no Primeiro Pelotão. Quem entra com o cupom tem 30 dias grátis, sem cartão e sem assinar nada. As assinaturas dos planos Iniciante, Amador e Elite abrem em breve.',
   },
   {
     question: 'O que são RunPoints?',
     answer:
-      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. São 20 por dia no Iniciante, 100 no Amador e 300 no Elite.',
+      'RunPoints são créditos diários de conversa com o treinador no WhatsApp. Cada mensagem consome RunPoints, e o saldo volta inteiro todo dia — não acumula nem expira. São 20 por dia no Iniciante, 100 no Amador e 300 no Elite. O suporte por áudio chega ao Amador e ao Elite na abertura das assinaturas e usa o mesmo saldo.',
   },
   {
     question: 'Meus dados ficam seguros?',
