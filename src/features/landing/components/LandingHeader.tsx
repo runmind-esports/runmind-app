@@ -7,6 +7,7 @@ interface LandingHeaderProps {
   // waitlist-only and there is no "Entrar" button to wire up.
   onOpenLogin?: () => void
   onOpenWaitlist: () => void
+  isFull: boolean
 }
 
 const NAV_LINKS = [
@@ -16,7 +17,7 @@ const NAV_LINKS = [
   { label: 'Quem somos', href: '#about' },
 ]
 
-export function LandingHeader({ onOpenLogin, onOpenWaitlist }: LandingHeaderProps) {
+export function LandingHeader({ onOpenLogin, onOpenWaitlist, isFull }: LandingHeaderProps) {
   return (
     <div className="h-[calc(74px+env(safe-area-inset-top,0px))]">
       <header className="fixed inset-x-0 top-0 z-50 bg-white pt-[env(safe-area-inset-top,0px)]">
@@ -50,7 +51,7 @@ export function LandingHeader({ onOpenLogin, onOpenWaitlist }: LandingHeaderProp
               onClick={onOpenWaitlist}
               className="min-h-[46px] whitespace-nowrap bg-[#00DB4D] px-2.5 text-[15px] font-semibold text-navy hover:bg-[#00C244] sm:px-5 sm:text-[17px]"
             >
-              Inscreva-se
+              {isFull ? 'Lista de espera' : 'Inscreva-se'}
             </button>
           </div>
         </div>

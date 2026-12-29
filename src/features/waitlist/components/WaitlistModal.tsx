@@ -6,36 +6,29 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { X, Loader2, Check } from 'lucide-react'
 import { waitlistSchema, toWaitlistPayload, type WaitlistInput } from '../waitlist.schema'
-import { waitlistApi } from '../waitlistApi'
+import { FirstGroupFullError, waitlistApi } from '../waitlistApi'
 import { useModalDismiss } from '../hooks/useModalDismiss'
+import { fieldClassName, formatWhatsapp } from './formFields'
+import { StandbyForm } from './StandbyForm'
 
 interface WaitlistModalProps {
   isOpen: boolean
   onClose: () => void
+  isFull: boolean
+  // The server refused a sign-up because the last spot was taken.
+  onFull: () => void
 }
 
-function formatWhatsapp(value: string): string {
-  const digits = value.replace(/\D/g, '').slice(0, 11)
-  if (digits.length === 0) return ''
-  if (digits.length <= 2) return `(${digits}`
-  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
-}
-
-function fieldClassName(hasError: boolean): string {
-  return `w-full px-4 py-3 rounded-xl border-[1.5px] text-sm text-[#14162E] placeholder:text-[#A8ADBE] outline-none transition-colors focus:border-[#14162E] ${
-    hasError ? 'border-red-400 focus:border-red-400' : 'border-[rgba(20,22,46,0.09)]'
-  }`
-}
-
-export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
+export function WaitlistModal({ isOpen, onClose, isFull, onFull }: WaitlistModalProps) {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [filledWhileTyping, setFilledWhileTyping] = useState(false)
 
   const {
     register,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<WaitlistInput>({
     resolver: zodResolver(waitlistSchema),
@@ -64,6 +57,7 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
       reset()
       setIsSubmitted(false)
       setSubmitError(null)
+      setFilledWhileTyping(false)
     }, 200)
   }
 
@@ -73,6 +67,11 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
       await waitlistApi.submit(toWaitlistPayload(data))
       setIsSubmitted(true)
     } catch (error) {
+      if (error instanceof FirstGroupFullError) {
+        setFilledWhileTyping(true)
+        onFull()
+        return
+      }
       setSubmitError(error instanceof Error ? error.message : 'Não foi possível enviar sua inscrição. Tente novamente.')
     }
   }
@@ -105,6 +104,15 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
               Recebemos sua inscrição. Em breve entraremos em contato pelo WhatsApp ou e-mail.
             </p>
           </div>
+        ) : isFull ? (
+          <StandbyForm
+            initialValues={{
+              fullName: getValues('fullName'),
+              whatsapp: getValues('whatsapp'),
+              email: getValues('email'),
+            }}
+            filledWhileTyping={filledWhileTyping}
+          />
         ) : (
           <>
             <h2 className="font-display font-bold text-xl text-[#14162E] mb-2">Faça parte do primeiro pelotão!</h2>

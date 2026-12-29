@@ -10,9 +10,10 @@ interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
   onSwitchToWaitlist: () => void
+  isFull: boolean
 }
 
-export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalProps) {
+export function LoginModal({ isOpen, onClose, onSwitchToWaitlist, isFull }: LoginModalProps) {
   const { loginWithStrava, isConnectingStrava, loginWithGarmin, isConnectingGarmin, socialLoginError } = useAuth()
 
   useModalDismiss(isOpen, onClose)
@@ -64,7 +65,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalPr
           onClick={handleSwitchToWaitlist}
           className="w-full mt-5 p-3.5 rounded-xl bg-[rgba(0,219,77,0.1)] border border-[rgba(0,219,77,0.3)] text-sm text-[#14162E] text-left transition-colors hover:bg-[rgba(0,219,77,0.15)]"
         >
-          Ainda não tem cadastro? <span className="font-bold">Faça parte do primeiro pelotão</span>
+          Ainda não tem cadastro? <span className="font-bold">{isFull ? 'Entre na lista de espera' : 'Faça parte do primeiro pelotão'}</span>
         </button>
 
         <p className="text-center mt-5 text-xs text-[#A8ADBE]">

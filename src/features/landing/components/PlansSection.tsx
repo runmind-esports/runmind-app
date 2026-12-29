@@ -5,6 +5,7 @@ import { BILLING_PERIODS, LANDING_PLANS, type BillingPeriod, type PlanName, type
 
 interface PlansSectionProps {
   onOpenWaitlist: () => void
+  isFull: boolean
   // Absent until subscriptions open -- lanes then hide the prices and show a
   // status instead of a button that leads nowhere. Passing it opens all three
   // plans, so audio support and Elite's race features must ship first. Never
@@ -22,7 +23,7 @@ const LANE_TITLE = 'font-condensed text-[52px] font-bold leading-none lg:text-[6
 const LANE_BUTTON =
   'min-h-[54px] justify-self-start bg-navy px-6 text-[19px] font-semibold text-white hover:bg-black lg:w-full'
 
-export function PlansSection({ onOpenWaitlist, sale }: PlansSectionProps) {
+export function PlansSection({ onOpenWaitlist, isFull, sale }: PlansSectionProps) {
   const [period, setPeriod] = useState<BillingPeriod>('monthly')
   const hiddenPriceBilling = BILLING_PERIODS.find(({ value }) => value === period)?.billing
 
@@ -96,15 +97,17 @@ export function PlansSection({ onOpenWaitlist, sale }: PlansSectionProps) {
       <article className={`${LANE} border-navy bg-navy text-white`}>
         <h3 className="font-condensed text-[42px] font-bold leading-none lg:text-[48px]">Primeiro Pelotão</h3>
         <p className="max-w-[520px]">
-          Comece de graça com o cupom, sem cartão e sem assinar nada.
+          {isFull
+            ? 'As 100 vagas foram preenchidas. Deixe seu contato e avisamos quando abrirem novas vagas ou as assinaturas.'
+            : 'Comece de graça com o cupom, sem cartão e sem assinar nada.'}
         </p>
-        <p className="font-condensed text-[46px] font-bold leading-none">30 dias grátis</p>
+        <p className="font-condensed text-[46px] font-bold leading-none">{isFull ? 'Vagas esgotadas' : '30 dias grátis'}</p>
         <button
           type="button"
           onClick={onOpenWaitlist}
           className="min-h-[54px] justify-self-start bg-[#00DB4D] px-6 text-[19px] font-semibold text-navy hover:bg-[#00C244] lg:w-full"
         >
-          Inscreva-se
+          {isFull ? 'Lista de espera' : 'Inscreva-se'}
         </button>
       </article>
     </section>

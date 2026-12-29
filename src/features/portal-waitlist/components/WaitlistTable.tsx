@@ -50,11 +50,15 @@ export function WaitlistTable({ entries, isLoading }: WaitlistTableProps) {
               <td className="px-4 py-3 font-bold text-foreground">{entry.fullName}</td>
               <td className="px-4 py-3 text-foreground-muted">{entry.email}</td>
               <td className="px-4 py-3 text-foreground-muted">{formatWhatsapp(entry.whatsapp)}</td>
-              <td className="px-4 py-3 text-foreground-muted">{entry.instagram}</td>
+              <td className="px-4 py-3 text-foreground-muted">{entry.instagram || '—'}</td>
               <td className="px-4 py-3">
-                <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-bold font-mono bg-accent/10 text-accent">
-                  {entry.inviteCode}
-                </span>
+                {entry.inviteCode ? (
+                  <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-bold font-mono bg-accent/10 text-accent">
+                    {entry.inviteCode}
+                  </span>
+                ) : (
+                  '—'
+                )}
               </td>
               <td className="px-4 py-3 text-foreground-muted">
                 {new Date(entry.createdAt).toLocaleString('pt-BR')}

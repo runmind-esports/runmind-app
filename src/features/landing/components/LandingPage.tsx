@@ -17,7 +17,7 @@ import {
   PlansSection,
   TrainerSection,
 } from '@/features/landing'
-import { LoginModal, WaitlistModal } from '@/features/waitlist'
+import { LoginModal, WaitlistModal, useFirstGroupStatus } from '@/features/waitlist'
 
 interface LandingPageProps {
   // false on the public production domain, where the page is
@@ -29,6 +29,7 @@ interface LandingPageProps {
 export function LandingPage({ showLogin }: LandingPageProps) {
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const { isFull, markFull } = useFirstGroupStatus()
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -47,25 +48,32 @@ export function LandingPage({ showLogin }: LandingPageProps) {
       <LandingHeader
         onOpenLogin={showLogin ? () => setIsLoginOpen(true) : undefined}
         onOpenWaitlist={handleOpenWaitlist}
+        isFull={isFull}
       />
       <main>
-        <HeroSection onOpenWaitlist={handleOpenWaitlist} />
+        <HeroSection onOpenWaitlist={handleOpenWaitlist} isFull={isFull} />
         <TrainerSection />
         <ConversationSection />
         <HowItWorksSection />
-        <PlansSection onOpenWaitlist={handleOpenWaitlist} />
-        <FaqSection />
+        <PlansSection onOpenWaitlist={handleOpenWaitlist} isFull={isFull} />
+        <FaqSection isFull={isFull} />
         <AboutSection />
-        <ClosingSection onOpenWaitlist={handleOpenWaitlist} />
+        <ClosingSection onOpenWaitlist={handleOpenWaitlist} isFull={isFull} />
       </main>
       <LandingFooter />
 
-      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
+      <WaitlistModal
+        isOpen={isWaitlistOpen}
+        onClose={() => setIsWaitlistOpen(false)}
+        isFull={isFull}
+        onFull={markFull}
+      />
       {showLogin && (
         <LoginModal
           isOpen={isLoginOpen}
           onClose={() => setIsLoginOpen(false)}
           onSwitchToWaitlist={handleOpenWaitlist}
+          isFull={isFull}
         />
       )}
     </div>

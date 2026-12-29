@@ -1,5 +1,13 @@
 import Link from 'next/link'
 
+interface FaqSectionProps {
+  isFull: boolean
+}
+
+const FREE_START_QUESTION = 'Posso começar de graça?'
+const FREE_START_ANSWER_WHEN_FULL =
+  'As 100 vagas grátis do Primeiro Pelotão já foram preenchidas. Você pode entrar na lista de espera, e avisamos quando abrirem novas vagas ou as assinaturas dos planos Iniciante, Amador e Elite.'
+
 const FAQS: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'Meu treino é gerado por IA?',
@@ -17,9 +25,9 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
       'Sim. O método parte do seu nível atual, seja nos primeiros quilômetros ou na busca por um recorde na maratona, e evolui com você. E qualquer nível cabe em qualquer plano: ele define quanto acompanhamento você tem, não a intensidade do treino.',
   },
   {
-    question: 'Posso começar de graça?',
+    question: FREE_START_QUESTION,
     answer:
-      'Sim, no Primeiro Pelotão. Quem entra com o cupom tem 30 dias grátis, sem cartão e sem assinar nada. As assinaturas dos planos Iniciante, Amador e Elite abrem em breve.',
+      'Sim, no Primeiro Pelotão. Quem entra com o cupom tem 30 dias grátis, sem cartão e sem assinar nada. São 100 vagas, e as inscrições ficam abertas até completar. As assinaturas dos planos Iniciante, Amador e Elite abrem em breve.',
   },
   {
     question: 'O que são RunPoints?',
@@ -53,7 +61,7 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
   },
 ]
 
-export function FaqSection() {
+export function FaqSection({ isFull }: FaqSectionProps) {
   return (
     <section id="faq" className="flex scroll-mt-[74px] flex-col gap-10 px-5 py-16 lg:flex-row lg:gap-[72px] lg:px-[58px] lg:py-28">
       <h2 className="font-condensed text-[42px] font-bold leading-none lg:w-1/3 lg:text-[68px]">Antes de largar</h2>
@@ -66,7 +74,7 @@ export function FaqSection() {
                 +
               </span>
             </summary>
-            <p className="pb-5 text-[#4A4D63]">{faq.answer}</p>
+            <p className="pb-5 text-[#4A4D63]">{isFull && faq.question === FREE_START_QUESTION ? FREE_START_ANSWER_WHEN_FULL : faq.answer}</p>
           </details>
         ))}
       </div>
