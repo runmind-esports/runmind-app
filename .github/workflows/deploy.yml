@@ -75,3 +75,37 @@ jobs:
           service: ${{ env.SERVICE }}
           region: ${{ env.REGION }}
           image: ${{ env.IMAGE }}:${{ github.sha }}
+
+      # u5 domain association files. They answer 200 only on the public host
+      # (the *.run.app URL always gets 404 by design) and only when the
+      # service has APPLE_TEAM_ID and ANDROID_CERT_SHA256_PROD set; a 404 here
+      # means those runtime variables are missing or malformed.
+      - name: Smoke /.well-known (200 + JSON)
+        env:
+          SMOKE_HOST: runmind.com.br
+        run: |
+          set -eu
+          fail=0
+          for path in /.well-known/apple-app-site-association /.well-known/assetlinks.json; do
+            url="https://$SMOKE_HOST$path"
+            ok=no
+            for attempt in 1 2 3 4 5; do
+              status=$(curl -sS -o body.json -w '%{http_code} %{content_type}' "$url" || echo "000 -")
+              code=${status%% *}
+              type=${status#* }
+              if [ "$code" = "200" ] && echo "$type" | grep -qi 'application/json' \
+                && node -e 'JSON.parse(require("fs").readFileSync("body.json", "utf8"))'; then
+                ok=yes
+                break
+              fi
+              echo "attempt $attempt: $url -> $code ($type)"
+              sleep 10
+            done
+            if [ "$ok" = yes ]; then
+              echo "ok - $url"
+            else
+              echo "::error::$url did not answer 200 with JSON (check APPLE_TEAM_ID / ANDROID_CERT_SHA256_PROD on $SERVICE)"
+              fail=1
+            fi
+          done
+          exit "$fail"
