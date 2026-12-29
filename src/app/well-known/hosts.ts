@@ -12,19 +12,21 @@
 export type AppFlavor = 'prod' | 'dev'
 
 interface FlavorConfig {
-  appleBundleId: string
+  // The iOS prod app ships as `runmind-app` (the App Store Connect record
+  // created first); `com.br.runmind.app` stays listed for local builds.
+  appleBundleIds: string[]
   androidPackageName: string
   fingerprintEnvName: 'ANDROID_CERT_SHA256_PROD' | 'ANDROID_CERT_SHA256_DEV'
 }
 
 const FLAVORS: Record<AppFlavor, FlavorConfig> = {
   prod: {
-    appleBundleId: 'com.br.runmind.app',
+    appleBundleIds: ['runmind-app', 'com.br.runmind.app'],
     androidPackageName: 'com.br.runmind.app',
     fingerprintEnvName: 'ANDROID_CERT_SHA256_PROD',
   },
   dev: {
-    appleBundleId: 'com.br.runmind.app.dev',
+    appleBundleIds: ['com.br.runmind.app.dev'],
     androidPackageName: 'com.br.runmind.app.dev',
     fingerprintEnvName: 'ANDROID_CERT_SHA256_DEV',
   },
@@ -100,7 +102,9 @@ export function buildAasa(): AppleAppSiteAssociation | null {
     applinks: {
       details: [
         {
-          appIDs: FLAVOR_ORDER.map((flavor) => `${teamId}.${FLAVORS[flavor].appleBundleId}`),
+          appIDs: FLAVOR_ORDER.flatMap((flavor) =>
+            FLAVORS[flavor].appleBundleIds.map((bundleId) => `${teamId}.${bundleId}`),
+          ),
           components: CALLBACK_PATHS.map((path) => ({ '/': path })),
         },
       ],

@@ -89,8 +89,9 @@ validate_aasa() {
       try {
         const d = JSON.parse(s).applinks.details
         const ok = Array.isArray(d) && d.length === 1 &&
-          Array.isArray(d[0].appIDs) && d[0].appIDs.length === 1 &&
-          /^[A-Z0-9]{10}\.com\.br\.runmind\.app$/.test(d[0].appIDs[0]) &&
+          Array.isArray(d[0].appIDs) &&
+          ["runmind-app", "com.br.runmind.app", "com.br.runmind.app.dev"].every((b) =>
+            d[0].appIDs.some((id) => new RegExp("^[A-Z0-9]{10}\\." + b.replace(/\./g, "\\.") + "$").test(id))) &&
           JSON.stringify(d[0].components) ===
             JSON.stringify([{ "/": "/auth/strava/callback*" }, { "/": "/auth/garmin/callback*" }])
         process.exit(ok ? 0 : 3)
@@ -105,13 +106,15 @@ validate_assetlinks() {
       try {
         const a = JSON.parse(s)
         const fp = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/
-        const ok = Array.isArray(a) && a.length === 1 &&
-          JSON.stringify(a[0].relation) === JSON.stringify(["delegate_permission/common.handle_all_urls"]) &&
-          a[0].target.namespace === "android_app" &&
-          a[0].target.package_name === "com.br.runmind.app" &&
-          Array.isArray(a[0].target.sha256_cert_fingerprints) &&
-          a[0].target.sha256_cert_fingerprints.length > 0 &&
-          a[0].target.sha256_cert_fingerprints.every((f) => fp.test(f))
+        const valid = (st) =>
+          JSON.stringify(st.relation) === JSON.stringify(["delegate_permission/common.handle_all_urls"]) &&
+          st.target.namespace === "android_app" &&
+          ["com.br.runmind.app", "com.br.runmind.app.dev"].includes(st.target.package_name) &&
+          Array.isArray(st.target.sha256_cert_fingerprints) &&
+          st.target.sha256_cert_fingerprints.length > 0 &&
+          st.target.sha256_cert_fingerprints.every((f) => fp.test(f))
+        const ok = Array.isArray(a) && a.length >= 1 && a.length <= 2 && a.every(valid) &&
+          a.some((st) => st.target.package_name === "com.br.runmind.app")
         process.exit(ok ? 0 : 3)
       } catch (e) { process.exit(1) }
     })'
@@ -137,7 +140,7 @@ AASA_HEADERS="$(get_headers "$AASA_URL" "$HOST_OVERRIDE")"
 AASA_BODY="$(get_body "$AASA_URL" "$HOST_OVERRIDE")"
 AASA_STATUS="$(status_of "$AASA_HEADERS")"
 if [ "$AASA_STATUS" = "200" ] && printf '%s' "$AASA_BODY" | validate_aasa; then
-  pass "1. AASA 200 com JSON valido (um appID de prod, so os dois callbacks)"
+  pass "1. AASA 200 com JSON valido (appIDs runmind-app, com.br.runmind.app e .dev; so os dois callbacks)"
 else
   fail "1. AASA: status $AASA_STATUS, corpo: ${AASA_BODY:0:200}"
 fi
