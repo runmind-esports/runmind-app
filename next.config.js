@@ -7,6 +7,15 @@ const nextConfig = {
     remotePatterns: [],
     unoptimized: true,
   },
+  async rewrites() {
+    // Domain association files for the mobile app (Universal Links and App
+    // Links). The handlers pick the content from the Host header and answer
+    // 404 for unknown hosts; no redirect is ever involved.
+    return [
+      { source: '/.well-known/apple-app-site-association', destination: '/well-known/aasa' },
+      { source: '/.well-known/assetlinks.json', destination: '/well-known/assetlinks' },
+    ]
+  },
   async headers() {
     // These routes render purely client-side from a fresh auth/session
     // check — Next's static-page optimization otherwise tags them
