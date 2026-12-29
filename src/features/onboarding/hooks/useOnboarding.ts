@@ -28,6 +28,10 @@ const QUESTION_KEYS = [
   'teste3km',
 ] as const
 
+// Bump whenever the health notice or checkbox text on the 3km intro changes,
+// so each stored acceptance points at the exact text the person saw.
+export const HEALTH_NOTICE_VERSION = '2026-12-29'
+
 type AnswerValue = string | boolean | number | string[] | null
 type Answers = Record<string, AnswerValue>
 
@@ -114,6 +118,9 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
     includeStrengthTraining: answers.strength as boolean,
     trainingContext,
     ...(assessoriaNome ? { assessoriaNome } : {}),
+    ...(typeof answers.healthNoticeAcceptedAt === 'string'
+      ? { healthNoticeAcceptedAt: answers.healthNoticeAcceptedAt, healthNoticeVersion: HEALTH_NOTICE_VERSION }
+      : {}),
   }
 }
 

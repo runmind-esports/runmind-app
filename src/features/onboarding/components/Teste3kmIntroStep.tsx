@@ -4,6 +4,8 @@ import { getTranslations } from '../i18n/translations'
 import { Test3kmIcon } from '../assets'
 
 interface Teste3kmIntroStepProps {
+  healthAcknowledged: boolean
+  onHealthAcknowledgedChange: (checked: boolean) => void
   onDone: () => void
   onLater: () => void
   isSubmitting: boolean
@@ -11,9 +13,17 @@ interface Teste3kmIntroStepProps {
 
 // Explains the 3km test before asking for its result, so the time input
 // doesn't land as a surprise. "Vou fazer depois" finishes onboarding with
-// no result, the same path as the input screen's skip link.
-export function Teste3kmIntroStep({ onDone, onLater, isSubmitting }: Teste3kmIntroStepProps) {
+// no result, the same path as the input screen's skip link. Both buttons
+// need the health notice checkbox: either way the person will do the test.
+export function Teste3kmIntroStep({
+  healthAcknowledged,
+  onHealthAcknowledgedChange,
+  onDone,
+  onLater,
+  isSubmitting,
+}: Teste3kmIntroStepProps) {
   const t = getTranslations().questions.teste3kmIntro
+  const isDisabled = isSubmitting || !healthAcknowledged
 
   return (
     <div className="rounded-[26px] border border-[var(--ob-border)] bg-[var(--ob-card)] backdrop-blur-md p-6">
@@ -36,20 +46,30 @@ export function Teste3kmIntroStep({ onDone, onLater, isSubmitting }: Teste3kmInt
         {t.healthNote}
       </p>
 
+      <label className="mt-4 flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={healthAcknowledged}
+          onChange={(e) => onHealthAcknowledgedChange(e.target.checked)}
+          className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--ob-green)]"
+        />
+        <span className="text-sm leading-relaxed text-[var(--ob-text)]">{t.healthAck}</span>
+      </label>
+
       <div className="mt-6 flex flex-col gap-3">
         <button
           type="button"
           onClick={onDone}
-          disabled={isSubmitting}
-          className="w-full rounded-full px-6 py-4 font-bold font-display text-sm bg-[var(--ob-green)] text-[var(--ob-bg)] shadow-[0_10px_24px_-8px_var(--ob-green-glow)] hover:-translate-y-0.5 transition-all disabled:opacity-60"
+          disabled={isDisabled}
+          className="w-full rounded-full px-6 py-4 font-bold font-display text-sm bg-[var(--ob-green)] text-[var(--ob-bg)] shadow-[0_10px_24px_-8px_var(--ob-green-glow)] hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
         >
           {t.doneCta}
         </button>
         <button
           type="button"
           onClick={onLater}
-          disabled={isSubmitting}
-          className="w-full rounded-full px-6 py-4 font-bold font-display text-sm border-[1.5px] border-[var(--ob-chip-border)] text-[var(--ob-text)] hover:border-[var(--ob-green)] transition-all disabled:opacity-60"
+          disabled={isDisabled}
+          className="w-full rounded-full px-6 py-4 font-bold font-display text-sm border-[1.5px] border-[var(--ob-chip-border)] text-[var(--ob-text)] hover:border-[var(--ob-green)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {t.laterCta}
         </button>

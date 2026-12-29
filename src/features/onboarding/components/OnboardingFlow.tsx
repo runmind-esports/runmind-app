@@ -149,6 +149,10 @@ export function OnboardingFlow() {
               <WelcomeStep name={userName} onConfirm={confirmName} />
             ) : currentKey === 'teste3kmIntro' ? (
               <Teste3kmIntroStep
+                healthAcknowledged={typeof answers.healthNoticeAcceptedAt === 'string'}
+                onHealthAcknowledgedChange={(checked) =>
+                  setAnswer('healthNoticeAcceptedAt', checked ? new Date().toISOString() : null)
+                }
                 onDone={goNext}
                 onLater={finishWithoutTest}
                 isSubmitting={isSubmitting}

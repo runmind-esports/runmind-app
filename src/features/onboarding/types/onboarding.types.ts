@@ -26,6 +26,11 @@ export interface SaveProfileRequest {
   trainingContext?: 'solo' | 'assessoria' | 'personal_trainer' | 'club' | 'none'
   // Free-text name of the assessoria, only when trainingContext is 'assessoria'.
   assessoriaNome?: string
+  // Record of the health notice on the 3km intro screen: when the person
+  // ticked "Li o aviso e estou ciente..." and which version of the text
+  // they saw. Needs matching backend fields before this ships.
+  healthNoticeAcceptedAt?: string  // ISO 8601
+  healthNoticeVersion?: string
 }
 
 // Response type from GET /api/v1/training/profile and POST /api/v1/training/profile
