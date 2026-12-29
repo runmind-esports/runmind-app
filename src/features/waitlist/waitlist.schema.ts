@@ -51,6 +51,20 @@ export const waitlistSchema = z.object({
 
 export type WaitlistInput = z.infer<typeof waitlistSchema>
 
+// Once the first group is full: no coupon to check, and only the data needed
+// to notify the person (LGPD data minimization), so no Instagram either.
+export const standbySchema = waitlistSchema.pick({
+  fullName: true,
+  whatsapp: true,
+  email: true,
+  consent: true,
+})
+
+export type StandbyInput = z.infer<typeof standbySchema>
+
+export const FIRST_GROUP_SOURCE = 'landing-primeiro-pelotao'
+export const STANDBY_SOURCE = 'landing-lista-de-espera'
+
 export interface WaitlistPayload {
   inviteCode: string
   fullName: string
@@ -58,7 +72,15 @@ export interface WaitlistPayload {
   email: string
   instagram: string
   consentAt: string
-  source: 'landing-primeiro-pelotao'
+  source: typeof FIRST_GROUP_SOURCE
+}
+
+export interface StandbyPayload {
+  fullName: string
+  whatsapp: string
+  email: string
+  consentAt: string
+  source: typeof STANDBY_SOURCE
 }
 
 export function toWaitlistPayload(input: WaitlistInput): WaitlistPayload {
@@ -69,6 +91,16 @@ export function toWaitlistPayload(input: WaitlistInput): WaitlistPayload {
     email: input.email.trim().toLowerCase(),
     instagram: `@${input.instagram.trim().replace(/^@/, '')}`,
     consentAt: new Date().toISOString(),
-    source: 'landing-primeiro-pelotao',
+    source: FIRST_GROUP_SOURCE,
+  }
+}
+
+export function toStandbyPayload(input: StandbyInput): StandbyPayload {
+  return {
+    fullName: input.fullName.trim(),
+    whatsapp: onlyDigits(input.whatsapp),
+    email: input.email.trim().toLowerCase(),
+    consentAt: new Date().toISOString(),
+    source: STANDBY_SOURCE,
   }
 }

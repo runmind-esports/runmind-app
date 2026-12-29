@@ -4,12 +4,13 @@ import { LaunchCountdown, useLaunchCountdown } from '@/features/waitlist'
 
 interface HeroSectionProps {
   onOpenWaitlist: () => void
+  isFull: boolean
 }
 
 const TITLE_LINES = ['Seu parceiro', 'de corrida', 'a qualquer hora']
 const LANE = 'border-t-[5px] border-track-line px-5 lg:pl-[19%] lg:pr-10'
 
-export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
+export function HeroSection({ onOpenWaitlist, isFull }: HeroSectionProps) {
   const { timeLeft, hasLaunched } = useLaunchCountdown()
 
   return (
@@ -40,12 +41,14 @@ export function HeroSection({ onOpenWaitlist }: HeroSectionProps) {
             onClick={onOpenWaitlist}
             className="min-h-[54px] bg-navy px-7 text-[19px] font-semibold text-white hover:bg-black"
           >
-            Inscreva-se
+            {isFull ? 'Entrar na lista de espera' : 'Inscreva-se'}
           </button>
           <p className="font-semibold">
-            {hasLaunched
-              ? '30 dias grátis com o cupom Primeiro Pelotão, sem cartão'
-              : '100 vagas com 30 dias grátis, largada em 4 de janeiro de 2027'}
+            {isFull
+              ? 'As 100 vagas do Primeiro Pelotão foram preenchidas. Deixe seu contato e avisamos quando abrir.'
+              : hasLaunched
+                ? '100 vagas com 30 dias grátis e sem cartão. Inscrições abertas até completar.'
+                : '100 vagas com 30 dias grátis, largada em 4 de janeiro de 2027'}
           </p>
         </div>
         {!hasLaunched && (
