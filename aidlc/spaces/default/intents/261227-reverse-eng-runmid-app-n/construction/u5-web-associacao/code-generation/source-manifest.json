@@ -1,0 +1,13 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-web-associacao",
+  "version": 1,
+  "writes": [
+    { "repo": "runmid-app", "path": "src/app/well-known/hosts.ts" },
+    { "repo": "runmid-app", "path": "src/app/well-known/aasa/route.ts" },
+    { "repo": "runmid-app", "path": "src/app/well-known/assetlinks/route.ts" },
+    { "repo": "runmid-app", "path": "next.config.js" },
+    { "repo": "runmid-app", "path": ".env.example" },
+    { "repo": "runmid-app", "path": "scripts/uat-well-known.sh" }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "stage": "code-generation",
+  "unit": "u8-chat",
+  "upstream_ids": [
+    "AC4.1.2", "AC4.1.3", "AC4.1.4", "AC4.1.5", "AC4.1.6", "AC4.1.7", "AC4.1.8",
+    "FR4.2", "FR4.3", "FR4.4", "FR4.5", "FR4.6", "FR4.7", "FR4.8",
+    "NFR2.7", "NFR2.8", "NFR2.9", "NFR2.10", "NFR2.11", "NFR2.12", "NFR2.13",
+    "NFR4.5", "NFR4.6", "NFR4.7", "NFR4.8",
+    "NFR8.2", "NFR6.2", "NFR10.2", "NFR5.4", "NFR5.5",
+    "NFR9.2", "NFR9.3", "NFR9.4", "NFR9.5", "NFR9.6", "NFR9.7"
+  ],
+  "coverage": [
+    {"id": "AC4.1.2", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/drawer/conversation_drawer_section.dart + presentation/conversation_list_controller.dart; test/integration/u8_chat_test.dart (abrir o menu e tocar numa conversa), test/features/chat/presentation/conversation_drawer_test.dart"},
+    {"id": "FR4.2", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/data/conversations_repository_impl.dart; test/features/chat/data/conversations_repository_test.dart"},
+    {"id": "AC4.1.3", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/chat_controller.dart (PendingMessage, MessageStatus.notSent, retry); test/features/chat/presentation/chat_controller_test.dart, test/integration/u8_chat_test.dart (503 e Tentar de novo)"},
+    {"id": "FR4.3", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/usecases/send_message.dart + data/chat_api.dart (send, /conversations/{id}/message); test/features/chat/data/chat_api_test.dart"},
+    {"id": "AC4.1.4", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/blocks/block_parser.dart + presentation/widgets/blocks/block_renderer.dart; test/features/chat/domain/block_parser_test.dart, test/features/chat/presentation/blocks_test.dart"},
+    {"id": "FR4.4", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/blocks/block.dart (19 tipos + UnknownBlock); test/features/chat/domain/block_parser_test.dart"},
+    {"id": "AC4.1.5", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/limit_card.dart (C8 -> AppRoute.plans); test/integration/u8_chat_test.dart (429 -> Planos), test/features/chat/presentation/chat_screen_test.dart"},
+    {"id": "FR4.7", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/chat_controller.dart (MessageStatus.limited, limitReached); test/features/chat/presentation/chat_controller_test.dart"},
+    {"id": "AC4.1.6", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/projects_controller.dart + drawer/project_form_sheet.dart + drawer/move_to_project_sheet.dart; test/integration/u8_chat_test.dart (criar, mover, excluir projeto)"},
+    {"id": "FR4.5", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/data/projects_repository_impl.dart; test/features/chat/data/projects_repository_test.dart, test/features/chat/presentation/projects_controller_test.dart"},
+    {"id": "AC4.1.7", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/composer.dart + data/chat_api.dart (sendWithAttachments); test/integration/u8_chat_test.dart (PNG por /message/attachments)"},
+    {"id": "FR4.6", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/data/attachment_picker_impl.dart (só galeria, Ponto 1) + domain/attachment_validator.dart; test/features/chat/domain/attachment_validator_test.dart"},
+    {"id": "AC4.1.8", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/integration_alert.dart + presentation/integration_alert_controller.dart; test/features/chat/presentation/integration_alert_controller_test.dart, chat_screen_test.dart"},
+    {"id": "FR4.8", "status": "OK", "target": "runmind-app-flutter/lib/core/storage/preferences.dart (runmind_integration_alert_dismissed); test/core/storage/preferences_integration_alert_test.dart"},
+    {"id": "NFR2.7", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/blocks/text_blocks.dart (só **negrito**/*itálico*) + restricted_fallback.dart; test/features/chat/chat_static_guards_test.dart, test/features/chat/presentation/blocks_test.dart"},
+    {"id": "NFR2.8", "status": "OK", "target": "runmind-app-flutter/lib/core/links/safe_url.dart (youtubeVideo, youtubeThumbnail) + widgets/blocks/media_blocks.dart; test/core/links/safe_url_youtube_test.dart"},
+    {"id": "NFR2.9", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/attachment_validator.dart (12 primeiros bytes); test/features/chat/domain/attachment_validator_test.dart"},
+    {"id": "NFR2.10", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/chat_message.dart (toString sem texto) + core/observability/error_reporter.dart; test/features/chat/presentation/chat_controller_test.dart (texto-marcador-123), test/integration/u8_chat_test.dart"},
+    {"id": "NFR2.11", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/conversation_list_controller.dart e chat_controller.dart (só memória, limpos no SessionEnded); test/features/chat/presentation/conversation_list_controller_test.dart"},
+    {"id": "NFR2.12", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/input_validators.dart + domain/project.dart (39 ícones); test/features/chat/domain/input_validators_test.dart"},
+    {"id": "NFR2.13", "status": "OK", "target": "runmind-app-flutter/lib/core/storage/preferences.dart (dispensa por sub); test/core/storage/preferences_integration_alert_test.dart"},
+    {"id": "NFR4.5", "status": "OK", "target": "runmind-app-flutter/lib/core/network/api_client.dart (put, patch, postMultipart com build na repetição); test/core/network/api_client_methods_test.dart"},
+    {"id": "NFR4.6", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/chat_controller.dart (um envio por vez); test/features/chat/presentation/chat_controller_test.dart (toque duplo)"},
+    {"id": "NFR4.7", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/conversation_list_controller.dart (ações só depois do Ok); test/features/chat/presentation/conversation_list_controller_test.dart"},
+    {"id": "NFR4.8", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/data/chat_api.dart (sendTimeout 120 s, demais 30 s); test/features/chat/data/chat_api_test.dart"},
+    {"id": "NFR8.2", "status": "OK", "target": "runmind-app-flutter/lib/core/observability/error_reporter.dart (failure.path, failure.block_type); test/core/observability/error_reporter_chat_test.dart"},
+    {"id": "NFR6.2", "status": "OK", "target": "runmind-app-flutter/lib/core/l10n/arb/app_en.arb; test/features/chat/presentation/chat_l10n_test.dart"},
+    {"id": "NFR10.2", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/user_bubble.dart; test/features/chat/presentation/chat_a11y_test.dart"},
+    {"id": "NFR5.4", "status": "OK", "target": "runmind-app-flutter/test/features/chat (lógica com teste antes; 264 testes no comando da U8, todos verdes)"},
+    {"id": "NFR5.5", "status": "OK", "target": "runmind-app-flutter/scripts/check_coverage.sh 60 na suíte inteira: 92,89% das linhas"},
+    {"id": "NFR9.2", "status": "Deferred", "target": "Medição só em aparelho (Ponto 2 aprovado): runmind-app-flutter/integration_test/conversation_list_scroll_perf_test.dart escrito; roda na rodada única em aparelho antes das lojas"},
+    {"id": "NFR9.3", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/drawer/conversation_drawer_section.dart (itemExtent, addAutomaticKeepAlives: false); test/features/chat/presentation/conversation_drawer_test.dart (500 itens)"},
+    {"id": "NFR9.4", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/conversation_list_controller.dart (páginas de 30, pedido em length - 5); test/features/chat/presentation/conversation_list_controller_test.dart"},
+    {"id": "NFR9.5", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/message_list.dart (ListView.builder reverse) + blocks/media_blocks.dart (cacheWidth) + blocks/chart_block.dart (RepaintBoundary, sem animação); test/features/chat/presentation/blocks_test.dart"},
+    {"id": "NFR9.6", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/presentation/widgets/blocks/table_block.dart (até 320 dp, rolagem própria); test/features/chat/presentation/blocks_test.dart (tabela de 200 linhas)"},
+    {"id": "NFR9.7", "status": "OK", "target": "runmind-app-flutter/lib/features/chat/domain/attachment_validator.dart (20 MB, 32 MB, 5 imagens); test/features/chat/domain/attachment_validator_test.dart"}
+  ],
+  "reverse": [
+    {"id": "u8-chat camadas", "status": "N/A", "target": "Reorganização de lib/features/chat em data/domain/presentation pedida pela regra de camadas do project.md, não por um requisito"}
+  ]
+}

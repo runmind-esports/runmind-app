@@ -3,7 +3,7 @@
 ## Summary
 
 - Builds: validação de compras da App Store e do Google Play no `runmid-api`, com `/verify`, notificações das lojas e posse única da assinatura
-- Touches: `internal/storepurchase/` (novo), `internal/subscription/` (fontes e status novos), router, `InitSchema`, `go.mod`, `Makefile`
+- Touches: `internal/storepurchase/` (novo, em `domain/`, `ports/`, `usecases/` e `adapters/`), `internal/subscription/` (fontes e status novos), router, `InitSchema`, `go.mod`, `Makefile`
 - Tests: cerca de 45 testes Go, de unidade e de handler, mais 6 de integração com Postgres (5 de concorrência da posse e 1 de idempotência)
 
 Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é do mantenedor, antes da janela de rollout.
@@ -69,8 +69,8 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
 
 ## Passos
 
-- [ ] **Passo 1 — Verificar o executor.** `go test ./internal/subscription/...` passa no estado atual, e o comando fica registrado.
-- [ ] **Passo 2 — Migração** (`InitSchema`). Cria e altera:
+- [x] **Passo 1 — Verificar o executor.** `go test ./internal/subscription/...` passa no estado atual, e o comando fica registrado.
+- [x] **Passo 2 — Migração** (`InitSchema`). Cria e altera:
   - a tabela `store_transactions` (`id`, `user_id`, `platform`, `store_transaction_id`, `original_transaction_id`, `ownership_key`, `product_id`, `status`, `expires_at`, `created_at`, `updated_at`);
   - em `store_transactions`, o índice único `(platform, store_transaction_id)` (BR1.3) e o índice `(platform, ownership_key)` (BR3.1);
   - a tabela `store_notifications` (`id`, `platform`, `notification_id` único, `received_at`, `result`) (BR5.2);
@@ -78,17 +78,17 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
   - em `subscriptions.status`, o valor `revoked` (contrato 2).
 
   Os nomes saem de `entities.md`. A migração só cresce o esquema (NFR7.2).
-- [ ] **Passo 3 — Catálogo.** `StoreProductCatalog` como configuração: `pro_monthly`, `pro_semestral` e `pro_yearly` dão o tier `pro`. Qualquer outro produto responde 422 `PRODUCT_UNKNOWN` (BR1.2). Teste RED antes.
-- [ ] **Passo 4 — RED: conferência da App Store** (`appstore_verifier_test.go`). Casos:
+- [x] **Passo 3 — Catálogo.** `StoreProductCatalog` como configuração: `pro_monthly`, `pro_semestral` e `pro_yearly` dão o tier `pro`. Qualquer outro produto responde 422 `PRODUCT_UNKNOWN` (BR1.2). Teste RED antes.
+- [x] **Passo 4 — RED: conferência da App Store** (`internal/storepurchase/adapters/appstore_verifier_test.go`). Casos:
   - JWS com cadeia até a Apple Root CA G3 (certificados de teste);
   - `bundleId` e produto;
   - loja fora do ar ou 10 s sem resposta: 503 `STORE_UNAVAILABLE`;
   - mapeamento para `active`, `expired`, `revoked` e `pending`.
 
   Origem: BR2.1, BR2.4, BR2.5, NFR2.2.
-- [ ] **Passo 5 — GREEN: `appstore_verifier.go`**, cliente da App Store Server API com JWT ES256 a partir dos segredos (só os nomes).
-- [ ] **Passo 6 — RED e GREEN: conferência do Play** (`play_verifier.go` e testes). Usa `purchases.subscriptionsv2.get`, faz o `acknowledge` antes de responder e trata o `linkedPurchaseToken`. Origem: BR2.2, BR2.3.
-- [ ] **Passo 7 — RED: posse única** (`ownership_test.go`, integração com Postgres). Os 5 testes:
+- [x] **Passo 5 — GREEN: `internal/storepurchase/adapters/appstore_verifier.go`**, cliente da App Store Server API com JWT ES256 a partir dos segredos (só os nomes).
+- [x] **Passo 6 — RED e GREEN: conferência do Play** (`internal/storepurchase/adapters/play_verifier.go` e testes). Usa `purchases.subscriptionsv2.get`, faz o `acknowledge` antes de responder e trata o `linkedPurchaseToken`. Origem: BR2.2, BR2.3.
+- [x] **Passo 7 — RED: posse única** (`internal/storepurchase/adapters/ownership_test.go`, integração com Postgres). Os 5 testes:
   1. duas contas com o mesmo `purchaseToken` e `orderId` diferentes;
   2. o caso equivalente no iOS (`original_transaction_id`);
   3. `/verify` concorrendo com um webhook;
@@ -96,17 +96,17 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
   5. a posse liberada quando a assinatura vence, é revogada ou a conta é excluída.
 
   Origem: BR3.1–BR3.3, NFR2.4 e o Major de nfr-requirements.
-- [ ] **Passo 8 — GREEN: posse.** A transação começa com `pg_advisory_xact_lock(hashtextextended('store_owner:'||platform||':'||ownership_key,0))`. Com duas chaves, elas são travadas em ordem alfabética. Depois lê o dono e grava. Se a posse for de outra conta, responde 422 `PURCHASE_OWNED_BY_OTHER_ACCOUNT`.
-- [ ] **Passo 9 — RED e GREEN: atualização da `Subscription`.** Fonte da loja, `CustomerID` vazio nas linhas da loja e sem rebaixar uma assinatura de outra fonte. No desempate do tier, `revoked` e `billing_issue` não contam como pagos. Restaurar sem nada válido responde 200. Origem: BR4.1–BR4.3.
-- [ ] **Passo 10 — Handler `/verify`**, com 400, 401, 422 e 503, corpo limitado e idempotência por `transactionId` (BR1.1, BR1.3). Testes de handler.
-- [ ] **Passo 11 — RED e GREEN: notificações da App Store V2.** JWS autêntico, uma vez só por `notificationUUID`, consulta à loja antes de mudar o tier, notificação sem dono registrada e ignorada, e 5xx em falha no meio. Origem: BR5.1–BR5.5.
-- [ ] **Passo 12 — RED e GREEN: Play RTDN via Pub/Sub push.** O token OIDC é conferido pelo `aud` e pela conta de push, sem processar duas vezes o mesmo `messageId`. O teste usa um token OIDC falso. Origem: BR5.1, NFR2.5, NFR2.6.
-- [ ] **Passo 13 — Logs e métricas.** Os logs nunca levam `purchaseToken` nem o payload assinado (BR6.2), o que um teste confere. Os campos seguem o `observability-design`.
-- [ ] **Passo 14 — Configuração.**
+- [x] **Passo 8 — GREEN: posse.** A transação começa com `pg_advisory_xact_lock(hashtextextended('store_owner:'||platform||':'||ownership_key,0))`. Com duas chaves, elas são travadas em ordem alfabética. Depois lê o dono e grava. Se a posse for de outra conta, responde 422 `PURCHASE_OWNED_BY_OTHER_ACCOUNT`.
+- [x] **Passo 9 — RED e GREEN: atualização da `Subscription`.** Fonte da loja, `CustomerID` vazio nas linhas da loja e sem rebaixar uma assinatura de outra fonte. No desempate do tier, `revoked` e `billing_issue` não contam como pagos. Restaurar sem nada válido responde 200. Origem: BR4.1–BR4.3.
+- [x] **Passo 10 — Handler `/verify`**, com 400, 401, 422 e 503, corpo limitado e idempotência por `transactionId` (BR1.1, BR1.3). Testes de handler.
+- [x] **Passo 11 — RED e GREEN: notificações da App Store V2.** JWS autêntico, uma vez só por `notificationUUID`, consulta à loja antes de mudar o tier, notificação sem dono registrada e ignorada, e 5xx em falha no meio. Origem: BR5.1–BR5.5.
+- [x] **Passo 12 — RED e GREEN: Play RTDN via Pub/Sub push.** O token OIDC é conferido pelo `aud` e pela conta de push, sem processar duas vezes o mesmo `messageId`. O teste usa um token OIDC falso. Origem: BR5.1, NFR2.5, NFR2.6.
+- [x] **Passo 13 — Logs e métricas.** Os logs nunca levam `purchaseToken` nem o payload assinado (BR6.2), o que um teste confere. Os campos seguem o `observability-design`.
+- [x] **Passo 14 — Configuração.**
   - O `Makefile` (`deploy-with-secrets`) ganha os 5 segredos novos, só pelos nomes, para que um deploy manual não os apague (Major do Infra Design).
   - As variáveis de ambiente da loja ficam documentadas.
   - O router ganha as rotas.
-- [ ] **Passo 15 — Documentação e rastreio.** `code-summary.md`, `source-manifest.json`, `traceability.json` e a lista do que precisa ser configurado nos consoles e no GCP: tópico `play-rtdn`, assinatura push com OIDC e URLs de notificação V2.
+- [x] **Passo 15 — Documentação e rastreio.** `code-summary.md`, `source-manifest.json`, `traceability.json` e a lista do que precisa ser configurado nos consoles e no GCP: tópico `play-rtdn`, assinatura push com OIDC e URLs de notificação V2.
 
 ## Assumptions
 

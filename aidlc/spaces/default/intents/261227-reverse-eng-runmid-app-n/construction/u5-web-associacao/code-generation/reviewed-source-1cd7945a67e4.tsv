@@ -1,0 +1,7 @@
+manifest	af556b9fea36e5e10a20b2d24e46f40848a2c758591a4f9580f93e85c2ddc897	-
+runmid-app	.env.example	100644	cb40b78af131bcadfe04a1d5e591b81c1c74d1cb17a68a3268ec0d681ac68351
+runmid-app	next.config.js	100644	53dde4cc4928e65829cad6ec9e29b946b15022eb506f7b37fff9d03a5da2a00e
+runmid-app	scripts/uat-well-known.sh	100644	4fb71925da68034820abc27f393c239573c13df0398aaf8f37df155e774162ec
+runmid-app	src/app/well-known/aasa/route.ts	100644	71a675bfcaf66dc674a7db744d8f9fe0964e0db57745a33f979eeb605fedbfb2
+runmid-app	src/app/well-known/assetlinks/route.ts	100644	8c965d2b26f69b660f9335efc515855b70ff8282b403e3e321434fa8cdeab7c8
+runmid-app	src/app/well-known/hosts.ts	100644	9f7d0b566c9f332739723f19ffa79585a9edc3e25a7f23645244ceba5abf29a2

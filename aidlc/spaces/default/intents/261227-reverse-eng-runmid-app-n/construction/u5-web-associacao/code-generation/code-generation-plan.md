@@ -69,24 +69,24 @@ Repositório: `runmid-app` (este), em `main`, sem push. Um push em `main` faz de
 
 ## Passos
 
-- [ ] **Passo 1 — Verificar a base.** `npm run lint` e `npm run build` passam antes de qualquer mudança.
-- [ ] **Passo 2 — Mapa de hosts** (`src/app/well-known/hosts.ts`):
+- [x] **Passo 1 — Verificar a base.** `npm run lint` e `npm run build` passam antes de qualquer mudança.
+- [x] **Passo 2 — Mapa de hosts** (`src/app/well-known/hosts.ts`):
   - `runmind.com.br` e `www.runmind.com.br` apontam para prod;
   - `staging.runmind.com.br` só entra com `WELL_KNOWN_STAGING=1`;
   - qualquer outro host, inclusive `*.run.app`, não tem mapa.
 
   Só o cabeçalho `Host` conta; `X-Forwarded-Host` é ignorado. Origem: NFR2.1, NFR2.3, R-01 de infra.
-- [ ] **Passo 3 — Route Handler do AASA** (`src/app/well-known/aasa/route.ts`):
+- [x] **Passo 3 — Route Handler do AASA** (`src/app/well-known/aasa/route.ts`):
   - exporta `GET` e `HEAD`, com `dynamic = 'force-dynamic'` e `Content-Type: application/json`;
   - responde 200 com `Cache-Control: max-age=3600`, ou 404 com `no-store`;
   - o JSON (`applinks.details[].appIDs = ["<TEAM_ID>.<bundle>"]` e `components`) reivindica só os dois caminhos de callback;
   - o Team ID vem de `APPLE_TEAM_ID`.
 
   Origem: NFR2.2.
-- [ ] **Passo 4 — Route Handler do `assetlinks.json`** (`src/app/well-known/assetlinks/route.ts`). Usa `delegate_permission/common.handle_all_urls`, o `package_name` de cada sabor e `sha256_cert_fingerprints` vindo de `ANDROID_CERT_SHA256_PROD` e `ANDROID_CERT_SHA256_STAGING`.
-- [ ] **Passo 5 — `rewrites()`** em `next.config.js`, de `/.well-known/apple-app-site-association` e `/.well-known/assetlinks.json` para os Route Handlers, sem mexer no `headers()` atual.
-- [ ] **Passo 6 — Variáveis.** O `.env.example` ganha `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256_PROD`, `ANDROID_CERT_SHA256_STAGING` e `WELL_KNOWN_STAGING`, só os nomes. A nota de deploy diz que elas entram no Cloud Run, pelos dois caminhos de deploy.
-- [ ] **Passo 7 — Roteiro de UAT** (`scripts/uat-well-known.sh`). O `curl` confere:
+- [x] **Passo 4 — Route Handler do `assetlinks.json`** (`src/app/well-known/assetlinks/route.ts`). Usa `delegate_permission/common.handle_all_urls`, o `package_name` de cada sabor e `sha256_cert_fingerprints` vindo de `ANDROID_CERT_SHA256_PROD` e `ANDROID_CERT_SHA256_STAGING`.
+- [x] **Passo 5 — `rewrites()`** em `next.config.js`, de `/.well-known/apple-app-site-association` e `/.well-known/assetlinks.json` para os Route Handlers, sem mexer no `headers()` atual.
+- [x] **Passo 6 — Variáveis.** O `.env.example` ganha `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256_PROD`, `ANDROID_CERT_SHA256_STAGING` e `WELL_KNOWN_STAGING`, só os nomes. A nota de deploy diz que elas entram no Cloud Run, pelos dois caminhos de deploy.
+- [x] **Passo 7 — Roteiro de UAT** (`scripts/uat-well-known.sh`). O `curl` confere:
   - 200 e JSON válido nos dois arquivos;
   - HEAD;
   - `Host` trocado devolve 404;
@@ -97,8 +97,8 @@ Repositório: `runmid-app` (este), em `main`, sem push. Um push em `main` faz de
   - o `assetlinks` pelo Digital Asset Links API.
 
   Roda à mão depois do deploy.
-- [ ] **Passo 8 — Verificação.** `npm run lint` e `npm run build` passam, e o resultado do UAT local (`npm run start` com `Host` trocado) fica registrado.
-- [ ] **Passo 9 — Documentação e rastreio.** `code-summary.md`, `source-manifest.json` e `traceability.json`.
+- [x] **Passo 8 — Verificação.** `npm run lint` e `npm run build` passam, e o resultado do UAT local (`npm run start` com `Host` trocado) fica registrado.
+- [x] **Passo 9 — Documentação e rastreio.** `code-summary.md`, `source-manifest.json` e `traceability.json`.
 
 ## Assumptions
 

@@ -7,6 +7,10 @@
 
 ## Comandos desta unidade (rodam a partir da raiz do `runmid-app`)
 
+0. Linha de base do executor (Passo 2, conferida em 27/dez/2026 antes de qualquer mudança: todos os pacotes `ok`):
+
+   `go -C ../runmid-api test ./internal/user/... ./internal/shared/... -count=1`
+
 1. Unidade e handler:
 
    `cd ../runmid-api && go test ./internal/appleauth/... ./internal/user/... -count=1`

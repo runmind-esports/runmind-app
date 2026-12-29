@@ -1,0 +1,41 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-integracoes",
+  "upstream_ids": [
+    "AC8.1.1", "AC8.1.2", "AC8.1.3", "AC8.1.4", "AC8.1.5", "AC8.1.6",
+    "NFR9.1", "NFR9.2", "NFR9.3",
+    "NFR4.1", "NFR4.2", "NFR4.3", "NFR4.4", "NFR4.5", "NFR4.6",
+    "NFR2.1", "NFR2.2", "NFR2.4", "NFR2.5", "NFR2.6", "NFR2.3", "NFR2.7",
+    "NFR3.1", "NFR8.1", "NFR7.1"
+  ],
+  "coverage": [
+    {"id": "AC8.1.1", "status": "OK", "target": "lib/features/integrations/presentation/integration_controller.dart; integrations_tab.dart; test/integration/u6_integrations_test.dart (conectar Strava, desconectar com confirmação)"},
+    {"id": "AC8.1.2", "status": "N/A", "target": "Saúde/Health Connect fora da v1 (ADR-007); nenhuma tela ou pacote de Saúde"},
+    {"id": "AC8.1.3", "status": "N/A", "target": "HealthKit fora da v1 (ADR-007); a retirada do entitlement é da U14"},
+    {"id": "AC8.1.4", "status": "OK", "target": "lib/features/integrations/domain/usecases/connect_integration.dart (Garmin PKCE S256); connect_return_handler.dart; teste de integração Garmin com o app fechado"},
+    {"id": "AC8.1.5", "status": "OK", "target": "IntegrationController.retry; IntegrationCard botão integration_retry_<p>; testes de controller, widget e integração"},
+    {"id": "AC8.1.6", "status": "N/A", "target": "arquivos de associação de domínio são da U5 (web)"},
+    {"id": "NFR9.1", "status": "OK", "target": "IntegrationsTab mostra LoadingSkeleton no primeiro quadro (integrations_tab_test); meta de 2 s em 4G fica para a rodada em aparelho"},
+    {"id": "NFR9.2", "status": "OK", "target": "SessionIntegrationStatus: uma busca por provedor, chamadas simultâneas compartilham a resposta (session_integration_status_test)"},
+    {"id": "NFR9.3", "status": "OK", "target": "IntegrationController muda para busy antes do primeiro await; dois toques = uma ação (controller e widget tests)"},
+    {"id": "NFR4.1", "status": "OK", "target": "ConnectIntegration termina por retorno, cancelamento ou 5 min; DisconnectIntegration sem repetição; prazo de 30 s do ApiClient"},
+    {"id": "NFR4.2", "status": "OK", "target": "IntegrationController._confirm: só muda com o status do servidor; senão failed(statusMismatch)"},
+    {"id": "NFR4.3", "status": "OK", "target": "integrationControllerProvider é família por ProviderKind; teste Strava failed e Garmin busy ao mesmo tempo"},
+    {"id": "NFR4.4", "status": "OK", "target": "SecureStore.pendingFlowKeyFor e ProviderReturns com um slot por provedor, migração da chave antiga (secure_store_pending_flows_test, provider_returns_per_provider_test)"},
+    {"id": "NFR4.5", "status": "OK", "target": "ProviderReturns.orphanReturnsFor(FlowPurpose.connect) + ConnectReturnHandler ligado no AppShell (connect_return_handler_test; integração Garmin com o app fechado)"},
+    {"id": "NFR4.6", "status": "OK", "target": "a conexão não depende da U5 no ar: callbacks https e troca no runmid-api; falha vira failed com Tentar de novo"},
+    {"id": "NFR2.1", "status": "OK", "target": "state novo por conexão via OAuthSecrets da U2; comparação em tempo constante em ProviderReturns._handleHttps"},
+    {"id": "NFR2.2", "status": "OK", "target": "PKCE S256 no Garmin; órfãos entregues só ao propósito certo; login ouve só FlowPurpose.login (login_controller_test)"},
+    {"id": "NFR2.3", "status": "OK", "target": "navegador do sistema por ProviderReturns.openExternal/BrowserLauncher, nunca WebView (connect_integration_test)"},
+    {"id": "NFR2.4", "status": "OK", "target": "IntegrationStatusDto só com connected; nenhum client_secret no app (make secrets)"},
+    {"id": "NFR2.5", "status": "OK", "target": "SessionIntegrationStatus em memória, limpo em SessionEnded; ConnectReturnHandler cancela fluxos connect ao fim da sessão"},
+    {"id": "NFR2.6", "status": "OK", "target": "ErrorReporter.integrationFailed só com tags fixas; code/state/verifier nunca nos eventos nem no log (error_reporter_integrations_test, integrations_api_test)"},
+    {"id": "NFR2.7", "status": "OK", "target": "IntegrationCard chama onDisconnect só no confirmar do ConfirmDialog (integration_card_test, integrations_tab_test, integração)"},
+    {"id": "NFR3.1", "status": "OK", "target": "IntegrationsTab só com Strava e Garmin; teste sem cartão de Saúde/Health"},
+    {"id": "NFR8.1", "status": "OK", "target": "integration_failed com failure.provider, failure.action e failure.class na allowlist do ErrorReporter"},
+    {"id": "NFR7.1", "status": "OK", "target": "nenhum dado pessoal ou da conexão sai do aparelho além das tags fixas (ErrorReporter.beforeSend; error_reporter_integrations_test)"}
+  ],
+  "reverse": [
+    {"id": "ApiClient.delete", "status": "N/A", "target": "método técnico necessário para o DELETE do disconnect (functional-spec 'Endpoints usados'); sem elemento de dados novo"}
+  ]
+}

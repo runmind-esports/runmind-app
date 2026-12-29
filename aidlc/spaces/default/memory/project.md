@@ -39,6 +39,12 @@
 
 <!-- Project-specific specialisation. -->
 
+- ALWAYS organizar módulos novos do backend `runmid-api` em clean architecture, como os existentes: `internal/<modulo>/{domain,ports,usecases,adapters}` (domínio e erros; interfaces de repositório e de clientes externos; casos de uso testados com fakes das portas; handlers HTTP, repositórios Postgres e clientes externos). Nunca criar pacote plano. (learned 2026-12-28) <!-- cid:261227-reverse-eng-runmid-app-n:code-generation:2145cfe0673d75a7c96eef2f5d8b9809ceef739c590f3ccf9f5e973b633d84d9 -->
+
+- ALWAYS construir as features novas do app Flutter (`runmind-app-flutter`) em camadas: `data/` (API e implementação do repository), `domain/` (models, interface do repository e usecases) e `presentation/` (controller Riverpod e screens). As features que já existem (`chat/`, `login/`, `force_update/`) só mudam de estrutura quando forem tocadas por esse motivo. (learned 2026-12-28) <!-- cid:261227-reverse-eng-runmid-app-n:code-generation:8ebd780e9d572ea83d59da771a7f4f5d9d64c16608f7518d7108bc6357fe180c -->
+
+- ALWAYS manter TODAS as features do app Flutter em camadas `data/` / `domain/` / `presentation/` (com interface de repository e usecases), inclusive as que já existem: `login/` é reorganizada na u2 e `chat/` na u8; só `force_update/` (uma tela e um launcher, sem dados) fica plana. Isso substitui a exceção anterior que deixava as features existentes como estavam. (learned 2026-12-28) <!-- cid:261227-reverse-eng-runmid-app-n:code-generation:c04345b9ae8b53155c7c4b4edb8f2a059ac36c54162cf820a1407973298ed5c7 -->
+
 ## Tech Stack
 
 <!-- Technology choices locked for this project. -->
@@ -60,7 +66,7 @@
 
 - NEVER fazer deploy de backend (`runmid-api`, `cara-cracha`, `chat-agent`, `backoffice`) durante a janela de rollout escalonado do app nas lojas (Internal → 20% → 100%); nessa janela o único mecanismo permitido é a atualização forçada do app (HTTP 426). (Q8, resposta A; origem C-O2 do constraint-register e REL-06 do `ROADMAP.md` do Flutter) (affirmed 2026-12-27)
 
-- NEVER mudar o backend para o app Flutter além das duas exceções combinadas: o endpoint de Sign in with Apple e a validação de compras nativas no `runmid-api`. (Q8, resposta A; origem C-T1 do constraint-register) (affirmed 2026-12-27)
+- NEVER mudar o backend para o app Flutter além das três exceções combinadas: o endpoint de Sign in with Apple, a validação de compras nativas e a revogação do token da Apple na exclusão de conta que já existe (`DELETE /users/me` com `appleAuthorizationCode`), todas no `runmid-api`. (Q8, resposta A; origem C-T1 do constraint-register) (affirmed 2026-12-27; revogação da Apple aprovada como Change Request na u3 e incluída na regra em 2026-12-28)
 
 - NEVER provisionar infraestrutura ou serviços do RunMind fora do Google Cloud. (Q8, resposta A; origem C-T3 do constraint-register) (affirmed 2026-12-27)
 

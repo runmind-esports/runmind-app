@@ -3,7 +3,7 @@
 ## Summary
 
 - Builds: `POST /api/v1/auth/apple` no `runmid-api` e a revogação na Apple dentro do `DELETE /users/me` que já existe
-- Touches: `internal/appleauth/` (novo), `internal/shared/adapters/user_repository.go`, `internal/user/usecases/delete_account.go`, router, `InitSchema`, `go.mod`, `Makefile`
+- Touches: `internal/appleauth/{domain,ports,usecases,adapters}/` (novo), `internal/shared/adapters/user_repository.go`, `internal/user/usecases/delete_account.go`, router, `InitSchema`, `go.mod`, `Makefile`
 - Tests: cerca de 30 testes Go, de unidade e de handler, mais 2 de integração com Postgres (corrida do `sub` e migração)
 
 Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é decisão do mantenedor, fora da janela de rollout.
@@ -69,19 +69,19 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
 
 ## Passos
 
-- [ ] **Passo 1 — Pré-condições.**
+- [x] **Passo 1 — Pré-condições.**
   - Confirmar se o `DATABASE_URL` de produção usa o endpoint `-pooler` do Neon. Se usar, a migração `CONCURRENTLY` usa `DATABASE_URL_DIRECT`, que é só o nome de um segredo novo, sem valor.
   - Anotar o resultado no `code-summary.md`.
   - Origem: infra R-01; NFR9.9.
-- [ ] **Passo 2 — Verificar o executor de testes.** `go test ./internal/user/... ./internal/shared/...` passa no estado atual, e o comando fica registrado em `unit-test-instructions.md`.
-- [ ] **Passo 3 — Dependência.** `golang.org/x/sync` passa de indireta a direta no `go.mod`, para o `singleflight`. Origem: NFR9.2 e review R-03 de nfr-requirements.
-- [ ] **Passo 4 — Migração do banco** (`InitSchema`, passo separado, com `pg_try_advisory_lock(1002)`). Cria:
+- [x] **Passo 2 — Verificar o executor de testes.** `go test ./internal/user/... ./internal/shared/...` passa no estado atual, e o comando fica registrado em `unit-test-instructions.md`.
+- [x] **Passo 3 — Dependência.** `golang.org/x/sync` passa de indireta a direta no `go.mod`, para o `singleflight`. Origem: NFR9.2 e review R-03 de nfr-requirements.
+- [x] **Passo 4 — Migração do banco** (`InitSchema`, passo separado, com `pg_try_advisory_lock(1002)`). Cria:
   - na tabela `users`, a coluna `apple_user_id TEXT NULL` (BR2.1–BR2.3);
   - o índice parcial único `users_apple_user_id_uq ON users(apple_user_id) WHERE apple_user_id IS NOT NULL` (BR2.4, NFR9.8);
   - os índices `users_lower_email_idx ON users(LOWER(email))` e `users_lower_google_email_idx ON users(LOWER(google_email))`, com `CREATE INDEX CONCURRENTLY` (BR2.2, NFR9.5).
 
   O `ALTER` roda numa transação com `SET LOCAL lock_timeout = '1s'`. A instância que não pega a trava espera até 60 s a coluna existir antes de abrir a porta (infra R-01 e R-02).
-- [ ] **Passo 5 — RED: testes da conferência do token** (`internal/appleauth/verifier_test.go`). Casos:
+- [x] **Passo 5 — RED: testes da conferência do token** (`internal/appleauth/adapters/verifier_test.go`). Casos:
   - campos ausentes;
   - `alg` diferente de RS256, incluindo `none` e `HS256`;
   - `kid` desconhecido;
@@ -90,7 +90,7 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
   - `nonce` igual ao SHA-256 do nonce cru, comparado em tempo constante.
 
   Origem: BR1.1–BR1.5, NFR2.1–NFR2.3.
-- [ ] **Passo 6 — RED: testes do cache de chaves** (`jwks_test.go`, com servidor falso em `httptest`). Casos:
+- [x] **Passo 6 — RED: testes do cache de chaves** (`internal/appleauth/adapters/jwks_test.go`, com servidor falso em `httptest`). Casos:
   - 20 pedidos simultâneos geram 1 busca;
   - 50 `kid` inventados em 1 minuto geram 1 busca;
   - Apple fora do ar com o `kid` em memória responde 200;
@@ -99,8 +99,8 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
   - limite de 5 s por busca.
 
   Origem: BR1.3, NFR9.2–NFR9.4, NFR4.1.
-- [ ] **Passo 7 — GREEN: `verifier.go` e `jwks.go`.** Leitor próprio de `auth/keys` (`n`, `e` para `rsa.PublicKey`), `singleflight`, cache de 24 h e `jwt.WithValidMethods([]string{"RS256"})`.
-- [ ] **Passo 8 — RED: testes da resolução da conta** (`account_resolver_test.go`, com repositório falso). Casos:
+- [x] **Passo 7 — GREEN: `internal/appleauth/adapters/verifier.go` e `internal/appleauth/adapters/jwks.go`.** Leitor próprio de `auth/keys` (`n`, `e` para `rsa.PublicKey`), `singleflight`, cache de 24 h e `jwt.WithValidMethods([]string{"RS256"})`.
+- [x] **Passo 8 — RED: testes da resolução da conta** (`internal/appleauth/usecases/resolve_account_test.go`, com repositório falso). Casos:
   - `sub` conhecido;
   - junção por e-mail verificado e não privado;
   - os 4 casos de não junção;
@@ -108,32 +108,32 @@ Repositório: `runmid-api` (`../runmid-api`), em `main`, sem push. O deploy é d
   - `givenName` ignorado num login seguinte.
 
   Origem: BR2.1–BR2.3, NFR2.4.
-- [ ] **Passo 9 — GREEN: `account_resolver.go`**, mais `FindByAppleUserID`, `FindByEmailCI` e `SetAppleUserID` em `internal/shared/adapters/user_repository.go`. A gravação de `apple_user_id` nunca troca um valor já existente.
-- [ ] **Passo 10 — Integração (Postgres de teste): corrida do mesmo `sub` novo.** Duas goroutines geram uma conta só, e as duas respondem 200 com o mesmo id. Origem: BR2.4, NFR4.3.
-- [ ] **Passo 11 — RED e GREEN: handler `POST /api/v1/auth/apple`** (`internal/appleauth/handler.go` e `handler_test.go`).
+- [x] **Passo 9 — GREEN: `internal/appleauth/usecases/resolve_account.go`**, mais `FindByAppleUserID`, `FindByEmailCI` e `SetAppleUserID` em `internal/shared/adapters/user_repository.go`. A gravação de `apple_user_id` nunca troca um valor já existente.
+- [x] **Passo 10 — Integração (Postgres de teste): corrida do mesmo `sub` novo.** Duas goroutines geram uma conta só, e as duas respondem 200 com o mesmo id. Origem: BR2.4, NFR4.3.
+- [x] **Passo 11 — RED e GREEN: handler `POST /api/v1/auth/apple`** (`internal/appleauth/adapters/handler.go` e `internal/appleauth/adapters/handler_test.go`).
   - Rota pública, com `http.MaxBytesReader` de 16 KB (413) e campos de no máximo 8 KB (400).
   - Respostas: 400 `INVALID_INPUT`, 401 `INVALID_APPLE_TOKEN` e 503 `APPLE_UNAVAILABLE`.
   - Os tokens saem pelo mesmo gerador do login Google: 24 h de acesso e 7 dias de refresh, com os mesmos claims (teste de comparação).
   - Prazo de 5 s para o banco.
 
   Origem: BR3.1, BR3.4, NFR2.7, NFR2.8, NFR4.2.
-- [ ] **Passo 12 — Logs.** Uma linha `zerolog` por pedido, com `event=auth_apple`, `result`, `duration_ms`, `keys_fetch` e `sub_hash` (8 caracteres do SHA-256). Um teste captura a saída e garante que nenhum valor enviado aparece. Origem: BR3.3, NFR2.5, NFR8.1, NFR8.4.
-- [ ] **Passo 13 — RED: testes da revogação na exclusão** (`internal/user/usecases/delete_account_test.go`), conforme a decisão do mantenedor (Change Request: a revogação acontece na exclusão que já existe). Casos:
+- [x] **Passo 12 — Logs.** Uma linha `zerolog` por pedido, com `event=auth_apple`, `result`, `duration_ms`, `keys_fetch` e `sub_hash` (8 caracteres do SHA-256). Um teste captura a saída e garante que nenhum valor enviado aparece. Origem: BR3.3, NFR2.5, NFR8.1, NFR8.4.
+- [x] **Passo 13 — RED: testes da revogação na exclusão** (`internal/user/usecases/delete_account_test.go`), conforme a decisão do mantenedor (Change Request: a revogação acontece na exclusão que já existe). Casos:
   - conta com `apple_user_id` e `appleAuthorizationCode` presente: troca o código em `auth/token` e chama `auth/revoke` antes de apagar;
   - falha na troca ou na revogação: a conta é apagada do mesmo jeito, com log `apple_revoke_failed`;
   - sem código ou conta sem Apple: comportamento de hoje.
-- [ ] **Passo 14 — GREEN: revogação.**
+- [x] **Passo 14 — GREEN: revogação.**
   - O `DELETE /users/me` passa a ler o corpo opcional `{appleAuthorizationCode}` (DTO em `internal/user/adapters/dto.go`).
-  - Novo `internal/appleauth/revoker.go`, que gera o `client_secret` ES256 (JWT com `kid` e `team_id`, validade de 5 min) a partir da chave `.p8`.
+  - Novo `internal/appleauth/adapters/revoker.go`, que gera o `client_secret` ES256 (JWT com `kid` e `team_id`, validade de 5 min) a partir da chave `.p8`.
   - A chave vem dos segredos `APPLE_SIGNIN_KEY_P8`, `APPLE_SIGNIN_KEY_ID` e `APPLE_TEAM_ID` (só os nomes; os valores ficam no Secret Manager).
   - O fluxo de reautenticação de 5 min (`REAUTH_REQUIRED`) continua igual.
-- [ ] **Passo 15 — Rota e configuração.**
+- [x] **Passo 15 — Rota e configuração.**
   - A rota entra no router.
   - Variável `APPLE_BUNDLE_IDS` (`com.br.runmind.app` e `com.br.runmind.app.staging`). Sem ela a rota responde 503 e grava log de configuração ausente.
   - O `Makefile` (`deploy-with-secrets`) ganha os três segredos novos.
   - A nota de deploy diz que a variável e os segredos entram no Cloud Run antes do push (infra).
-- [ ] **Passo 16 — Teste de carga local.** Script `scripts/load_apple_auth.sh`, com o servidor de chaves falso, para 20 pedidos por segundo. Roda à mão, fora do `go test`. Origem: NFR9.6.
-- [ ] **Passo 17 — Documentação e rastreio.** Escrever `code-summary.md`, `source-manifest.json` e `traceability.json` em `construction/u3-api-apple/code-generation/`. O `README`/API doc ganha a rota nova.
+- [x] **Passo 16 — Teste de carga local.** Script `scripts/load_apple_auth.sh`, com o servidor de chaves falso, para 20 pedidos por segundo. Roda à mão, fora do `go test`. Origem: NFR9.6.
+- [x] **Passo 17 — Documentação e rastreio.** Escrever `code-summary.md`, `source-manifest.json` e `traceability.json` em `construction/u3-api-apple/code-generation/`. O `README`/API doc ganha a rota nova.
 
 ## Assumptions
 

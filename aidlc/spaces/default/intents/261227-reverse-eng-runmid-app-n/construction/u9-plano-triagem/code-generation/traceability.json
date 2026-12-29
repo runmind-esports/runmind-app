@@ -1,0 +1,140 @@
+{
+  "stage": "code-generation",
+  "unit": "u9-plano-triagem",
+  "upstream_ids": [
+    "AC6.1.1",
+    "AC6.1.2",
+    "AC6.1.3",
+    "AC6.1.4",
+    "AC6.1.5",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.6",
+    "NFR4.7",
+    "NFR4.8",
+    "NFR4.9",
+    "NFR9.2",
+    "NFR9.1",
+    "NFR2.2",
+    "NFR2.6",
+    "NFR8.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR8.2",
+    "NFR3.3",
+    "NFR2.7",
+    "NFR2.8"
+  ],
+  "coverage": [
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/plan_screen.dart (rota plan em lib/app/route_screens.dart; test/integration/u9_plan_triage_test.dart \"abrir o plano mostra os 7 dias\", test/features/plan/presentation/plan_screen_test.dart)"
+    },
+    {
+      "id": "AC6.1.2",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/plan_controller.dart (skip, retest; widgets/retest_3km_sheet.dart; test/features/plan/presentation/plan_controller_test.dart, plan_screen_test.dart, test/integration/u9_plan_triage_test.dart \"pular um dia futuro\")"
+    },
+    {
+      "id": "AC6.1.3",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/widgets/day_sheet.dart (planejado riscado, ajustado e motivo; test/features/plan/presentation/day_sheet_test.dart)"
+    },
+    {
+      "id": "AC6.1.4",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/triage/presentation/pain_report_sheet.dart, triage_controller.dart, pain_report_result.dart (test/features/triage/presentation/triage_controller_test.dart, pain_report_test.dart, test/integration/u9_plan_triage_test.dart \"relato enviado\")"
+    },
+    {
+      "id": "AC6.1.5",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/widgets/day_row.dart (dia pausado com ícone e texto; test/features/plan/presentation/plan_screen_test.dart, test/integration/u9_plan_triage_test.dart \"relato grave ... dias pausados\")"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/data/plan_api.dart e lib/features/triage/data/triage_api.dart sobre o ApiClient da U1 (30 s, sem repetição automática; test/features/plan/data/plan_api_test.dart)"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/data/plan_api.dart (30 s pelo ApiClient, sem repetição; test/features/plan/data/plan_api_test.dart; PlanController falha → failed em plan_controller_test.dart)"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/domain/week_view.dart (WeekView.derive pura; test/features/plan/domain/week_view_test.dart); pular com falha mantém o dia (plan_controller_test.dart)"
+    },
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/triage/presentation/triage_controller.dart (falha mantém o texto, Tentar de novo, toque duplo → 1 POST; test/features/triage/presentation/triage_controller_test.dart, pain_report_test.dart)"
+    },
+    {
+      "id": "NFR4.8",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/plan_controller.dart (retest relê GET /corredor/grupo) e widgets/retest_3km_sheet.dart (falha mantém o tempo); lib/features/plan/data/plan_api.dart (GET do perfil falha → sem POST; plan_api_test.dart)"
+    },
+    {
+      "id": "NFR4.9",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/widgets/not_classified_view.dart (G3/G4 com onboarding e reteste; plan_controller_test.dart com 404 e planoDias vazio; plan_screen_test.dart)"
+    },
+    {
+      "id": "NFR9.2",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/presentation/plan_screen.dart (esqueleto no primeiro quadro; plan_screen_test.dart com API atrasada 2 s e 1 chamada); estado em texto e ícone em widgets/day_row.dart"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "N/A",
+      "reason": "Meta de abertura a frio do app é da U1 (nfr-requirements/performance-requirements.md); a U9 não muda a inicialização."
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/core/observability/error_reporter.dart (reportApiFailure só com code, variante e status; filtro herdado da U1; test/core/observability/error_reporter_filter_test.dart, test/features/triage/presentation/triage_controller_test.dart)"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/data/pause_marker_impl.dart (SessionEnded → clearTriagePause; PlanController descarta a semana; test/features/plan/data/pause_marker_test.dart, plan_controller_test.dart, test/integration/u9_plan_triage_test.dart \"sair da conta apaga a pausa\")"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/core/observability/error_reporter.dart (reportApiFailure; test/core/observability/error_reporter_filter_test.dart)"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/triage/presentation/triage_controller.dart (texto só em memória, fora do estado, limpo no 201 e no descarte) e data/triage_request.dart (toString sem o texto; test/features/triage/adr006_no_persistence_test.dart, triage_controller_test.dart, test/integration/u9_plan_triage_test.dart)"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/core/network/api_client.dart (sensitive; test/core/network/api_client_sensitive_test.dart; lib/features/triage/data/triage_api.dart)"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/core/observability/error_reporter.dart (reportApiFailure; test/core/observability/error_reporter_triage_test.dart); TriageController reporta triage.report_failed (triage_controller_test.dart)"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/plan/data/pause_marker_impl.dart (só {sub, semana, data}; test/features/plan/data/pause_marker_test.dart, test/integration/u9_plan_triage_test.dart)"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/triage/domain/triage_validator.dart, lib/features/plan/domain/retest_validator.dart (test/features/{triage,plan}/domain/*_validator_test.dart)"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "runmind-app-flutter/lib/features/triage/presentation/widgets/clinical_notice.dart (G8 e G10, ARB PT/EN; test/features/triage/presentation/clinical_notice_test.dart); PrivacyCurtain em pain_report_sheet.dart (pain_report_test.dart)"
+    }
+  ]
+}
