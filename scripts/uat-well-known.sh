@@ -109,12 +109,12 @@ validate_assetlinks() {
         const valid = (st) =>
           JSON.stringify(st.relation) === JSON.stringify(["delegate_permission/common.handle_all_urls"]) &&
           st.target.namespace === "android_app" &&
-          ["com.br.runmind.app", "com.br.runmind.app.dev"].includes(st.target.package_name) &&
+          ["com.br.runmind.mobile", "com.br.runmind.mobile.dev"].includes(st.target.package_name) &&
           Array.isArray(st.target.sha256_cert_fingerprints) &&
           st.target.sha256_cert_fingerprints.length > 0 &&
           st.target.sha256_cert_fingerprints.every((f) => fp.test(f))
         const ok = Array.isArray(a) && a.length >= 1 && a.length <= 2 && a.every(valid) &&
-          a.some((st) => st.target.package_name === "com.br.runmind.app")
+          a.some((st) => st.target.package_name === "com.br.runmind.mobile")
         process.exit(ok ? 0 : 3)
       } catch (e) { process.exit(1) }
     })'
@@ -150,7 +150,7 @@ LINKS_HEADERS="$(get_headers "$ASSETLINKS_URL" "$HOST_OVERRIDE")"
 LINKS_BODY="$(get_body "$ASSETLINKS_URL" "$HOST_OVERRIDE")"
 LINKS_STATUS="$(status_of "$LINKS_HEADERS")"
 if [ "$LINKS_STATUS" = "200" ] && printf '%s' "$LINKS_BODY" | validate_assetlinks; then
-  pass "2. assetlinks.json 200 com JSON valido (com.br.runmind.app, SHA-256 bem formado)"
+  pass "2. assetlinks.json 200 com JSON valido (com.br.runmind.mobile, SHA-256 bem formado)"
 else
   fail "2. assetlinks.json: status $LINKS_STATUS, corpo: ${LINKS_BODY:0:200}"
 fi
@@ -231,8 +231,8 @@ if [ "$MODE" = "local" ]; then
   skip "9. Digital Asset Links API do Google: so depois do deploy"
 else
   DAL_BODY="$(curl -sS --max-time 20 "https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://$BASE_HOST&relation=delegate_permission/common.handle_all_urls")"
-  if printf '%s' "$DAL_BODY" | grep -q '"packageName": *"com.br.runmind.app"'; then
-    pass "9. Digital Asset Links API devolve a ligacao com com.br.runmind.app"
+  if printf '%s' "$DAL_BODY" | grep -q '"packageName": *"com.br.runmind.mobile"'; then
+    pass "9. Digital Asset Links API devolve a ligacao com com.br.runmind.mobile"
   else
     fail "9. Digital Asset Links API sem a ligacao: ${DAL_BODY:0:200}"
   fi

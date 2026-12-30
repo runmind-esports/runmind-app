@@ -22,12 +22,12 @@ interface FlavorConfig {
 const FLAVORS: Record<AppFlavor, FlavorConfig> = {
   prod: {
     appleBundleIds: ['runmind-app', 'com.br.runmind.app'],
-    androidPackageName: 'com.br.runmind.app',
+    androidPackageName: 'com.br.runmind.mobile',
     fingerprintEnvName: 'ANDROID_CERT_SHA256_PROD',
   },
   dev: {
     appleBundleIds: ['com.br.runmind.app.dev'],
-    androidPackageName: 'com.br.runmind.app.dev',
+    androidPackageName: 'com.br.runmind.mobile.dev',
     fingerprintEnvName: 'ANDROID_CERT_SHA256_DEV',
   },
 }
