@@ -7,6 +7,7 @@ import { stravaApi } from '@/features/strava/services/stravaApi'
 import { validateOAuthState, clearOAuthState } from '@/features/strava/utils/oauth'
 import { authApi } from '@/features/auth/services/authApi'
 import { tokenStorage, runmidApiClient } from '@/shared/lib/apiClient'
+import { accessApi, WAITLIST_ACCESS_PATH } from '@/features/waitlist-access'
 import { WHATSAPP_PENDING_UNLINK_KEY } from '@/features/whatsapp-device'
 import { ACCOUNT_DELETE_PENDING_KEY } from '@/features/account'
 
@@ -121,6 +122,20 @@ function StravaCallbackContent() {
               router.replace('/settings?retry_unlink=1')
             }, 1500)
             return
+          }
+
+          // "Primeiro pelotão" gate: a pending account confirms its place
+          // first. A failed check falls through to the usual routing (the
+          // API interceptor still sends a pending account to the claim
+          // screen on its first 403).
+          try {
+            const access = await accessApi.getAccess()
+            if (access.status === 'pending') {
+              router.replace(WAITLIST_ACCESS_PATH)
+              return
+            }
+          } catch {
+            // ignore
           }
 
           // Mirrors Google callback's onboarding check: a 200 on training/

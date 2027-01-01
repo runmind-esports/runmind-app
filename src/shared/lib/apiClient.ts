@@ -188,6 +188,16 @@ runmidApiClient.interceptors.response.use(
       return Promise.reject(error)
     }
 
+    // WAITLIST_REQUIRED: the account exists but is not admitted yet (the
+    // "primeiro pelotão" gate). Send the runner to the claim screen once;
+    // the caller still gets the rejection.
+    if (error.response?.status === 403 && responseCode === 'WAITLIST_REQUIRED') {
+      if (typeof window !== 'undefined' && window.location.pathname !== '/primeiro-pelotao') {
+        window.location.href = '/primeiro-pelotao'
+      }
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {

@@ -42,6 +42,7 @@ export function WaitlistTable({ entries, isLoading }: WaitlistTableProps) {
             <th className="px-4 py-3 font-semibold">Instagram</th>
             <th className="px-4 py-3 font-semibold">Código</th>
             <th className="px-4 py-3 font-semibold">Inscrito em</th>
+            <th className="px-4 py-3 font-semibold">Conta criada</th>
           </tr>
         </thead>
         <tbody>
@@ -58,6 +59,13 @@ export function WaitlistTable({ entries, isLoading }: WaitlistTableProps) {
               </td>
               <td className="px-4 py-3 text-foreground-muted">
                 {new Date(entry.createdAt).toLocaleString('pt-BR')}
+              </td>
+              <td className="px-4 py-3 text-foreground-muted">
+                {entry.claimedAt ? (
+                  new Date(entry.claimedAt).toLocaleString('pt-BR')
+                ) : (
+                  <span className="text-foreground-muted/70">—</span>
+                )}
               </td>
             </tr>
           ))}

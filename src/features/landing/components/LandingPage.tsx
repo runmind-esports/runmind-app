@@ -34,6 +34,11 @@ export function LandingPage({ showLogin }: LandingPageProps) {
     // If user is already logged in, redirect to chat
     if (localStorage.getItem('runmind_access_token')) {
       window.location.href = '/chat'
+      return
+    }
+    // ?lista=1 (the app's "Entre para a lista de espera") opens the form.
+    if (new URLSearchParams(window.location.search).get('lista') === '1') {
+      setIsWaitlistOpen(true)
     }
   }, [])
 

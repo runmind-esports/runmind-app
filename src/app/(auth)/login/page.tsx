@@ -1,14 +1,14 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { LoginPage } from '@/features/auth'
-import { isProductionHost } from '@/shared/lib/frontendHost'
+import { isLoginEnabled } from '@/shared/lib/frontendHost'
 
-// /login is disabled on the public production domain for now (waitlist
-// only) — direct navigation here bounces to the landing page instead.
+// /login stays off on the public production domain until LOGIN_ENABLED=true
+// (launch day) — direct navigation here bounces to the landing page.
 // Every other host (staging.runmind.com.br, localhost) keeps it working.
 export default function Page() {
   const host = headers().get('host')
-  if (isProductionHost(host)) {
+  if (!isLoginEnabled(host)) {
     redirect('/')
   }
 

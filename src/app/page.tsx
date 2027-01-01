@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 import { LandingPage } from '@/features/landing'
-import { isProductionHost } from '@/shared/lib/frontendHost'
+import { isLoginEnabled } from '@/shared/lib/frontendHost'
 
 // Kept out of the visible footer, but still present as structured data --
 // the WhatsApp Business portfolio verification (Meta) and other automated
@@ -20,7 +20,7 @@ const ORGANIZATION_JSON_LD = {
 
 export default function Page() {
   const host = headers().get('host')
-  const showLogin = !isProductionHost(host)
+  const showLogin = isLoginEnabled(host)
 
   return (
     <>

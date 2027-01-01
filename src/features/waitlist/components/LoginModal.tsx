@@ -13,7 +13,7 @@ interface LoginModalProps {
 }
 
 export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalProps) {
-  const { loginWithStrava, isConnectingStrava, loginWithGarmin, isConnectingGarmin, socialLoginError } = useAuth()
+  const { loginWithStrava, isConnectingStrava, socialLoginError } = useAuth()
 
   useModalDismiss(isOpen, onClose)
 
@@ -54,10 +54,6 @@ export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalPr
         )}
 
         <SocialLoginButton provider="strava" onClick={loginWithStrava} isLoading={isConnectingStrava} />
-
-        <div className="mt-3">
-          <SocialLoginButton provider="garmin" onClick={loginWithGarmin} isLoading={isConnectingGarmin} />
-        </div>
 
         <button
           type="button"

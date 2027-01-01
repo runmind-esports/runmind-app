@@ -8,4 +8,6 @@ export interface WaitlistEntry {
   consentAt: string
   source: string
   createdAt: string
+  claimedAt?: string | null // account admitted with this entry (primeiro pelotão gate)
+  claimedUserId?: string | null
 }
