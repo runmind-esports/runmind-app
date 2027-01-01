@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="font-display font-bold text-3xl sm:text-4xl mb-3">Política de Privacidade</h1>
-        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 27 de dezembro de 2026</p>
+        <p className="text-[#6B7088] text-sm mb-10">Última atualização: 1º de janeiro de 2027</p>
 
         <section className="mb-10">
           <h2 className="font-display font-semibold text-xl mb-3">1. Quem somos</h2>
@@ -46,12 +46,17 @@ export default function PrivacyPage() {
           <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
             <li>
               <strong>Identificação:</strong> nome, e-mail e foto de perfil fornecidos pela sua conta Google
-              ao usar o login social.
+              (login no Android e no site) ou pela sua conta Apple (login no iPhone).
             </li>
             <li>
               <strong>Dados de treino do Strava e da Garmin:</strong> atividades, ritmo, frequência
               cardíaca, rotas, quilometragem e estatísticas agregadas, obtidos via OAuth depois do seu
               consentimento.
+            </li>
+            <li>
+              <strong>Treinos do Apple Health (iPhone) e do Health Connect (Android):</strong> seus treinos de
+              corrida (na rua ou na esteira), com início, fim, duração e distância, lidos no seu celular depois
+              que você autoriza (ver seção 6).
             </li>
             <li>
               <strong>Dados de saúde do Google Health:</strong> passos, sono, frequência cardíaca de
@@ -76,7 +81,7 @@ export default function PrivacyPage() {
           <h2 className="font-display font-semibold text-xl mb-3">3. Por que coletamos (finalidade e base legal)</h2>
           <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
             <li><strong>Execução do contrato</strong> (LGPD art. 7º, V) — para autenticar você, gerar planos de treino personalizados, responder mensagens no WhatsApp e cobrar a assinatura.</li>
-            <li><strong>Consentimento</strong> (LGPD art. 7º, I) — para acessar Strava e Google Health, sempre revogável a qualquer momento dentro de cada plataforma.</li>
+            <li><strong>Consentimento</strong> (LGPD art. 7º, I) — para acessar Strava, Google Health, Apple Health e Health Connect, sempre revogável a qualquer momento dentro de cada plataforma ou nas configurações do seu celular.</li>
             <li><strong>Legítimo interesse</strong> (LGPD art. 7º, IX) — para detectar fraude, melhorar a qualidade das respostas da IA e calcular métricas agregadas de uso.</li>
             <li><strong>Obrigação legal</strong> (LGPD art. 7º, II) — registros fiscais de pagamento mantidos pelo prazo da legislação tributária aplicável.</li>
           </ul>
@@ -91,7 +96,7 @@ export default function PrivacyPage() {
           <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
             <li><strong>Google LLC</strong> (EUA) — autenticação Google, Cloud Run (hospedagem), Secret Manager, Cloud Logging.</li>
             <li><strong>Neon Inc.</strong> (EUA) — banco de dados PostgreSQL gerenciado.</li>
-            <li><strong>DeepSeek</strong> (China) ou <strong>OpenAI, LLC</strong> (EUA) — inferência de IA usada para gerar as respostas do coach. As mensagens enviadas no WhatsApp, assim como dados de atividade do Strava e da Garmin (ritmo, frequência cardíaca, quilometragem), são transmitidos ao provedor de IA configurado no momento da resposta, como contexto para gerar planos e recomendações. Não usamos seus dados para treinar, avaliar ou aprimorar modelos de IA: ambos os contratos vigentes incluem opt-out de uso para treinamento.</li>
+            <li><strong>DeepSeek</strong> (China) ou <strong>OpenAI, LLC</strong> (EUA) — inferência de IA usada para gerar as respostas do coach. As mensagens enviadas no WhatsApp, assim como dados de atividade do Strava e da Garmin (ritmo, frequência cardíaca, quilometragem) e os treinos do Apple Health e do Health Connect (seção 6), são transmitidos ao provedor de IA configurado no momento da resposta, como contexto para gerar planos e recomendações. Não usamos seus dados para treinar, avaliar ou aprimorar modelos de IA: ambos os contratos vigentes incluem opt-out de uso para treinamento.</li>
             <li><strong>Meta Platforms, Inc.</strong> (EUA) — entrega de mensagens via WhatsApp Business Cloud API.</li>
             <li><strong>Stripe, Inc.</strong> (EUA) — processamento de pagamentos.</li>
             <li><strong>Strava, Inc.</strong> (EUA), <strong>Garmin Ltd.</strong> (Suíça/EUA) e <strong>Google Health</strong> (EUA) — somente quando você ativa a integração; a transferência é bidirecional e regida pelos termos de cada provedor.</li>
@@ -125,7 +130,7 @@ export default function PrivacyPage() {
               <code className="text-[13px] bg-[#F5F6F7] px-1 py-0.5 rounded">profile</code> — para criar e autenticar sua conta no Runmind.
             </li>
             <li>
-              <strong>Google Fit / Health Connect</strong> (somente se você conectar a integração): leitura de atividades, frequência cardíaca,
+              <strong>Google Health</strong> (somente se você conectar a integração pelo site): leitura de atividades, frequência cardíaca,
               sono, peso e métricas correlatas. Os escopos exatos são apresentados na tela de consentimento do Google no momento da conexão e
               podem ser revogados a qualquer momento em{' '}
               <a
@@ -152,7 +157,7 @@ export default function PrivacyPage() {
             <li>Não vendemos dados obtidos das APIs do Google a terceiros.</li>
             <li>Não usamos dados das APIs do Google para publicidade, retargeting, data brokers ou avaliação de crédito.</li>
             <li>
-              Não enviamos dados das APIs do Google (em particular Google Fit / Health Connect) para os provedores de IA que geram
+              Não enviamos dados das APIs do Google (em particular do Google Health) para os provedores de IA que geram
               as respostas do coach (OpenAI / DeepSeek). Apenas métricas derivadas (ex: pace alvo, faixa de FC) entram no prompt — nunca
               o registro bruto do Google.
             </li>
@@ -180,7 +185,64 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">6. Uso de dados das APIs da Garmin</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">6. Dados do Apple Health e do Health Connect</h2>
+          <p className="text-[#3F4356] leading-relaxed mb-3">
+            No app do Runmind, as suas corridas vêm do armazenamento de saúde do próprio celular: o{' '}
+            <strong>Apple Health</strong> (Saúde) no iPhone e o <strong>Health Connect</strong> no Android.
+            A leitura acontece no aparelho, só com o app aberto, e só depois que você autoriza na tela de
+            permissões do sistema, que aparece logo depois do login.
+          </p>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">O que lemos</h3>
+          <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
+            <li>
+              <strong>Treinos (exercícios):</strong> apenas os de corrida, na rua ou na esteira, com início,
+              fim e duração.
+            </li>
+            <li>
+              <strong>Distância</strong> desses treinos.
+            </li>
+          </ul>
+          <p className="text-[#3F4356] leading-relaxed mt-3">
+            Não lemos nenhum outro tipo de dado de saúde, não lemos em segundo plano e nunca gravamos nada
+            no Apple Health ou no Health Connect.
+          </p>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">Como usamos esses dados</h3>
+          <p className="text-[#3F4356] leading-relaxed">
+            Os treinos lidos são enviados aos servidores do Runmind (seção 4) e usados para acompanhar o
+            cumprimento do seu plano, calcular sua carga e volume de treino e personalizar as orientações
+            do coach. Como os dados da Garmin e do Strava, eles <strong>são enviados</strong> ao provedor de
+            IA configurado (OpenAI ou DeepSeek, seção 4) como contexto para o coach gerar respostas e planos.
+          </p>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">O que não fazemos com esses dados</h3>
+          <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
+            <li>Não vendemos esses dados nem os compartilhamos com terceiros além dos processadores da seção 4.</li>
+            <li>Não os usamos para publicidade, retargeting, data brokers ou avaliação de crédito.</li>
+            <li>Não os usamos para treinar, avaliar ou aprimorar modelos de IA, nossos ou de terceiros.</li>
+          </ul>
+
+          <h3 className="font-display font-semibold text-base mt-5 mb-2">Como revogar</h3>
+          <ul className="list-disc list-inside text-[#3F4356] space-y-2 leading-relaxed">
+            <li>
+              <strong>iPhone:</strong> Ajustes &gt; Saúde &gt; Acesso a Dados e Dispositivos &gt; Runmind.
+            </li>
+            <li>
+              <strong>Android:</strong> Configurações &gt; Health Connect &gt; Permissões de apps &gt; Runmind
+              (em algumas versões, o app Health Connect &gt; Permissões de apps).
+            </li>
+          </ul>
+          <p className="text-[#3F4356] leading-relaxed mt-3">
+            Revogar a permissão interrompe imediatamente a leitura de novos treinos. Os treinos já enviados
+            continuam na sua conta até você pedir a exclusão (seção 9 e{' '}
+            <Link href="/data-deletion" className="text-[#14162E] font-medium underline underline-offset-2">/data-deletion</Link>
+            ).
+          </p>
+        </section>
+
+        <section className="mb-10">
+          <h2 className="font-display font-semibold text-xl mb-3">7. Uso de dados das APIs da Garmin</h2>
           <p className="text-[#3F4356] leading-relaxed mb-3">
             Esta seção descreve como o Runmind acessa e usa dados da sua conta Garmin Connect, em
             conformidade com os requisitos de transparência do Garmin Connect Developer Program.
@@ -220,7 +282,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">7. Retenção</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">8. Retenção</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Mantemos seus dados enquanto sua conta está ativa. Após a solicitação de exclusão (ver{' '}
             <Link href="/data-deletion" className="text-[#14162E] font-medium underline underline-offset-2">/data-deletion</Link>
@@ -230,7 +292,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">8. Seus direitos (LGPD)</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">9. Seus direitos (LGPD)</h2>
           <p className="text-[#3F4356] leading-relaxed mb-3">
             A qualquer momento você pode pedir, sem custo:
           </p>
@@ -252,7 +314,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">9. Cookies e armazenamento local</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">10. Cookies e armazenamento local</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Usamos apenas armazenamento local estritamente necessário (token JWT de sessão, preferências de
             interface). Não usamos cookies de rastreamento publicitário nem ferramentas de analytics
@@ -261,7 +323,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">10. Segurança</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">11. Segurança</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Tráfego sempre em HTTPS. Tokens armazenados criptografados. Acesso aos sistemas restrito por
             JWT + chaves de serviço. Em caso de incidente de segurança que afete seus dados, comunicaremos
@@ -270,7 +332,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="font-display font-semibold text-xl mb-3">11. Alterações nesta política</h2>
+          <h2 className="font-display font-semibold text-xl mb-3">12. Alterações nesta política</h2>
           <p className="text-[#3F4356] leading-relaxed">
             Quando houver mudança material (novo processador, nova categoria de dado, nova finalidade),
             atualizamos a data acima e, se for o caso, comunicamos você por e-mail antes da vigência.
@@ -290,6 +352,11 @@ export default function PrivacyPage() {
             <li>
               <strong>27/12/2026:</strong> o e-mail de contato passa a ser atendimento@runmind.com.br —
               seções 1 e 8.
+            </li>
+            <li>
+              <strong>01/01/2027:</strong> login com Apple no iPhone e com Google no Android; nova seção 6
+              sobre os treinos do Apple Health e do Health Connect (o que é lido, uso pelo coach e pela IA,
+              como revogar) — seções 2, 3 e 4 atualizadas; seções seguintes renumeradas (7 a 12).
             </li>
           </ul>
         </section>
