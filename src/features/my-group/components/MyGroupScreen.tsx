@@ -5,7 +5,9 @@ import { ArrowLeft, ChevronDown, ChevronUp, Loader2, Timer } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMyGroup } from '../hooks/useMyGroup'
 import { useRetryTeste3km } from '../hooks/useRetryTeste3km'
+import { usePlano } from '../hooks/usePlano'
 import { GroupCalendar } from './GroupCalendar'
+import { PlanoSection } from './PlanoSection'
 import { AhaMomentScreen } from '@/features/onboarding'
 
 function clamp(v: number, min: number, max: number) {
@@ -140,8 +142,14 @@ function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
 
 export function MyGroupScreen() {
   const router = useRouter()
-  const { myGroup, isLoading, isError, isFetching, refetch } = useMyGroup()
+  const { myGroup, isLoading: groupLoading, isError, isFetching, refetch } = useMyGroup()
+  const plano = usePlano()
   const [justClassified, setJustClassified] = useState(false)
+  const isLoading = groupLoading || plano.isLoading
+  // With an individual plan (GET /corredor/plano), missing data — including
+  // the 3 km test — is collected by PlanoSection's own form instead of the
+  // legacy MissingTeste3km flow, so the runner never sees two prompts.
+  const hasPlano = plano.plano !== null
 
   if (justClassified) {
     return <AhaMomentScreen returnTo="/group" />
@@ -177,35 +185,59 @@ export function MyGroupScreen() {
                 Tentar novamente
               </button>
             </div>
-          ) : !myGroup ? (
-            <MissingTeste3km onClassified={() => setJustClassified(true)} />
           ) : (
             <div className="space-y-5">
-              <div className="bg-background-secondary rounded-2xl p-5">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-1">
-                  Seu grupo
-                </p>
-                <p className="text-lg font-display font-bold text-foreground">
-                  {NIVEL_LABELS[myGroup.grupo.nivel] ?? myGroup.grupo.nivel} · {myGroup.grupo.distancia}
-                </p>
-              </div>
+              {plano.isError && (
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-background-secondary px-4 py-3 text-sm text-foreground-muted">
+                  <span>Erro ao carregar seu plano individual.</span>
+                  <button
+                    onClick={() => plano.refetch()}
+                    disabled={plano.isFetching}
+                    className="shrink-0 px-3 py-1.5 rounded-full bg-accent text-background text-xs font-bold hover:opacity-90 transition-all disabled:opacity-50"
+                  >
+                    Tentar novamente
+                  </button>
+                </div>
+              )}
 
-              {myGroup.grupo.status === 'aprovado' ? (
-                myGroup.grupo.planoDias && myGroup.grupo.planoDias.length > 0 ? (
-                  <GroupCalendar semanas={myGroup.grupo.planoDias} />
-                ) : (
-                  <div className="bg-background-secondary rounded-2xl p-5">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-3">
-                      Plano de treino
-                    </p>
-                    <p className="text-sm text-foreground whitespace-pre-line">{myGroup.grupo.planoBase}</p>
-                  </div>
-                )
+              {plano.plano && <PlanoSection plano={plano.plano} />}
+
+              {!myGroup ? (
+                !hasPlano && <MissingTeste3km onClassified={() => setJustClassified(true)} />
               ) : (
-                <div className="bg-background-secondary rounded-2xl p-5">
-                  <p className="text-sm text-foreground-muted">
-                    A Kili ainda está preparando o plano do seu grupo. Volte em breve.
-                  </p>
+                <div className="space-y-5">
+                  {hasPlano && (
+                    <p className="pt-2 text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
+                      Calendário do grupo
+                    </p>
+                  )}
+                  <div className="bg-background-secondary rounded-2xl p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-1">
+                      Seu grupo
+                    </p>
+                    <p className="text-lg font-display font-bold text-foreground">
+                      {NIVEL_LABELS[myGroup.grupo.nivel] ?? myGroup.grupo.nivel} · {myGroup.grupo.distancia}
+                    </p>
+                  </div>
+
+                  {myGroup.grupo.status === 'aprovado' ? (
+                    myGroup.grupo.planoDias && myGroup.grupo.planoDias.length > 0 ? (
+                      <GroupCalendar semanas={myGroup.grupo.planoDias} />
+                    ) : (
+                      <div className="bg-background-secondary rounded-2xl p-5">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted mb-3">
+                          Plano de treino
+                        </p>
+                        <p className="text-sm text-foreground whitespace-pre-line">{myGroup.grupo.planoBase}</p>
+                      </div>
+                    )
+                  ) : (
+                    <div className="bg-background-secondary rounded-2xl p-5">
+                      <p className="text-sm text-foreground-muted">
+                        A Kili ainda está preparando o plano do seu grupo. Volte em breve.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
