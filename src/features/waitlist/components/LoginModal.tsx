@@ -9,7 +9,8 @@ import { useModalDismiss } from '../hooks/useModalDismiss'
 interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
-  onSwitchToWaitlist: () => void
+  // Absent after the launch: the waitlist form is closed.
+  onSwitchToWaitlist?: () => void
 }
 
 export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalProps) {
@@ -21,7 +22,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalPr
 
   const handleSwitchToWaitlist = () => {
     onClose()
-    onSwitchToWaitlist()
+    onSwitchToWaitlist?.()
   }
 
   return (
@@ -55,6 +56,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalPr
 
         <SocialLoginButton provider="strava" onClick={loginWithStrava} isLoading={isConnectingStrava} />
 
+{onSwitchToWaitlist && (
         <button
           type="button"
           onClick={handleSwitchToWaitlist}
@@ -62,6 +64,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToWaitlist }: LoginModalPr
         >
           Ainda não tem cadastro? <span className="font-bold">Faça parte do primeiro pelotão</span>
         </button>
+        )}
 
         <p className="text-center mt-5 text-xs text-[#A8ADBE]">
           Ao entrar, você concorda com nossos{' '}

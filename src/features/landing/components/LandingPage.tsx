@@ -17,7 +17,7 @@ import {
   PlansSection,
   TrainerSection,
 } from '@/features/landing'
-import { LoginModal, WaitlistModal } from '@/features/waitlist'
+import { LoginModal, WaitlistModal, useLaunchCountdown } from '@/features/waitlist'
 
 interface LandingPageProps {
   // false on the public production domain, where the page is
@@ -29,6 +29,10 @@ interface LandingPageProps {
 export function LandingPage({ showLogin }: LandingPageProps) {
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
+  // After the launch the "primeiro pelotão" form is closed: every
+  // "Inscreva-se" opens login/sign-up instead, and the waitlist modal is gone.
+  const { hasLaunched } = useLaunchCountdown()
+  const canLogin = showLogin || hasLaunched
 
   useEffect(() => {
     // If user is already logged in, redirect to chat
@@ -42,7 +46,21 @@ export function LandingPage({ showLogin }: LandingPageProps) {
     }
   }, [])
 
+  // The form may have been opened (?lista=1, or a click) before the clock hit
+  // the launch: swap it for login the moment it closes.
+  useEffect(() => {
+    if (hasLaunched && isWaitlistOpen) {
+      setIsWaitlistOpen(false)
+      setIsLoginOpen(true)
+    }
+  }, [hasLaunched, isWaitlistOpen])
+
   const handleOpenWaitlist = () => {
+    if (hasLaunched) {
+      setIsWaitlistOpen(false)
+      setIsLoginOpen(true)
+      return
+    }
     setIsLoginOpen(false)
     setIsWaitlistOpen(true)
   }
@@ -50,7 +68,7 @@ export function LandingPage({ showLogin }: LandingPageProps) {
   return (
     <div className="min-h-screen bg-white font-landing text-lg leading-normal text-navy">
       <LandingHeader
-        onOpenLogin={showLogin ? () => setIsLoginOpen(true) : undefined}
+        onOpenLogin={canLogin ? () => setIsLoginOpen(true) : undefined}
         onOpenWaitlist={handleOpenWaitlist}
       />
       <main>
@@ -65,12 +83,12 @@ export function LandingPage({ showLogin }: LandingPageProps) {
       </main>
       <LandingFooter />
 
-      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
-      {showLogin && (
+      {!hasLaunched && <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />}
+      {canLogin && (
         <LoginModal
           isOpen={isLoginOpen}
           onClose={() => setIsLoginOpen(false)}
-          onSwitchToWaitlist={handleOpenWaitlist}
+          onSwitchToWaitlist={hasLaunched ? undefined : handleOpenWaitlist}
         />
       )}
     </div>
