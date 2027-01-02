@@ -50,12 +50,14 @@ function fromDateWire(s: string): Date | null {
 
 // Mirrors the calculator (runmid-api, PlanUseCase.newPlanStart): a plan
 // starts this Monday when created on Monday or Tuesday, otherwise next
-// Monday; a later week chosen here wins, starting on its Monday.
+// Monday; a future date chosen here pushes it to the first Monday on or
+// after that date.
 export function planStartMonday(today: Date, chosen: Date | null): Date {
   let start = mondayOf(today)
   if ((today.getDay() + 6) % 7 > 1) start = addDays(start, 7)
-  if (chosen) {
-    const m = mondayOf(chosen)
+  if (chosen && chosen > today) {
+    let m = mondayOf(chosen)
+    if (m < startOfDay(chosen)) m = addDays(m, 7)
     if (m > start) start = m
   }
   return start
@@ -81,7 +83,6 @@ export function PlanStartInput({
   const openPicker = () => {
     const input = inputRef.current
     if (!input) return
-    if (!picked) onChange(toDateWire(addDays(today, 7)))
     try {
       input.showPicker()
     } catch {

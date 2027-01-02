@@ -59,7 +59,7 @@ export const translations = {
         pickLabel: 'Escolher uma data',
         pickHint: 'Até 4 semanas a partir de hoje',
         startsOn: 'Seu plano começa na {date}',
-        note: 'O plano sempre começa numa segunda-feira: a da semana escolhida ou, se a semana já estiver adiantada, a seguinte.',
+        note: 'O plano sempre começa numa segunda-feira, nunca antes da data escolhida.',
       },
       otherActivities: {
         question: 'Você pratica outras atividades físicas?',
@@ -161,7 +161,7 @@ export const translations = {
         pickLabel: 'Pick a date',
         pickHint: 'Up to 4 weeks from today',
         startsOn: 'Your plan starts on {date}',
-        note: "Plans always start on a Monday: the one of the chosen week or, if that week is already under way, the next one.",
+        note: 'Plans always start on a Monday, never before the chosen date.',
       },
       otherActivities: {
         question: 'Do you practice other physical activities?',
