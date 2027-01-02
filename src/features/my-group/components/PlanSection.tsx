@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { AlertTriangle, ChevronLeft, ChevronRight, ClipboardCheck, Flag, Info, Stethoscope, Timer, Zap } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CheckinCard } from './CheckinCard'
@@ -22,6 +23,25 @@ export function PlanSection({ plan }: PlanSectionProps) {
   useEffect(() => {
     if (plan.checkin?.pending) setCheckinOpen(true)
   }, [plan.checkin?.pending])
+
+  // No onboarding profile yet: the form has nowhere to save the test and
+  // the goal, so send the runner through onboarding first.
+  if (plan.status === 'missing_data' && plan.missing?.includes('profile')) {
+    return (
+      <div className="space-y-4 rounded-2xl bg-background-secondary p-5">
+        <p className="text-sm font-bold text-foreground">Falta completar seu cadastro</p>
+        <p className="text-sm text-foreground-muted">
+          Para montar seu plano, responda às perguntas iniciais: teste de 3 km, objetivo e dias disponíveis.
+        </p>
+        <Link
+          href="/onboarding"
+          className="inline-flex px-4 py-2.5 rounded-full bg-accent text-background text-sm font-bold hover:opacity-90 transition-all"
+        >
+          Completar cadastro
+        </Link>
+      </div>
+    )
+  }
 
   if (plan.status === 'missing_data') {
     return (
