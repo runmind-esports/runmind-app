@@ -3,6 +3,8 @@ name: Deploy to Cloud Run
 on:
   push:
     # main -> production (runmind-app); dev -> staging (runmind-app-staging)
+    # A branch pushed with no changed files (e.g. dev created at the same
+    # commit as main) does not trigger because of paths-ignore; push a commit.
     branches: [main, dev]
     paths-ignore:
       - '.planning/**'
