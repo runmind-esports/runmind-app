@@ -54,7 +54,10 @@ export function PlanSection({ plan }: PlanSectionProps) {
 
   // checkinOpen keeps the card (and its result) on screen even when the
   // refetch after submitting flips the status, e.g. to suspended on triage.
-  const canCheckin = plan.status === 'active' || Boolean(plan.checkin?.pending) || checkinOpen
+  // The backend only accepts a check-in while one is pending (from the
+  // week's Saturday until its deadline); before that the button would only
+  // lead to a 409.
+  const canCheckin = Boolean(plan.checkin?.pending) || checkinOpen
 
   return (
     <div className="space-y-5">
