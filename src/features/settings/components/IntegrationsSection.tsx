@@ -86,16 +86,20 @@ export function IntegrationsSection() {
           onDisconnect={disconnectStrava}
         />
 
-        <IntegrationCard
-          name="Garmin"
-          description="Atividades, sono e VO2max do seu relógio Garmin"
-          icon={<GarminIcon />}
-          color="#007CC3"
-          isConnected={isGarminConnected}
-          isLoading={isGarminLoading || isGarminDisconnecting}
-          onConnect={connectGarmin}
-          onDisconnect={disconnectGarmin}
-        />
+        {/* Garmin hasn't approved the app yet: only shown to someone already
+            connected, so they can still disconnect. */}
+        {isGarminConnected && (
+          <IntegrationCard
+            name="Garmin"
+            description="Atividades, sono e VO2max do seu relógio Garmin"
+            icon={<GarminIcon />}
+            color="#007CC3"
+            isConnected={isGarminConnected}
+            isLoading={isGarminLoading || isGarminDisconnecting}
+            onConnect={connectGarmin}
+            onDisconnect={disconnectGarmin}
+          />
+        )}
 
         {GOOGLE_INTEGRATION_ENABLED && (
           <IntegrationCard
