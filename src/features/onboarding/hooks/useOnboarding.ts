@@ -6,13 +6,20 @@ import { tokenStorage } from '@/shared/lib/apiClient'
 import { onboardingApi } from '../services/onboardingApi'
 import type { SaveProfileRequest } from '../types/onboarding.types'
 import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
+import { MINUTES_UNKNOWN } from '../components/MinutesInput'
+// Deep import (not the my-group barrel): my-group already imports from
+// onboarding, so going through its index.ts would create a cycle.
+import { planoApi } from '@/features/my-group/services/planoApi'
+import type { PlanoDadosRequest } from '@/features/my-group/types/plano.types'
 import { useStrava } from '@/features/strava/hooks/useStrava'
 import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 
-// teste3km is deliberately last: it's the one answer that actually gates
-// plan generation (ClassifyUseCase needs it), so it should be the final
+// teste3km is deliberately near the end: it's the one answer that actually
+// gates plan generation (ClassifyUseCase needs it), so it should be a final
 // commitment before submit rather than buried mid-flow. integrations sits
 // right before it — an optional "connect now" option, not its own screen.
+// The two method-calculator questions follow it (caminhouTeste only when
+// the test was done); they're sent with PUT /corredor/plano/dados.
 const QUESTION_KEYS = [
   'goal',
   'fitness',
@@ -24,7 +31,36 @@ const QUESTION_KEYS = [
   'strength',
   'integrations',
   'teste3km',
+  'caminhouTeste',
+  'maiorCorrida30d',
 ] as const
+
+type QuestionKey = (typeof QUESTION_KEYS)[number]
+
+function hasTeste3km(answers: Answers): boolean {
+  return typeof answers.teste3km === 'number' && answers.teste3km > 0
+}
+
+function activeQuestionKeys(answers: Answers): QuestionKey[] {
+  // Skipped the 3km test ("Ainda não fiz o teste" = 0)? Then asking whether
+  // they walked during it makes no sense.
+  if (answers.teste3km === 0) return QUESTION_KEYS.filter((k) => k !== 'caminhouTeste')
+  return [...QUESTION_KEYS]
+}
+
+// Calculator data onboarding collects but /training/profile doesn't store.
+function mapAnswersToPlanoDados(answers: Answers): PlanoDadosRequest {
+  const dados: PlanoDadosRequest = {}
+  if (hasTeste3km(answers) && typeof answers.caminhouTeste === 'boolean') {
+    dados.caminhouNoTeste = answers.caminhouTeste
+  }
+  if (answers.maiorCorrida30d === MINUTES_UNKNOWN) {
+    dados.maiorCorrida30dMin = null
+  } else if (typeof answers.maiorCorrida30d === 'number' && answers.maiorCorrida30d >= 0) {
+    dados.maiorCorrida30dMin = answers.maiorCorrida30d
+  }
+  return dados
+}
 
 type AnswerValue = string | boolean | number | string[] | null
 type Answers = Record<string, AnswerValue>
@@ -112,14 +148,16 @@ export function useOnboarding() {
   const strava = useStrava()
   const garmin = useGarmin()
 
-  const totalQuestions = QUESTION_KEYS.length
+  const questionKeys = useMemo(() => activeQuestionKeys(answers), [answers])
+  const totalQuestions = questionKeys.length
   const isLastQuestion = currentStep === totalQuestions
+  const currentQuestionKey: QuestionKey | null = currentStep > 0 ? questionKeys[currentStep - 1] ?? null : null
 
   const canProceed = useMemo(() => {
     if (currentStep === 0) {
       return userName.trim().length > 0
     }
-    const questionKey = QUESTION_KEYS[currentStep - 1]
+    const questionKey = questionKeys[currentStep - 1]
     const answer = answers[questionKey]
 
     if (questionKey === 'otherActivities' || questionKey === 'integrations') {
@@ -140,7 +178,7 @@ export function useOnboarding() {
     }
 
     return true
-  }, [currentStep, userName, answers])
+  }, [currentStep, userName, answers, questionKeys])
 
   const submitProfile = useCallback(async () => {
     setIsSubmitting(true)
@@ -148,6 +186,18 @@ export function useOnboarding() {
     try {
       const request = mapAnswersToRequest(answers)
       const response = await onboardingApi.saveProfile(request)
+
+      // Calculator-only answers go to the plan after the profile exists.
+      // Best effort: a failure here must not block onboarding — the
+      // "dados que faltam" form on /group asks again.
+      const dados = mapAnswersToPlanoDados(answers)
+      if (Object.keys(dados).length > 0) {
+        try {
+          await planoApi.updateDados(dados)
+        } catch (error) {
+          console.error('Error saving plano dados:', error)
+        }
+      }
       return response
     } catch (error) {
       console.error('Error saving profile:', error)
@@ -181,14 +231,13 @@ export function useOnboarding() {
         return
       }
 
-      // teste3km is the last question and the only one that actually gates
+      // teste3km is the only question that actually gates
       // plan generation (ClassifyUseCase needs a real time to resolve a
       // group). Skipped it ("Ainda não fiz o teste" sets it to 0)? There's
       // no plan to build yet, so skip the aha-moment screen entirely and
       // go straight to chat — the "complete seu teste" prompt in
       // my-group picks this up later instead.
-      const hasTeste3km = typeof answers.teste3km === 'number' && answers.teste3km > 0
-      if (hasTeste3km) {
+      if (hasTeste3km(answers)) {
         setShowSuccess(true)
       } else {
         router.push('/chat')
@@ -234,6 +283,7 @@ export function useOnboarding() {
     canProceed,
     isLastQuestion,
     totalQuestions,
+    currentQuestionKey,
     goNext,
     goBack,
     setAnswer,

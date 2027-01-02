@@ -7,6 +7,7 @@ import { YesNoInput } from './YesNoInput'
 import { ChipSelect } from './ChipSelect'
 import { TextareaInput } from './TextareaInput'
 import { TimeInput } from './TimeInput'
+import { MinutesInput, MINUTES_UNKNOWN } from './MinutesInput'
 import {
   GoalIcon,
   FitnessIcon,
@@ -22,7 +23,7 @@ import { cn } from '@/lib/utils'
 
 interface QuestionConfig {
   key: string
-  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'multi-select' | 'yes-no-with-details' | 'integrations'
+  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'minutes-input' | 'multi-select' | 'yes-no-with-details' | 'integrations'
   optionKeys?: string[]
 }
 
@@ -40,6 +41,10 @@ export const QUESTIONS: QuestionConfig[] = [
   // so the shared questionIndex→key lookup (QUESTIONS[currentStep-1]) works.
   { key: 'integrations', type: 'integrations' },
   { key: 'teste3km', type: 'time-input' },
+  // Method calculator inputs, right after the 3km test. caminhouTeste is
+  // skipped when the test itself was skipped (see useOnboarding).
+  { key: 'caminhouTeste', type: 'yes-no' },
+  { key: 'maiorCorrida30d', type: 'minutes-input' },
 ]
 
 const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; size?: number }>> = {
@@ -52,10 +57,16 @@ const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; s
   otherActivities: ActivitiesIcon,
   injury: InjuryIcon,
   strength: StrengthIcon,
+  caminhouTeste: Test3kmIcon,
+  maiorCorrida30d: RunningIcon,
 }
 
 export interface QuestionStepProps {
   questionIndex: number
+  // Position shown in "Pergunta {n} de {total}" — differs from
+  // questionIndex + 1 when a conditional question is skipped.
+  stepNumber?: number
+  totalSteps?: number
   value: string | boolean | number | null
   onChange: (key: string, value: string | boolean | number | null) => void
   // yes-no-conditional (running question)
@@ -71,6 +82,8 @@ export interface QuestionStepProps {
 
 export function QuestionStep({
   questionIndex,
+  stepNumber,
+  totalSteps,
   value,
   onChange,
   conditionalValue,
@@ -89,7 +102,9 @@ export function QuestionStep({
   return (
     <div className="rounded-[26px] border border-[var(--ob-border)] bg-[var(--ob-card)] backdrop-blur-md p-6">
       <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--ob-muted-dim)]">
-        {t.navigation.progress.replace('{n}', String(questionIndex + 1))}
+        {t.navigation.progress
+          .replace('{n}', String(stepNumber ?? questionIndex + 1))
+          .replace('{total}', String(totalSteps ?? QUESTIONS.length))}
       </span>
 
       {IconComponent && (
@@ -184,6 +199,16 @@ export function QuestionStep({
             skipLabel={questionData.skipLabel as string}
             minutesLabel={t.options.minutes}
             secondsLabel={t.options.seconds}
+          />
+        )}
+
+        {config.type === 'minutes-input' && 'skipLabel' in questionData && (
+          <MinutesInput
+            value={typeof value === 'number' ? value : null}
+            onChange={(minutes) => onChange(config.key, minutes)}
+            onUnknown={() => onChange(config.key, MINUTES_UNKNOWN)}
+            unknownLabel={questionData.skipLabel as string}
+            minutesLabel={t.options.minutes}
           />
         )}
 

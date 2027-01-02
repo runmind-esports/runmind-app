@@ -40,6 +40,7 @@ export function OnboardingFlow() {
     canProceed,
     isLastQuestion,
     totalQuestions,
+    currentQuestionKey,
     goNext,
     goBack,
     setAnswer,
@@ -48,6 +49,9 @@ export function OnboardingFlow() {
     submitProfile,
   } = useOnboarding()
   const t = getTranslations()
+  // Resolve the question by key, not by step: conditional questions
+  // (caminhouTeste) make step N and QUESTIONS[N - 1] drift apart.
+  const questionIndex = currentQuestionKey ? QUESTIONS.findIndex((q) => q.key === currentQuestionKey) : -1
   const [hasProfile, setHasProfile] = useState<boolean | null>(null)
 
   useEffect(() => {
@@ -136,16 +140,20 @@ export function OnboardingFlow() {
           >
             {currentStep === 0 ? (
               <WelcomeStep name={userName} onConfirm={confirmName} />
-            ) : QUESTIONS[currentStep - 1].key === 'integrations' ? (
+            ) : questionIndex < 0 ? null : QUESTIONS[questionIndex].key === 'integrations' ? (
               <IntegrationsStep
-                questionIndex={currentStep - 1}
+                questionIndex={questionIndex}
+                stepNumber={currentStep}
+                totalSteps={totalQuestions}
                 value={(answers.integrations as string[] | undefined) ?? []}
                 onChange={(v) => setAnswer('integrations', v)}
               />
             ) : (
               <QuestionStep
-                questionIndex={currentStep - 1}
-                value={(answers[QUESTIONS[currentStep - 1].key] as string | boolean | number | null) ?? null}
+                questionIndex={questionIndex}
+                stepNumber={currentStep}
+                totalSteps={totalQuestions}
+                value={(answers[QUESTIONS[questionIndex].key] as string | boolean | number | null) ?? null}
                 onChange={setAnswer}
                 conditionalValue={currentStep === 3 ? (answers.weeklyKm as string | null) : undefined}
                 onConditionalChange={currentStep === 3 ? (v) => setAnswer('weeklyKm', v) : undefined}

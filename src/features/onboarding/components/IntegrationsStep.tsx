@@ -32,11 +32,13 @@ function GarminIcon() {
 
 interface IntegrationsStepProps {
   questionIndex: number
+  stepNumber?: number
+  totalSteps?: number
   value: string[]
   onChange: (keys: string[]) => void
 }
 
-export function IntegrationsStep({ questionIndex, value, onChange }: IntegrationsStepProps) {
+export function IntegrationsStep({ questionIndex, stepNumber, totalSteps, value, onChange }: IntegrationsStepProps) {
   const t = getTranslations()
   const strava = useStrava()
   const garmin = useGarmin()
@@ -53,7 +55,9 @@ export function IntegrationsStep({ questionIndex, value, onChange }: Integration
   return (
     <div className="rounded-[26px] border border-[var(--ob-border)] bg-[var(--ob-card)] backdrop-blur-md p-6">
       <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--ob-muted-dim)]">
-        {t.navigation.progress.replace('{n}', String(questionIndex + 1))}
+        {t.navigation.progress
+          .replace('{n}', String(stepNumber ?? questionIndex + 1))
+          .replace('{total}', String(totalSteps ?? questionIndex + 1))}
       </span>
 
       <div className="w-14 h-14 rounded-2xl bg-[#F2F3F7] flex items-center justify-center mt-3 mb-4 motion-safe:animate-fade-in-up">
