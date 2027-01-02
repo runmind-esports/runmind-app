@@ -1,5 +1,6 @@
 export const translations = {
   ptBR: {
+    locale: 'pt-BR',
     welcome: {
       greeting: 'Olá, {name}!',
       subtitle: 'Vamos configurar seu perfil de corredor em menos de 2 minutos.',
@@ -51,6 +52,15 @@ export const translations = {
         question: 'Quantos dias por semana voce pode treinar?',
         options: ['2 dias', '3 dias', '4 dias', '5 ou mais dias'],
       },
+      planStart: {
+        question: 'Quando você quer começar seu plano?',
+        hint: 'Escolha a melhor data para começar. Dá para mudar depois.',
+        nowLabel: 'Agora',
+        pickLabel: 'Escolher uma data',
+        pickHint: 'Até 4 semanas a partir de hoje',
+        startsOn: 'Seu plano começa na {date}',
+        note: 'O plano sempre começa numa segunda-feira: a da semana escolhida ou, se a semana já estiver adiantada, a seguinte.',
+      },
       otherActivities: {
         question: 'Você pratica outras atividades físicas?',
         hint: 'Selecione todas que pratica (ou nenhuma)',
@@ -92,6 +102,7 @@ export const translations = {
     },
   },
   en: {
+    locale: 'en-US',
     welcome: {
       greeting: 'Hi, {name}!',
       subtitle: "Let's set up your runner profile in less than 2 minutes.",
@@ -142,6 +153,15 @@ export const translations = {
       days: {
         question: 'How many days per week can you train?',
         options: ['2 days', '3 days', '4 days', '5+ days'],
+      },
+      planStart: {
+        question: 'When do you want to start your plan?',
+        hint: 'Pick the best date to start. You can change it later.',
+        nowLabel: 'Now',
+        pickLabel: 'Pick a date',
+        pickHint: 'Up to 4 weeks from today',
+        startsOn: 'Your plan starts on {date}',
+        note: "Plans always start on a Monday: the one of the chosen week or, if that week is already under way, the next one.",
       },
       otherActivities: {
         question: 'Do you practice other physical activities?',

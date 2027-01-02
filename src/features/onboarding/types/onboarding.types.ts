@@ -11,6 +11,9 @@ export interface SaveProfileRequest {
   teste3kmSegundos?: number
   distanciaObjetivo?: string
   preferredDays: string[]
+  // Chosen plan start (YYYY-MM-DD, local date). Omitted for "Agora": the
+  // calculator starts the plan on the next Monday.
+  planStartDate?: string
   longRunDay?: string
   injuriesHistory?: Record<string, unknown>
   goals: string[]

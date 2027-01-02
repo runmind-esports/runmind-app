@@ -8,6 +8,7 @@ import { ChipSelect } from './ChipSelect'
 import { TextareaInput } from './TextareaInput'
 import { TimeInput } from './TimeInput'
 import { MinutesInput, MINUTES_UNKNOWN } from './MinutesInput'
+import { PlanStartInput } from './PlanStartInput'
 import {
   GoalIcon,
   FitnessIcon,
@@ -23,7 +24,7 @@ import { cn } from '@/lib/utils'
 
 interface QuestionConfig {
   key: string
-  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'minutes-input' | 'multi-select' | 'yes-no-with-details' | 'integrations'
+  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'minutes-input' | 'plan-start' | 'multi-select' | 'yes-no-with-details' | 'integrations'
   optionKeys?: string[]
 }
 
@@ -33,6 +34,7 @@ export const QUESTIONS: QuestionConfig[] = [
   { key: 'running', type: 'yes-no-conditional', optionKeys: ['upTo5', 'upTo10', '11to20', '21to30', 'over30'] },
   { key: 'raced', type: 'yes-no' },
   { key: 'days', type: 'single-select', optionKeys: ['2days', '3days', '4days', '5plus'] },
+  { key: 'planStart', type: 'plan-start' },
   { key: 'otherActivities', type: 'multi-select', optionKeys: ['cycling', 'swimming', 'gym', 'functional', 'yogaPilates', 'walking', 'trail', 'capoeira', 'soccer', 'other'] },
   { key: 'injury', type: 'yes-no-with-details' },
   { key: 'strength', type: 'yes-no' },
@@ -54,6 +56,7 @@ const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; s
   raced: RacedIcon,
   teste3km: Test3kmIcon,
   days: DaysIcon,
+  planStart: DaysIcon,
   otherActivities: ActivitiesIcon,
   injury: InjuryIcon,
   strength: StrengthIcon,
@@ -209,6 +212,19 @@ export function QuestionStep({
             onUnknown={() => onChange(config.key, MINUTES_UNKNOWN)}
             unknownLabel={questionData.skipLabel as string}
             minutesLabel={t.options.minutes}
+          />
+        )}
+
+        {config.type === 'plan-start' && 'nowLabel' in questionData && (
+          <PlanStartInput
+            value={typeof value === 'string' ? value : null}
+            onChange={(v) => onChange(config.key, v)}
+            nowLabel={questionData.nowLabel as string}
+            pickLabel={questionData.pickLabel as string}
+            pickHint={questionData.pickHint as string}
+            startsOnLabel={questionData.startsOn as string}
+            note={questionData.note as string}
+            locale={t.locale}
           />
         )}
 

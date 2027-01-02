@@ -7,6 +7,7 @@ import { onboardingApi } from '../services/onboardingApi'
 import type { SaveProfileRequest } from '../types/onboarding.types'
 import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
 import { MINUTES_UNKNOWN } from '../components/MinutesInput'
+import { PLAN_START_NOW } from '../components/PlanStartInput'
 // Deep import (not the my-group barrel): my-group already imports from
 // onboarding, so going through its index.ts would create a cycle.
 import { planApi } from '@/features/my-group/services/planApi'
@@ -26,6 +27,7 @@ const QUESTION_KEYS = [
   'running',
   'raced',
   'days',
+  'planStart',
   'otherActivities',
   'injury',
   'strength',
@@ -133,6 +135,9 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
     // 'any' keeps the field's backend contract satisfied without biasing it.
     trainingPreference: 'any',
     includeStrengthTraining: answers.strength as boolean,
+    ...(typeof answers.planStart === 'string' && answers.planStart !== PLAN_START_NOW
+      ? { planStartDate: answers.planStart }
+      : {}),
   }
 }
 
@@ -160,9 +165,9 @@ export function useOnboarding() {
     const questionKey = questionKeys[currentStep - 1]
     const answer = answers[questionKey]
 
-    if (questionKey === 'otherActivities' || questionKey === 'integrations') {
+    if (questionKey === 'otherActivities' || questionKey === 'integrations' || questionKey === 'planStart') {
       // Multi-select, both optional: zero selections is a valid answer
-      // ("nenhuma" / "conecto depois").
+      // ("nenhuma" / "conecto depois"). planStart defaults to "Agora".
       return true
     }
 

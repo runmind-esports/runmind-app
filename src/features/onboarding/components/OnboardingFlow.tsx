@@ -155,12 +155,12 @@ export function OnboardingFlow() {
                 totalSteps={totalQuestions}
                 value={(answers[QUESTIONS[questionIndex].key] as string | boolean | number | null) ?? null}
                 onChange={setAnswer}
-                conditionalValue={currentStep === 3 ? (answers.weeklyKm as string | null) : undefined}
-                onConditionalChange={currentStep === 3 ? (v) => setAnswer('weeklyKm', v) : undefined}
-                multiValue={currentStep === 6 ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
-                onMultiChange={currentStep === 6 ? (v) => setAnswer('otherActivities', v) : undefined}
-                detailsValue={currentStep === 7 ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
-                onDetailsChange={currentStep === 7 ? (v) => setAnswer('injuryDetails', v) : undefined}
+                conditionalValue={currentQuestionKey === 'running' ? (answers.weeklyKm as string | null) : undefined}
+                onConditionalChange={currentQuestionKey === 'running' ? (v) => setAnswer('weeklyKm', v) : undefined}
+                multiValue={currentQuestionKey === 'otherActivities' ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
+                onMultiChange={currentQuestionKey === 'otherActivities' ? (v) => setAnswer('otherActivities', v) : undefined}
+                detailsValue={currentQuestionKey === 'injury' ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
+                onDetailsChange={currentQuestionKey === 'injury' ? (v) => setAnswer('injuryDetails', v) : undefined}
               />
             )}
           </div>
