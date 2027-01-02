@@ -1,4 +1,5 @@
 // Helpers for the runner's individual plan screens.
+import type { Group, PlanStatus, WorkoutType } from '../types/plan.types'
 
 // "2027-01-04" → "04/01" (parsed as a local date so UTC never shifts it).
 export function formatDayMonth(isoDate: string | undefined | null): string {
@@ -11,22 +12,47 @@ export function formatKm(km: number): string {
   return (Math.round(km * 10) / 10).toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 }
 
-// `faltando` keys are not enumerated by the contract (example:
-// ["teste3km", "objetivo", "diasDisponiveis"]). Accept the short names and
-// the request-field names for each piece of data.
-const FALTANDO_ALIASES: Record<string, string[]> = {
-  teste3km: ['teste3km', 'teste3kmSegundos'],
-  objetivo: ['objetivo', 'objetivoKm'],
-  volume: ['volume', 'volumeKmSemana'],
-  meses: ['meses', 'mesesCorrendo'],
-  dias: ['dias', 'diasDisponiveis'],
-  caminhou: ['caminhou', 'caminhouNoTeste'],
-  maiorCorrida: ['maiorCorrida', 'maiorCorrida30dMin'],
+export const GROUP_LABELS: Record<Group, string> = {
+  beginner: 'Iniciante',
+  intermediate: 'Intermediário',
+  advanced: 'Avançado',
 }
 
-export type FaltandoCampo = keyof typeof FALTANDO_ALIASES
+export const WORKOUT_TYPE_LABELS: Record<WorkoutType, string> = {
+  easy: 'Leve',
+  easy_strides: 'Leve com acelerações',
+  long_run: 'Longão',
+  threshold: 'Limiar',
+  short_intervals: 'Tiros curtos',
+  long_intervals: 'Tiros longos',
+  run_walk: 'Corrida e caminhada',
+}
 
-export function isFaltando(faltando: string[] | null | undefined, campo: FaltandoCampo): boolean {
-  if (!faltando) return false
-  return FALTANDO_ALIASES[campo].some((alias) => faltando.includes(alias))
+export const PLAN_STATUS_LABELS: Record<PlanStatus, string> = {
+  missing_data: 'Faltam dados',
+  active: 'Ativo',
+  suspended: 'Suspenso',
+  new_test: 'Novo teste',
+  send_to_trainer: 'Com o treinador',
+  completed: 'Concluído',
+}
+
+// `missing` holds the short names (profile | test3km | goal |
+// availableDays) or an input field name. Accept both for each piece of
+// data the form can ask for.
+const MISSING_ALIASES = {
+  test3km: ['test3km', 'test3kmSeconds'],
+  goal: ['goal', 'goalKm'],
+  volume: ['volumeKmWeek'],
+  months: ['monthsRunning'],
+  days: ['availableDays'],
+  walkedInTest: ['walkedInTest'],
+  longestRun: ['longestRun30dMin'],
+} as const satisfies Record<string, readonly string[]>
+
+export type MissingField = keyof typeof MISSING_ALIASES
+
+export function isMissing(missing: string[] | null | undefined, field: MissingField): boolean {
+  if (!missing) return false
+  return MISSING_ALIASES[field].some((alias) => missing.includes(alias))
 }

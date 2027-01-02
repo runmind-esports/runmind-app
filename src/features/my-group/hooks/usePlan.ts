@@ -2,37 +2,39 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
-import { planoApi } from '../services/planoApi'
+import { planApi } from '../services/planApi'
 import { myGroupKeys } from './useMyGroup'
-import type { CheckinRequest, PlanoDadosRequest } from '../types/plano.types'
+import type { ApiErrorResponse, CheckinRequest, PlanDataRequest } from '../types/plan.types'
 
-export const planoKeys = {
-  plano: ['plano'] as const,
+export const planKeys = {
+  plan: ['runner-plan'] as const,
 }
 
 function errorMessage(err: unknown, fallback: string): string {
-  if (err instanceof AxiosError && typeof err.response?.data?.error === 'string') {
-    return err.response.data.error
+  if (err instanceof AxiosError) {
+    const data = err.response?.data as Partial<ApiErrorResponse> | undefined
+    if (typeof data?.error === 'string') return data.error
   }
   return fallback
 }
 
 function fieldErrors(err: unknown): Record<string, string> | null {
-  if (err instanceof AxiosError && err.response?.status === 400 && err.response.data?.fields) {
-    return err.response.data.fields as Record<string, string>
+  if (err instanceof AxiosError && err.response?.status === 400) {
+    const data = err.response.data as Partial<ApiErrorResponse> | undefined
+    if (data?.fields) return data.fields
   }
   return null
 }
 
-export function usePlano() {
+export function usePlan() {
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
-    queryKey: planoKeys.plano,
-    queryFn: planoApi.getPlano,
+    queryKey: planKeys.plan,
+    queryFn: planApi.getPlan,
     retry: false,
   })
 
   return {
-    plano: data ?? null,
+    plan: data ?? null,
     isLoading,
     isError,
     isFetching,
@@ -40,19 +42,19 @@ export function usePlano() {
   }
 }
 
-export function useUpdatePlanoDados() {
+export function useUpdatePlanData() {
   const queryClient = useQueryClient()
   const mutation = useMutation({
-    mutationFn: (dados: PlanoDadosRequest) => planoApi.updateDados(dados),
-    onSuccess: (plano) => {
-      queryClient.setQueryData(planoKeys.plano, plano)
+    mutationFn: (request: PlanDataRequest) => planApi.updateData(request),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(planKeys.plan, plan)
       // Changing the 3 km test can also reclassify the group.
       queryClient.invalidateQueries({ queryKey: myGroupKeys.myGroup })
     },
   })
 
   return {
-    updateDados: mutation.mutateAsync,
+    updateData: mutation.mutateAsync,
     isSaving: mutation.isPending,
     fieldErrors: mutation.isError ? fieldErrors(mutation.error) : null,
     error: mutation.isError ? errorMessage(mutation.error, 'Erro ao salvar seus dados. Tente novamente.') : null,
@@ -62,13 +64,13 @@ export function useUpdatePlanoDados() {
 export function useCheckin() {
   const queryClient = useQueryClient()
   const mutation = useMutation({
-    mutationFn: (request: CheckinRequest) => planoApi.checkin(request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: planoKeys.plano }),
+    mutationFn: (request: CheckinRequest) => planApi.checkin(request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: planKeys.plan }),
   })
 
   return {
-    enviar: mutation.mutateAsync,
-    resultado: mutation.data ?? null,
+    submit: mutation.mutateAsync,
+    result: mutation.data ?? null,
     isSending: mutation.isPending,
     fieldErrors: mutation.isError ? fieldErrors(mutation.error) : null,
     error: mutation.isError ? errorMessage(mutation.error, 'Erro ao enviar o check-in. Tente novamente.') : null,

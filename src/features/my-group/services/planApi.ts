@@ -1,17 +1,23 @@
 import { runmidApiClient } from '@/shared/lib/apiClient'
-import type { CheckinRequest, CheckinResponse, PlanoDadosRequest, PlanoResponse } from '../types/plano.types'
+import type {
+  CheckinRequest,
+  CheckinResponse,
+  PacesResponse,
+  PlanDataRequest,
+  PlanResponse,
+} from '../types/plan.types'
 
-export const planoApi = {
+export const planApi = {
   /**
    * The runner's individual plan. Creates it on first call when the data
    * is complete and closes finished weeks before answering. Resolves null
    * on 404 (endpoint/plan not available), so /group keeps working with the
    * group calendar alone.
-   * GET /api/v1/corredor/plano
+   * GET /api/v1/runner/plan
    */
-  getPlano: async (): Promise<PlanoResponse | null> => {
+  getPlan: async (): Promise<PlanResponse | null> => {
     try {
-      const { data } = await runmidApiClient.get<PlanoResponse>('/api/v1/corredor/plano')
+      const { data } = await runmidApiClient.get<PlanResponse>('/api/v1/runner/plan')
       return data
     } catch (error) {
       const err = error as { response?: { status?: number } }
@@ -22,20 +28,30 @@ export const planoApi = {
 
   /**
    * Calculator data onboarding didn't collect. Only sent fields change.
-   * PUT /api/v1/corredor/plano/dados
+   * PUT /api/v1/runner/plan/data
    */
-  updateDados: async (dados: PlanoDadosRequest): Promise<PlanoResponse> => {
-    const { data } = await runmidApiClient.put<PlanoResponse>('/api/v1/corredor/plano/dados', dados)
+  updateData: async (request: PlanDataRequest): Promise<PlanResponse> => {
+    const { data } = await runmidApiClient.put<PlanResponse>('/api/v1/runner/plan/data', request)
     return data
   },
 
   /**
    * Weekly check-in. Opens a clinical triage case on an alarm sign or pain
    * at/above the method's limit.
-   * POST /api/v1/corredor/plano/checkin
+   * POST /api/v1/runner/plan/checkin
    */
   checkin: async (request: CheckinRequest): Promise<CheckinResponse> => {
-    const { data } = await runmidApiClient.post<CheckinResponse>('/api/v1/corredor/plano/checkin', request)
+    const { data } = await runmidApiClient.post<CheckinResponse>('/api/v1/runner/plan/checkin', request)
+    return data
+  },
+
+  /**
+   * Pace zones for a 3 km test time ("16:30" or seconds).
+   * GET /api/v1/runner/plan/paces?test3km=16:30
+   */
+  getPaces: async (test3km: string | number): Promise<PacesResponse> => {
+    const params = typeof test3km === 'number' ? { test3kmSeconds: test3km } : { test3km }
+    const { data } = await runmidApiClient.get<PacesResponse>('/api/v1/runner/plan/paces', { params })
     return data
   },
 }

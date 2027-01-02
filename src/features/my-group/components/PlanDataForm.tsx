@@ -3,16 +3,16 @@
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useUpdatePlanoDados } from '../hooks/usePlano'
-import { isFaltando } from '../utils/plano'
-import type { PlanoDadosRequest } from '../types/plano.types'
+import { useUpdatePlanData } from '../hooks/usePlan'
+import { isMissing } from '../utils/plan'
+import type { PlanDataRequest } from '../types/plan.types'
 
-interface PlanoDadosFormProps {
-  faltando: string[]
+interface PlanDataFormProps {
+  missing: string[]
   onSaved?: () => void
 }
 
-const OBJETIVOS = [5, 10, 21, 42] as const
+const GOALS = [5, 10, 21, 42] as const
 
 const inputCls =
   'w-full rounded-xl bg-background-tertiary px-3 py-2.5 text-base text-foreground placeholder:text-foreground-muted outline-none ring-1 ring-transparent focus:ring-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
@@ -39,62 +39,62 @@ function toNumber(text: string): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
-// "Dados que faltam" — the calculator inputs onboarding didn't collect.
+// Missing-data form — the calculator inputs onboarding didn't collect.
 // Always asks the two new questions (walked in the test, longest run in
 // the last 30 days); asks the rest only when the API lists them in
-// `faltando`. Sends only what was answered (PUT /corredor/plano/dados).
-export function PlanoDadosForm({ faltando, onSaved }: PlanoDadosFormProps) {
-  const { updateDados, isSaving, error, fieldErrors } = useUpdatePlanoDados()
+// `missing`. Sends only what was answered (PUT /runner/plan/data).
+export function PlanDataForm({ missing, onSaved }: PlanDataFormProps) {
+  const { updateData, isSaving, error, fieldErrors } = useUpdatePlanData()
 
-  const precisaTeste = isFaltando(faltando, 'teste3km')
-  const precisaObjetivo = isFaltando(faltando, 'objetivo')
-  const precisaVolume = isFaltando(faltando, 'volume')
-  const precisaMeses = isFaltando(faltando, 'meses')
-  const precisaDias = isFaltando(faltando, 'dias')
+  const needsTest = isMissing(missing, 'test3km')
+  const needsGoal = isMissing(missing, 'goal')
+  const needsVolume = isMissing(missing, 'volume')
+  const needsMonths = isMissing(missing, 'months')
+  const needsDays = isMissing(missing, 'days')
 
-  const [caminhou, setCaminhou] = useState<boolean | null>(null)
-  const [maiorCorrida, setMaiorCorrida] = useState('')
-  const [naoSei, setNaoSei] = useState(false)
-  const [testeMin, setTesteMin] = useState('')
-  const [testeSeg, setTesteSeg] = useState('')
-  const [objetivo, setObjetivo] = useState<(typeof OBJETIVOS)[number] | null>(null)
+  const [walkedInTest, setWalkedInTest] = useState<boolean | null>(null)
+  const [longestRun, setLongestRun] = useState('')
+  const [isUnknown, setIsUnknown] = useState(false)
+  const [testMin, setTestMin] = useState('')
+  const [testSec, setTestSec] = useState('')
+  const [goal, setGoal] = useState<(typeof GOALS)[number] | null>(null)
   const [volume, setVolume] = useState('')
-  const [meses, setMeses] = useState('')
+  const [months, setMonths] = useState('')
 
-  const testeSegundos = (toNumber(testeMin) ?? 0) * 60 + (toNumber(testeSeg) ?? 0)
-  const testeValido = testeSegundos >= 7 * 60 && testeSegundos <= 60 * 60
-  const testeTocado = testeMin !== '' || testeSeg !== ''
+  const testSeconds = (toNumber(testMin) ?? 0) * 60 + (toNumber(testSec) ?? 0)
+  const isTestValid = testSeconds >= 7 * 60 && testSeconds <= 60 * 60
+  const isTestTouched = testMin !== '' || testSec !== ''
 
   const missingRequired =
-    (precisaTeste && !testeValido) ||
-    (precisaObjetivo && objetivo === null) ||
-    (precisaVolume && toNumber(volume) === undefined) ||
-    (precisaMeses && toNumber(meses) === undefined)
+    (needsTest && !isTestValid) ||
+    (needsGoal && goal === null) ||
+    (needsVolume && toNumber(volume) === undefined) ||
+    (needsMonths && toNumber(months) === undefined)
 
-  const buildRequest = (): PlanoDadosRequest => {
-    const req: PlanoDadosRequest = {}
-    if (caminhou !== null) req.caminhouNoTeste = caminhou
-    if (naoSei) req.maiorCorrida30dMin = null
-    else if (toNumber(maiorCorrida) !== undefined) req.maiorCorrida30dMin = toNumber(maiorCorrida)
-    if (precisaTeste && testeValido) req.teste3kmSegundos = testeSegundos
-    if (precisaObjetivo && objetivo !== null) req.objetivoKm = objetivo
-    if (precisaVolume && toNumber(volume) !== undefined) req.volumeKmSemana = toNumber(volume)
-    if (precisaMeses && toNumber(meses) !== undefined) req.mesesCorrendo = toNumber(meses)
+  const buildRequest = (): PlanDataRequest => {
+    const req: PlanDataRequest = {}
+    if (walkedInTest !== null) req.walkedInTest = walkedInTest
+    if (isUnknown) req.longestRun30dMin = null
+    else if (toNumber(longestRun) !== undefined) req.longestRun30dMin = toNumber(longestRun)
+    if (needsTest && isTestValid) req.test3kmSeconds = testSeconds
+    if (needsGoal && goal !== null) req.goalKm = goal
+    if (needsVolume && toNumber(volume) !== undefined) req.volumeKmWeek = toNumber(volume)
+    if (needsMonths && toNumber(months) !== undefined) req.monthsRunning = toNumber(months)
     return req
   }
 
   const request = buildRequest()
   const hasAnything = Object.keys(request).length > 0
-  const fieldError = (campo: string) => fieldErrors?.[campo] ?? null
+  const fieldError = (field: string) => fieldErrors?.[field] ?? null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (missingRequired || !hasAnything) return
     try {
-      await updateDados(request)
+      await updateData(request)
       onSaved?.()
     } catch (err) {
-      console.error('Error saving plano dados:', err)
+      console.error('Error saving plan data:', err)
     }
   }
 
@@ -105,7 +105,7 @@ export function PlanoDadosForm({ faltando, onSaved }: PlanoDadosFormProps) {
         <p className="mt-1 text-sm text-foreground-muted">Leva menos de um minuto.</p>
       </div>
 
-      {precisaTeste && (
+      {needsTest && (
         <div className="space-y-2">
           <p className="text-sm font-bold text-foreground">Qual foi o seu tempo no teste de 3 km?</p>
           <p className="text-xs text-foreground-muted">Corra 3 km no seu ritmo mais forte possível e digite o tempo total.</p>
@@ -116,8 +116,8 @@ export function PlanoDadosForm({ faltando, onSaved }: PlanoDadosFormProps) {
               min={0}
               placeholder="min"
               aria-label="Minutos do teste de 3 km"
-              value={testeMin}
-              onChange={(e) => setTesteMin(e.target.value)}
+              value={testMin}
+              onChange={(e) => setTestMin(e.target.value)}
               className={cn(inputCls, 'w-20 text-center')}
             />
             <span className="font-bold text-foreground-muted">:</span>
@@ -128,27 +128,27 @@ export function PlanoDadosForm({ faltando, onSaved }: PlanoDadosFormProps) {
               max={59}
               placeholder="seg"
               aria-label="Segundos do teste de 3 km"
-              value={testeSeg}
-              onChange={(e) => setTesteSeg(e.target.value)}
+              value={testSec}
+              onChange={(e) => setTestSec(e.target.value)}
               className={cn(inputCls, 'w-20 text-center')}
             />
           </div>
-          {testeTocado && !testeValido && <p className="text-xs text-red-400">O tempo precisa ficar entre 7 e 60 minutos.</p>}
-          {fieldError('teste3kmSegundos') && <p className="text-xs text-red-400">{fieldError('teste3kmSegundos')}</p>}
+          {isTestTouched && !isTestValid && <p className="text-xs text-red-400">O tempo precisa ficar entre 7 e 60 minutos.</p>}
+          {fieldError('test3kmSeconds') && <p className="text-xs text-red-400">{fieldError('test3kmSeconds')}</p>}
         </div>
       )}
 
       <div className="space-y-2">
-        <p className="text-sm font-bold text-foreground">Você caminhou durante o teste de 3 km?</p>
+        <p className="text-sm font-bold text-foreground">Você walkedInTest durante o teste de 3 km?</p>
         <div className="flex gap-2">
-          <Choice selected={caminhou === true} onClick={() => setCaminhou(true)}>
+          <Choice selected={walkedInTest === true} onClick={() => setWalkedInTest(true)}>
             Sim
           </Choice>
-          <Choice selected={caminhou === false} onClick={() => setCaminhou(false)}>
+          <Choice selected={walkedInTest === false} onClick={() => setWalkedInTest(false)}>
             Não
           </Choice>
         </div>
-        {fieldError('caminhouNoTeste') && <p className="text-xs text-red-400">{fieldError('caminhouNoTeste')}</p>}
+        {fieldError('walkedInTest') && <p className="text-xs text-red-400">{fieldError('walkedInTest')}</p>}
       </div>
 
       <div className="space-y-2">
@@ -160,42 +160,42 @@ export function PlanoDadosForm({ faltando, onSaved }: PlanoDadosFormProps) {
             min={0}
             placeholder="Ex.: 40"
             aria-label="Maior corrida nos últimos 30 dias, em minutos"
-            value={naoSei ? '' : maiorCorrida}
-            disabled={naoSei}
-            onChange={(e) => setMaiorCorrida(e.target.value)}
+            value={isUnknown ? '' : longestRun}
+            disabled={isUnknown}
+            onChange={(e) => setLongestRun(e.target.value)}
             className={cn(inputCls, 'flex-1 disabled:opacity-40')}
           />
           <button
             type="button"
-            onClick={() => setNaoSei((v) => !v)}
-            aria-pressed={naoSei}
+            onClick={() => setIsUnknown((v) => !v)}
+            aria-pressed={isUnknown}
             className={cn(
               'min-h-[44px] shrink-0 rounded-xl px-4 text-sm font-bold transition-colors',
-              naoSei ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted hover:text-foreground'
+              isUnknown ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted hover:text-foreground'
             )}
           >
             Não sei
           </button>
         </div>
         <p className="text-xs text-foreground-muted">Opcional.</p>
-        {fieldError('maiorCorrida30dMin') && <p className="text-xs text-red-400">{fieldError('maiorCorrida30dMin')}</p>}
+        {fieldError('longestRun30dMin') && <p className="text-xs text-red-400">{fieldError('longestRun30dMin')}</p>}
       </div>
 
-      {precisaObjetivo && (
+      {needsGoal && (
         <div className="space-y-2">
           <p className="text-sm font-bold text-foreground">Qual distância você quer correr?</p>
           <div className="flex gap-2">
-            {OBJETIVOS.map((o) => (
-              <Choice key={o} selected={objetivo === o} onClick={() => setObjetivo(o)}>
+            {GOALS.map((o) => (
+              <Choice key={o} selected={goal === o} onClick={() => setGoal(o)}>
                 {o} km
               </Choice>
             ))}
           </div>
-          {fieldError('objetivoKm') && <p className="text-xs text-red-400">{fieldError('objetivoKm')}</p>}
+          {fieldError('goalKm') && <p className="text-xs text-red-400">{fieldError('goalKm')}</p>}
         </div>
       )}
 
-      {precisaVolume && (
+      {needsVolume && (
         <label className="block space-y-2">
           <span className="text-sm font-bold text-foreground">Quantos km você corre por semana hoje?</span>
           <input
@@ -207,27 +207,27 @@ export function PlanoDadosForm({ faltando, onSaved }: PlanoDadosFormProps) {
             onChange={(e) => setVolume(e.target.value)}
             className={inputCls}
           />
-          {fieldError('volumeKmSemana') && <p className="text-xs text-red-400">{fieldError('volumeKmSemana')}</p>}
+          {fieldError('volumeKmWeek') && <p className="text-xs text-red-400">{fieldError('volumeKmWeek')}</p>}
         </label>
       )}
 
-      {precisaMeses && (
+      {needsMonths && (
         <label className="block space-y-2">
-          <span className="text-sm font-bold text-foreground">Há quantos meses você corre?</span>
+          <span className="text-sm font-bold text-foreground">Há quantos months você corre?</span>
           <input
             type="number"
             inputMode="numeric"
             min={0}
             placeholder="Ex.: 6 (0 se está começando)"
-            value={meses}
-            onChange={(e) => setMeses(e.target.value)}
+            value={months}
+            onChange={(e) => setMonths(e.target.value)}
             className={inputCls}
           />
-          {fieldError('mesesCorrendo') && <p className="text-xs text-red-400">{fieldError('mesesCorrendo')}</p>}
+          {fieldError('monthsRunning') && <p className="text-xs text-red-400">{fieldError('monthsRunning')}</p>}
         </label>
       )}
 
-      {precisaDias && (
+      {needsDays && (
         <p className="rounded-xl bg-background-tertiary px-3 py-2.5 text-xs leading-relaxed text-foreground-muted">
           Também falta saber quantos dias por semana você pode treinar. Conte para a Kili no chat.
         </p>

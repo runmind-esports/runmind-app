@@ -50,7 +50,7 @@ export function OnboardingFlow() {
   } = useOnboarding()
   const t = getTranslations()
   // Resolve the question by key, not by step: conditional questions
-  // (caminhouTeste) make step N and QUESTIONS[N - 1] drift apart.
+  // (walkedInTest) make step N and QUESTIONS[N - 1] drift apart.
   const questionIndex = currentQuestionKey ? QUESTIONS.findIndex((q) => q.key === currentQuestionKey) : -1
   const [hasProfile, setHasProfile] = useState<boolean | null>(null)
 

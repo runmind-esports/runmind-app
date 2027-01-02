@@ -100,7 +100,7 @@ export function WeekDayList({ dias, weekNumero }: WeekDayListProps) {
                     {today ? ' · HOJE' : ''}
                   </span>
                   <span className="shrink-0 text-[11px] font-bold text-foreground-muted">
-                    {typeof d.minutos === 'number' && d.minutos > 0 ? `${d.minutos} min · ` : ''}
+                    {typeof d.minutes === 'number' && d.minutes > 0 ? `${d.minutes} min · ` : ''}
                     {d.km || '—'}
                   </span>
                 </span>

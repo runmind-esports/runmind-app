@@ -1,70 +1,92 @@
-// Runner-facing individual plan (GET /api/v1/corredor/plano and friends).
-// Mirrors runmid-api-calc/docs/calculadora-api.md, section "Corredor".
-import type { Perfil, Semana, StatusPlano } from '@/shared/types/calculadora.types'
+// Runner-facing individual plan (GET /api/v1/runner/plan and friends).
+// Mirrors runmid-api-calc/docs/calculator-api.md and the Go DTOs in
+// runmid-api-calc/internal/calculator/adapters/dto.go (source of truth).
+import type { Group, Paces, PlanStatus, Profile, Week } from '@/shared/types/calculator.types'
 
 export type {
-  Grupo,
-  Perfil,
-  Ritmos,
-  Semana,
-  StatusPlano,
-  Treino,
-  Decisao,
-  TipoTreino,
-} from '@/shared/types/calculadora.types'
+  Decision,
+  Group,
+  Pace,
+  PaceRange,
+  Paces,
+  PlanStatus,
+  Profile,
+  Week,
+  Workout,
+  WorkoutType,
+} from '@/shared/types/calculator.types'
 
-export interface CheckinInfo {
-  semana: number
-  pendente: boolean
+// Known `missing` values; the API may also send an input field name
+// (e.g. "test3kmSeconds", "goalKm").
+export type MissingKey = 'profile' | 'test3km' | 'goal' | 'availableDays'
+
+export interface CheckinView {
+  week: number
+  pending: boolean
   // YYYY-MM-DD
-  prazo: string
+  deadline: string
 }
 
-export interface PlanoResponse {
-  status: StatusPlano
-  // e.g. ["teste3km", "objetivo", "diasDisponiveis"]
-  faltando: string[]
-  metodoVersao: number
-  inicio: string
-  // 0 before the start; > total after the end
-  semanaAtual: number
-  totalSemanas: number
-  // Not guaranteed while status is sem_dados (no profile can be computed yet)
-  perfil?: Perfil | null
-  semanas?: Semana[] | null
-  checkin?: CheckinInfo | null
-  // text for the runner when status != ativo
-  mensagem?: string
+export interface PlanResponse {
+  status: PlanStatus
+  missing: string[]
+  methodVersion?: number
+  // YYYY-MM-DD, omitted before the plan exists
+  start?: string
+  // 0 before the start; > totalWeeks after the end
+  currentWeek: number
+  totalWeeks: number
+  // Absent while status is missing_data (no profile can be computed yet)
+  profile?: Profile
+  weeks: Week[]
+  checkin: CheckinView | null
+  // text for the runner when status != active
+  message?: string
 }
 
-// PUT /api/v1/corredor/plano/dados — every field optional; only what is
-// sent gets updated.
-export interface PlanoDadosRequest {
+// PUT /api/v1/runner/plan/data — every field optional; only what is sent
+// gets updated.
+export interface PlanDataRequest {
   // 7 to 60 min
-  teste3kmSegundos?: number
-  caminhouNoTeste?: boolean
+  test3kmSeconds?: number
+  walkedInTest?: boolean
   // null = "não sei"
-  maiorCorrida30dMin?: number | null
-  volumeKmSemana?: number
-  mesesCorrendo?: number
-  objetivoKm?: 5 | 10 | 21 | 42
+  longestRun30dMin?: number | null
+  volumeKmWeek?: number
+  monthsRunning?: number
+  goalKm?: 5 | 10 | 21 | 42
 }
 
-// POST /api/v1/corredor/plano/checkin
+// POST /api/v1/runner/plan/checkin
 export interface CheckinRequest {
-  semana?: number
-  dorMax: number
-  dorMudouOuPersistiu: boolean
-  esforcoAcima: boolean
-  sinalAlarme: boolean
-  treinosFeitos?: number
+  week?: number
+  painMax: number
+  painChangedOrPersisted: boolean
+  effortAbove: boolean
+  alarmSign: boolean
+  workoutsDone?: number
   // up to 500 chars
-  observacao?: string
+  comment?: string
 }
 
 export interface CheckinResponse {
-  semana: number
-  registrado: boolean
-  triagemAberta: boolean
-  mensagem: string
+  week: number
+  recorded: boolean
+  triageOpened: boolean
+  message: string
 }
+
+// GET /api/v1/runner/plan/paces?test3km=16:30
+export interface PacesResponse {
+  index: number
+  groupByPace: Group
+  paces: Paces
+}
+
+// 400 body: `fields` maps an input path to a pt-BR message
+export interface ApiErrorResponse {
+  error: string
+  code: string
+  fields?: Record<string, string>
+}
+

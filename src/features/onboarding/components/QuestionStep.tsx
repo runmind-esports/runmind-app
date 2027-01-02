@@ -41,10 +41,10 @@ export const QUESTIONS: QuestionConfig[] = [
   // so the shared questionIndex→key lookup (QUESTIONS[currentStep-1]) works.
   { key: 'integrations', type: 'integrations' },
   { key: 'teste3km', type: 'time-input' },
-  // Method calculator inputs, right after the 3km test. caminhouTeste is
+  // Method calculator inputs, right after the 3km test. walkedInTest is
   // skipped when the test itself was skipped (see useOnboarding).
-  { key: 'caminhouTeste', type: 'yes-no' },
-  { key: 'maiorCorrida30d', type: 'minutes-input' },
+  { key: 'walkedInTest', type: 'yes-no' },
+  { key: 'longestRun30d', type: 'minutes-input' },
 ]
 
 const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; size?: number }>> = {
@@ -57,8 +57,8 @@ const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; s
   otherActivities: ActivitiesIcon,
   injury: InjuryIcon,
   strength: StrengthIcon,
-  caminhouTeste: Test3kmIcon,
-  maiorCorrida30d: RunningIcon,
+  walkedInTest: Test3kmIcon,
+  longestRun30d: RunningIcon,
 }
 
 export interface QuestionStepProps {

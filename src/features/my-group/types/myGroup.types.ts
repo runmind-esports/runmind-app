@@ -6,7 +6,7 @@ export interface DiaTreino {
   // Planned duration in minutes, filled by the method calculator (the
   // backend also puts the workout's "como fazer" in `descricao`). Absent
   // on older plans.
-  minutos?: number
+  minutes?: number
   // Populated only in the corredor-facing "meu grupo" response — never
   // on the trainer-facing (shared) plano-dias.
   data?: string

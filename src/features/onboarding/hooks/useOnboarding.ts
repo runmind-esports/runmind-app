@@ -9,8 +9,8 @@ import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
 import { MINUTES_UNKNOWN } from '../components/MinutesInput'
 // Deep import (not the my-group barrel): my-group already imports from
 // onboarding, so going through its index.ts would create a cycle.
-import { planoApi } from '@/features/my-group/services/planoApi'
-import type { PlanoDadosRequest } from '@/features/my-group/types/plano.types'
+import { planApi } from '@/features/my-group/services/planApi'
+import type { PlanDataRequest } from '@/features/my-group/types/plan.types'
 import { useStrava } from '@/features/strava/hooks/useStrava'
 import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 
@@ -18,8 +18,8 @@ import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 // gates plan generation (ClassifyUseCase needs it), so it should be a final
 // commitment before submit rather than buried mid-flow. integrations sits
 // right before it — an optional "connect now" option, not its own screen.
-// The two method-calculator questions follow it (caminhouTeste only when
-// the test was done); they're sent with PUT /corredor/plano/dados.
+// The two method-calculator questions follow it (walkedInTest only when
+// the test was done); they're sent with PUT /runner/plan/data.
 const QUESTION_KEYS = [
   'goal',
   'fitness',
@@ -31,35 +31,35 @@ const QUESTION_KEYS = [
   'strength',
   'integrations',
   'teste3km',
-  'caminhouTeste',
-  'maiorCorrida30d',
+  'walkedInTest',
+  'longestRun30d',
 ] as const
 
 type QuestionKey = (typeof QUESTION_KEYS)[number]
 
-function hasTeste3km(answers: Answers): boolean {
+function hasTest3km(answers: Answers): boolean {
   return typeof answers.teste3km === 'number' && answers.teste3km > 0
 }
 
 function activeQuestionKeys(answers: Answers): QuestionKey[] {
   // Skipped the 3km test ("Ainda não fiz o teste" = 0)? Then asking whether
   // they walked during it makes no sense.
-  if (answers.teste3km === 0) return QUESTION_KEYS.filter((k) => k !== 'caminhouTeste')
+  if (answers.teste3km === 0) return QUESTION_KEYS.filter((k) => k !== 'walkedInTest')
   return [...QUESTION_KEYS]
 }
 
 // Calculator data onboarding collects but /training/profile doesn't store.
-function mapAnswersToPlanoDados(answers: Answers): PlanoDadosRequest {
-  const dados: PlanoDadosRequest = {}
-  if (hasTeste3km(answers) && typeof answers.caminhouTeste === 'boolean') {
-    dados.caminhouNoTeste = answers.caminhouTeste
+function mapAnswersToPlanData(answers: Answers): PlanDataRequest {
+  const data: PlanDataRequest = {}
+  if (hasTest3km(answers) && typeof answers.walkedInTest === 'boolean') {
+    data.walkedInTest = answers.walkedInTest
   }
-  if (answers.maiorCorrida30d === MINUTES_UNKNOWN) {
-    dados.maiorCorrida30dMin = null
-  } else if (typeof answers.maiorCorrida30d === 'number' && answers.maiorCorrida30d >= 0) {
-    dados.maiorCorrida30dMin = answers.maiorCorrida30d
+  if (answers.longestRun30d === MINUTES_UNKNOWN) {
+    data.longestRun30dMin = null
+  } else if (typeof answers.longestRun30d === 'number' && answers.longestRun30d >= 0) {
+    data.longestRun30dMin = answers.longestRun30d
   }
-  return dados
+  return data
 }
 
 type AnswerValue = string | boolean | number | string[] | null
@@ -189,13 +189,13 @@ export function useOnboarding() {
 
       // Calculator-only answers go to the plan after the profile exists.
       // Best effort: a failure here must not block onboarding — the
-      // "dados que faltam" form on /group asks again.
-      const dados = mapAnswersToPlanoDados(answers)
-      if (Object.keys(dados).length > 0) {
+      // missing-data form on /group asks again.
+      const planData = mapAnswersToPlanData(answers)
+      if (Object.keys(planData).length > 0) {
         try {
-          await planoApi.updateDados(dados)
+          await planApi.updateData(planData)
         } catch (error) {
-          console.error('Error saving plano dados:', error)
+          console.error('Error saving plan data:', error)
         }
       }
       return response
@@ -237,7 +237,7 @@ export function useOnboarding() {
       // no plan to build yet, so skip the aha-moment screen entirely and
       // go straight to chat — the "complete seu teste" prompt in
       // my-group picks this up later instead.
-      if (hasTeste3km(answers)) {
+      if (hasTest3km(answers)) {
         setShowSuccess(true)
       } else {
         router.push('/chat')

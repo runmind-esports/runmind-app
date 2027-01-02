@@ -38,11 +38,11 @@ export const translations = {
         hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. Precisa ser um teste recente (não vale um resultado de meses atrás) — é esse resultado que gera o seu plano de treino. Sem ele, seu plano fica pendente até você completar o teste.',
         skipLabel: 'Ainda não fiz o teste',
       },
-      caminhouTeste: {
+      walkedInTest: {
         question: 'Você caminhou durante o teste de 3 km?',
         hint: 'Tudo bem se caminhou. Nesse caso, seus treinos começam guiados pelo esforço, não pelo ritmo.',
       },
-      maiorCorrida30d: {
+      longestRun30d: {
         question: 'Qual foi a sua maior corrida nos últimos 30 dias?',
         hint: 'O tempo total, em minutos. Se não lembrar, tudo bem.',
         skipLabel: 'Não sei',
@@ -130,11 +130,11 @@ export const translations = {
         hint: "Run 3km at your strongest effort and enter the total time. It needs to be a recent test (a result from months ago won't do) — this is what generates your training plan. Without it, your plan stays pending until you complete the test.",
         skipLabel: "I haven't done the test yet",
       },
-      caminhouTeste: {
+      walkedInTest: {
         question: 'Did you walk during the 3km test?',
         hint: "It's fine if you did. In that case your workouts start guided by effort, not pace.",
       },
-      maiorCorrida30d: {
+      longestRun30d: {
         question: 'What was your longest run in the last 30 days?',
         hint: "Total time, in minutes. It's fine if you don't remember.",
         skipLabel: "I don't know",

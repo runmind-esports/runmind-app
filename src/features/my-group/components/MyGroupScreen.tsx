@@ -5,9 +5,9 @@ import { ArrowLeft, ChevronDown, ChevronUp, Loader2, Timer } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMyGroup } from '../hooks/useMyGroup'
 import { useRetryTeste3km } from '../hooks/useRetryTeste3km'
-import { usePlano } from '../hooks/usePlano'
+import { usePlan } from '../hooks/usePlan'
 import { GroupCalendar } from './GroupCalendar'
-import { PlanoSection } from './PlanoSection'
+import { PlanSection } from './PlanSection'
 import { AhaMomentScreen } from '@/features/onboarding'
 
 function clamp(v: number, min: number, max: number) {
@@ -143,13 +143,13 @@ function MissingTeste3km({ onClassified }: { onClassified: () => void }) {
 export function MyGroupScreen() {
   const router = useRouter()
   const { myGroup, isLoading: groupLoading, isError, isFetching, refetch } = useMyGroup()
-  const plano = usePlano()
+  const planQuery = usePlan()
   const [justClassified, setJustClassified] = useState(false)
-  const isLoading = groupLoading || plano.isLoading
-  // With an individual plan (GET /corredor/plano), missing data — including
-  // the 3 km test — is collected by PlanoSection's own form instead of the
+  const isLoading = groupLoading || planQuery.isLoading
+  // With an individual plan (GET /runner/plan), missing data — including
+  // the 3 km test — is collected by PlanSection's own form instead of the
   // legacy MissingTeste3km flow, so the runner never sees two prompts.
-  const hasPlano = plano.plano !== null
+  const hasPlan = planQuery.plan !== null
 
   if (justClassified) {
     return <AhaMomentScreen returnTo="/group" />
@@ -187,12 +187,12 @@ export function MyGroupScreen() {
             </div>
           ) : (
             <div className="space-y-5">
-              {plano.isError && (
+              {planQuery.isError && (
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-background-secondary px-4 py-3 text-sm text-foreground-muted">
                   <span>Erro ao carregar seu plano individual.</span>
                   <button
-                    onClick={() => plano.refetch()}
-                    disabled={plano.isFetching}
+                    onClick={() => planQuery.refetch()}
+                    disabled={planQuery.isFetching}
                     className="shrink-0 px-3 py-1.5 rounded-full bg-accent text-background text-xs font-bold hover:opacity-90 transition-all disabled:opacity-50"
                   >
                     Tentar novamente
@@ -200,13 +200,13 @@ export function MyGroupScreen() {
                 </div>
               )}
 
-              {plano.plano && <PlanoSection plano={plano.plano} />}
+              {planQuery.plan && <PlanSection plan={planQuery.plan} />}
 
               {!myGroup ? (
-                !hasPlano && <MissingTeste3km onClassified={() => setJustClassified(true)} />
+                !hasPlan && <MissingTeste3km onClassified={() => setJustClassified(true)} />
               ) : (
                 <div className="space-y-5">
-                  {hasPlano && (
+                  {hasPlan && (
                     <p className="pt-2 text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
                       Calendário do grupo
                     </p>
