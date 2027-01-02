@@ -8,6 +8,7 @@ import { useRetryTeste3km } from '../hooks/useRetryTeste3km'
 import { usePlan } from '../hooks/usePlan'
 import { GroupCalendar } from './GroupCalendar'
 import { PlanSection } from './PlanSection'
+import { findCurrentWeek } from '../utils/currentWeek'
 import { AhaMomentScreen } from '@/features/onboarding'
 
 function clamp(v: number, min: number, max: number) {
@@ -203,7 +204,15 @@ export function MyGroupScreen() {
                 </div>
               )}
 
-              {planQuery.plan && <PlanSection plan={planQuery.plan} />}
+              {planQuery.plan && (
+                <PlanSection
+                  plan={planQuery.plan}
+                  groupWeek={
+                    myGroup?.grupo.planoDias?.length ? findCurrentWeek(myGroup.grupo.planoDias) : undefined
+                  }
+                  distance={myGroup?.grupo.distancia?.replace(/(\d)km$/i, '$1 km')}
+                />
+              )}
 
               {hasIndividualPlan ? null : !myGroup ? (
                 !hasPlan && <MissingTeste3km onClassified={() => setJustClassified(true)} />

@@ -1,21 +1,27 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, ChevronLeft, ChevronRight, ClipboardCheck, Flag, Info, Stethoscope, Timer, Zap } from 'lucide-react'
+import { ClipboardCheck, Flag, Info, Stethoscope, Timer } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CheckinCard } from './CheckinCard'
 import { PlanDataForm } from './PlanDataForm'
-import { formatDayMonth, formatKm, formatWorkoutDay, GROUP_LABELS } from '../utils/plan'
-import type { PlanResponse, Profile, Week, Workout } from '../types/plan.types'
+import { CurrentWeek } from './CurrentWeek'
+import type { DiaTreino, SemanaTreino } from '../types/myGroup.types'
+import { GROUP_LABELS } from '../utils/plan'
+import type { PlanResponse, Profile, Week } from '../types/plan.types'
 
 interface PlanSectionProps {
   plan: PlanResponse
+  // The current week from "meu grupo" (same source as the app), with the
+  // days' status; without it, the calculator's week is shown.
+  groupWeek?: SemanaTreino
+  distance?: string
 }
 
 // The runner's individual plan (GET /runner/plan): status notices, the
 // top card with group + pace zones, the weekly check-in and the week view.
-export function PlanSection({ plan }: PlanSectionProps) {
+export function PlanSection({ plan, groupWeek, distance }: PlanSectionProps) {
   const [checkinOpen, setCheckinOpen] = useState(Boolean(plan.checkin?.pending))
 
   // Opens itself when a check-in becomes due; closing is always manual so
@@ -59,11 +65,22 @@ export function PlanSection({ plan }: PlanSectionProps) {
   // lead to a 409.
   const canCheckin = Boolean(plan.checkin?.pending) || checkinOpen
 
+  const week = plan.status === 'suspended' ? undefined : groupWeek ?? calculatorWeek(plan)
+  const groupLabel = plan.profile ? plan.profile.groupLabel || GROUP_LABELS[plan.profile.group] : undefined
+
   return (
     <div className="space-y-5">
       <StatusNotice plan={plan} />
 
-      {plan.profile && <PlanTopCard plan={plan} profile={plan.profile} />}
+      {week && (
+        <CurrentWeek
+          semana={week}
+          groupLabel={groupLabel}
+          distance={distance}
+          totalWeeks={plan.totalWeeks}
+          startsOn={plan.currentWeek === 0 ? plan.start : undefined}
+        />
+      )}
 
       {canCheckin &&
         (checkinOpen ? (
@@ -83,11 +100,40 @@ export function PlanSection({ plan }: PlanSectionProps) {
           </button>
         ))}
 
-      {plan.weeks && plan.weeks.length > 0 && plan.status !== 'suspended' && (
-        <PlanWeekView weeks={plan.weeks} currentWeek={plan.currentWeek} />
-      )}
+      {plan.profile && <PacesCard profile={plan.profile} />}
     </div>
   )
+}
+
+// The calculator's current week (week 1 before the start) as the 7 days
+// the week view shows, for when "meu grupo" has no calendar.
+function calculatorWeek(plan: PlanResponse): SemanaTreino | undefined {
+  const weeks = plan.weeks ?? []
+  const w: Week | undefined =
+    weeks.find((s) => s.current) ?? weeks.find((s) => s.number === Math.max(plan.currentWeek, 1))
+  if (!w || !w.start) return undefined
+  const start = new Date(`${w.start}T12:00:00`)
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const dias: DiaTreino[] = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start)
+    d.setDate(start.getDate() + i)
+    return { tipo: 'descanso', titulo: 'Descanso', descricao: 'Dia livre para recuperar.', km: '', data: iso(d) }
+  })
+  for (const t of w.workouts) {
+    if (!t.date) continue
+    const i = dias.findIndex((d) => d.data === t.date)
+    if (i < 0) continue
+    dias[i] = {
+      tipo: t.type === 'long_run' ? 'longao' : t.hard ? 'qualidade' : 'facil',
+      titulo: t.title,
+      descricao: t.howTo,
+      km: String(t.km),
+      minutes: t.minutes,
+      data: t.date,
+    }
+  }
+  return { numero: w.number, dias }
 }
 
 function StatusNotice({ plan }: { plan: PlanResponse }) {
@@ -150,7 +196,7 @@ function StatusNotice({ plan }: { plan: PlanResponse }) {
   return null
 }
 
-function PlanTopCard({ plan, profile }: { plan: PlanResponse; profile: Profile }) {
+function PacesCard({ profile }: { profile: Profile }) {
   const p = profile.paces
   const zones = [
     { label: 'Leve', text: p.easy.text },
@@ -158,29 +204,11 @@ function PlanTopCard({ plan, profile }: { plan: PlanResponse; profile: Profile }
     { label: 'Tiros longos', text: p.longIntervals.text },
     { label: 'Supramáxima', text: p.supramaximal.text },
   ]
-  const currentWeek = Math.min(Math.max(plan.currentWeek, 0), plan.totalWeeks)
 
   return (
-    <div className="rounded-2xl bg-background-secondary p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-foreground-muted">Seu grupo</p>
-          <p className="font-display text-lg font-bold text-foreground">{profile.groupLabel || GROUP_LABELS[profile.group]}</p>
-        </div>
-        <div className="text-right">
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-foreground-muted">Semana</p>
-          <p className="font-display text-lg font-bold tabular-nums text-foreground">
-            {plan.currentWeek === 0 ? '—' : currentWeek}
-            <span className="text-sm text-foreground-muted"> / {plan.totalWeeks}</span>
-          </p>
-        </div>
-      </div>
-
-      {plan.currentWeek === 0 && plan.start && (
-        <p className="mt-1 text-xs text-foreground-muted">Seu plano começa na segunda, {formatDayMonth(plan.start)}.</p>
-      )}
-
-      <div className="mt-4 grid grid-cols-2 gap-2">
+    <div className="rounded-3xl bg-background-secondary p-5">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">Seus ritmos</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {zones.map((z) => {
           const isNotUsed = z.text.trim().toLowerCase() === 'não usar'
           return (
@@ -198,137 +226,7 @@ function PlanTopCard({ plan, profile }: { plan: PlanResponse; profile: Profile }
           Como você caminhou no teste, treine pelo esforço: os ritmos acima são só uma referência.
         </p>
       )}
-
-      {profile.plan.text && (
-        <p className="mt-4 text-sm leading-relaxed text-foreground">{profile.plan.text}</p>
-      )}
+      {profile.plan.text && <p className="mt-4 text-sm leading-relaxed text-foreground">{profile.plan.text}</p>}
     </div>
-  )
-}
-
-function PlanWeekView({ weeks, currentWeek }: { weeks: Week[]; currentWeek: number }) {
-  const sorted = useMemo(() => [...weeks].sort((a, b) => a.number - b.number), [weeks])
-  const initialIndex = useMemo(() => {
-    const byFlag = sorted.findIndex((s) => s.current)
-    if (byFlag >= 0) return byFlag
-    const byNumber = sorted.findIndex((s) => s.number === currentWeek)
-    if (byNumber >= 0) return byNumber
-    return currentWeek > (sorted[sorted.length - 1]?.number ?? 0) ? sorted.length - 1 : 0
-  }, [sorted, currentWeek])
-  const [index, setIndex] = useState(initialIndex)
-
-  useEffect(() => setIndex(initialIndex), [initialIndex])
-
-  const week = sorted[index]
-  if (!week) return null
-  // In calendar order when the plan has dates, else in the method's order.
-  const workouts = [...week.workouts].sort((a, b) =>
-    a.date && b.date ? a.date.localeCompare(b.date) : a.order - b.order
-  )
-
-  return (
-    <div className="rounded-2xl bg-background-secondary p-5">
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          disabled={index === 0}
-          aria-label="Semana anterior"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:opacity-30"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <div className="text-center">
-          <p className="font-display text-base font-bold text-foreground">
-            Semana {week.number}
-            {week.current && <span className="ml-2 rounded-full bg-accent-dim px-2 py-0.5 text-[10px] font-bold text-accent">ATUAL</span>}
-          </p>
-          <p className="text-xs text-foreground-muted">
-            {week.start && week.end ? `${formatDayMonth(week.start)} a ${formatDayMonth(week.end)} · ` : ''}
-            {week.label}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIndex((i) => Math.min(sorted.length - 1, i + 1))}
-          disabled={index === sorted.length - 1}
-          aria-label="Próxima semana"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:opacity-30"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
-      </div>
-
-      <div className="mt-3 flex justify-center gap-4 text-xs text-foreground-muted tabular-nums">
-        <span>{week.volumeMin} min</span>
-        <span>{formatKm(week.km)} km</span>
-        <span>
-          {week.sessions} {week.sessions === 1 ? 'treino' : 'treinos'}
-        </span>
-      </div>
-
-      {week.decision && (
-        <div
-          className={cn(
-            'mt-4 rounded-xl px-3 py-2.5 text-xs leading-relaxed',
-            week.decision.seekCare ? 'bg-[rgba(225,29,72,0.1)]' : 'bg-[rgba(245,158,11,0.1)]'
-          )}
-        >
-          <p className="font-bold text-foreground">Por que esta semana mudou</p>
-          <p className="mt-0.5 text-foreground">
-            <span className="font-semibold">{week.decision.situation}</span>
-            {week.decision.text ? ` · ${week.decision.text}` : ''}
-          </p>
-          {week.decision.seekCare && (
-            <p className="mt-1 flex items-start gap-1.5 font-bold text-[#E11D48]">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Procure atendimento médico antes de voltar a correr.
-            </p>
-          )}
-        </div>
-      )}
-
-      {workouts.length === 0 ? (
-        <p className="mt-4 text-center text-sm text-foreground-muted">Sem treinos nesta semana.</p>
-      ) : (
-        <ul className="mt-4 space-y-2.5">
-          {workouts.map((t) => (
-            <WorkoutItem key={`${t.order}-${t.type}`} workout={t} />
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-function WorkoutItem({ workout }: { workout: Workout }) {
-  return (
-    <li
-      className={cn(
-        'rounded-xl p-3.5',
-        workout.hard ? 'bg-[rgba(245,158,11,0.1)] ring-1 ring-[rgba(245,158,11,0.35)]' : 'bg-background-tertiary/60'
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
-          <span className="text-[11px] font-bold text-foreground-muted">
-            {formatWorkoutDay(workout.day, workout.date) || `${workout.order}.`}
-          </span>
-          {workout.title}
-          {workout.hard && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-500">
-              <Zap className="h-3 w-3" />
-              forte
-            </span>
-          )}
-        </p>
-        <span className="shrink-0 text-xs font-bold tabular-nums text-foreground-muted">
-          {workout.minutes} min · {formatKm(workout.km)} km
-        </span>
-      </div>
-      {workout.howTo && (
-        <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed text-foreground-muted">{workout.howTo}</p>
-      )}
-    </li>
   )
 }

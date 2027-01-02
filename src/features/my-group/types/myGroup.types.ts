@@ -20,6 +20,15 @@ export interface DiaTreino {
   planejadoTitulo?: string
   planejadoDescricao?: string
   planejadoKm?: string
+  // Run short of the plan; parcialMotivo is "distancia" or "ritmo".
+  parcial?: boolean
+  parcialMotivo?: string
+  // Km actually run, and the ISO date it was run when not the planned day.
+  realizadoKm?: string
+  realizadoEm?: string
+  // A rest day on which the runner ran anyway, extraKm km.
+  extra?: boolean
+  extraKm?: string
 }
 
 export interface SemanaTreino {
