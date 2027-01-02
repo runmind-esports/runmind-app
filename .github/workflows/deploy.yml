@@ -54,16 +54,16 @@ jobs:
 
       # NEXT_PUBLIC_* are baked from .env.production at build time (the
       # Dockerfile declares no ARGs). On dev, point the build at the staging
-      # services; .env*.local is dockerignored, so the file itself is rewritten
+      # services (default *.run.app URLs, no custom domains); .env*.local is dockerignored, so the file itself is rewritten
       # in the runner's checkout only.
       - name: Use staging URLs (dev only)
         if: github.ref_name == 'dev'
         run: |
           set -eu
           sed -i \
-            -e 's#https://api\.runmind\.com\.br#https://api-staging.runmind.com.br#g' \
-            -e 's#https://chat\.runmind\.com\.br#https://chat-staging.runmind.com.br#g' \
-            -e 's#https://backoffice\.runmind\.com\.br#https://backoffice-staging.runmind.com.br#g' \
+            -e 's#https://api\.runmind\.com\.br#https://runmid-api-staging-uzaoi7uxnq-uc.a.run.app#g' \
+            -e 's#https://chat\.runmind\.com\.br#https://runmind-chat-agent-staging-uzaoi7uxnq-uc.a.run.app#g' \
+            -e 's#https://backoffice\.runmind\.com\.br#https://runmind-backoffice-staging-uzaoi7uxnq-uc.a.run.app#g' \
             .env.production
           if grep -E 'https://(api|chat|backoffice)\.runmind\.com\.br' .env.production; then
             echo "::error::.env.production still points at production hosts"
