@@ -11,6 +11,7 @@ import { getTranslations } from '../i18n/translations'
 import { WelcomeStep } from './WelcomeStep'
 import { QuestionStep, QUESTIONS } from './QuestionStep'
 import { IntegrationsStep } from './IntegrationsStep'
+import { Teste3kmIntroStep } from './Teste3kmIntroStep'
 import { ProgressBar } from './ProgressBar'
 import { OnboardingNavigation } from './OnboardingNavigation'
 import { AhaMomentScreen } from './AhaMomentScreen'
@@ -46,6 +47,7 @@ export function OnboardingFlow() {
     confirmName,
     showSuccess,
     submitProfile,
+    finishWithoutTest,
   } = useOnboarding()
   const t = getTranslations()
   const [hasProfile, setHasProfile] = useState<boolean | null>(null)
@@ -96,6 +98,15 @@ export function OnboardingFlow() {
     return <AhaMomentScreen />
   }
 
+  // Steps that pass extra answer fields are matched by key, not position,
+  // so adding or reordering questions doesn't silently rewire them.
+  const currentKey = currentStep > 0 ? QUESTIONS[currentStep - 1].key : null
+  const DETAILS_KEYS: Record<string, string> = {
+    injury: 'injuryDetails',
+    trainingContext: 'assessoriaNome',
+  }
+  const detailsKey = currentKey ? DETAILS_KEYS[currentKey] : undefined
+
   return (
     <div className="relative min-h-screen bg-[var(--ob-bg)] overflow-hidden" style={ONBOARDING_THEME}>
       <div
@@ -136,6 +147,16 @@ export function OnboardingFlow() {
           >
             {currentStep === 0 ? (
               <WelcomeStep name={userName} onConfirm={confirmName} />
+            ) : currentKey === 'teste3kmIntro' ? (
+              <Teste3kmIntroStep
+                healthAcknowledged={typeof answers.healthNoticeAcceptedAt === 'string'}
+                onHealthAcknowledgedChange={(checked) =>
+                  setAnswer('healthNoticeAcceptedAt', checked ? new Date().toISOString() : null)
+                }
+                onDone={goNext}
+                onLater={finishWithoutTest}
+                isSubmitting={isSubmitting}
+              />
             ) : QUESTIONS[currentStep - 1].key === 'integrations' ? (
               <IntegrationsStep
                 questionIndex={currentStep - 1}
@@ -147,19 +168,19 @@ export function OnboardingFlow() {
                 questionIndex={currentStep - 1}
                 value={(answers[QUESTIONS[currentStep - 1].key] as string | boolean | number | null) ?? null}
                 onChange={setAnswer}
-                conditionalValue={currentStep === 3 ? (answers.weeklyKm as string | null) : undefined}
-                onConditionalChange={currentStep === 3 ? (v) => setAnswer('weeklyKm', v) : undefined}
-                multiValue={currentStep === 6 ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
-                onMultiChange={currentStep === 6 ? (v) => setAnswer('otherActivities', v) : undefined}
-                detailsValue={currentStep === 7 ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
-                onDetailsChange={currentStep === 7 ? (v) => setAnswer('injuryDetails', v) : undefined}
+                conditionalValue={currentKey === 'running' ? (answers.weeklyKm as string | null) : undefined}
+                onConditionalChange={currentKey === 'running' ? (v) => setAnswer('weeklyKm', v) : undefined}
+                multiValue={currentKey === 'otherActivities' ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
+                onMultiChange={currentKey === 'otherActivities' ? (v) => setAnswer('otherActivities', v) : undefined}
+                detailsValue={detailsKey ? ((answers[detailsKey] as string | undefined) ?? '') : undefined}
+                onDetailsChange={detailsKey ? (v) => setAnswer(detailsKey, v) : undefined}
               />
             )}
           </div>
         </div>
 
         {/* Footer zone - navigation (only on question steps) */}
-        {currentStep > 0 && (
+        {currentStep > 0 && currentKey !== 'teste3kmIntro' && (
           <OnboardingNavigation
             onNext={goNext}
             isLast={isLastQuestion}

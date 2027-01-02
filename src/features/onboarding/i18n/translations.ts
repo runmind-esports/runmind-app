@@ -30,12 +30,36 @@ export const translations = {
         question: 'Você já corre regularmente?',
         options: ['Ate 5km', 'Ate 10km', '11 a 20km', '21 a 30km', 'Mais de 30km'],
       },
+      trainingContext: {
+        question: 'Como você treina hoje?',
+        options: [
+          'Sozinho, por conta própria',
+          'Com uma assessoria esportiva',
+          'Com um treinador particular',
+          'Com um grupo ou clube de corrida',
+        ],
+        detailsLabel: 'Qual assessoria? (opcional)',
+        detailsPlaceholder: 'Ex: nome da assessoria e cidade',
+      },
       raced: {
         question: 'Ja participou de alguma prova oficial?',
       },
+      teste3kmIntro: {
+        question: 'Último passo: o teste de 3 km',
+        hint: 'É com o seu tempo nos 3 km que o treinador define o seu nível e monta o seu plano. Sem esse resultado, o plano fica pendente.',
+        steps: [
+          'Percorra 3 km no melhor ritmo que você conseguir.',
+          'Vale correr forte, alternar corrida e caminhada ou caminhar. O importante é completar os 3 km.',
+        ],
+        healthNote: 'Se você tem lesão, dor, alguma condição de saúde ou está parado há muito tempo, fale com um médico antes de fazer o teste no seu máximo.',
+        healthAck: 'Li o aviso e estou ciente da minha condição física para fazer o teste.',
+        doneCta: 'Já fiz o teste',
+        laterCta: 'Vou fazer depois',
+        laterHint: 'Sem problema. Quando fizer, registre o tempo em Plano de treino, no menu.',
+      },
       teste3km: {
-        question: 'Qual foi o seu tempo no teste de 3km?',
-        hint: 'Corra 3km no seu ritmo mais forte possível e digite o tempo total. Precisa ser um teste recente (não vale um resultado de meses atrás) — é esse resultado que gera o seu plano de treino. Sem ele, seu plano fica pendente até você completar o teste.',
+        question: 'Qual foi o seu tempo no teste de 3 km?',
+        hint: 'Digite o tempo total de um teste recente, feito nos últimos dias.',
         skipLabel: 'Ainda não fiz o teste',
       },
       days: {
@@ -60,7 +84,7 @@ export const translations = {
       next: 'Continuar',
       back: 'Voltar',
       submit: 'Finalizar perfil',
-      progress: 'Pergunta {n} de 9',
+      progress: 'Pergunta {n} de {total}',
     },
     states: {
       submitting: 'Salvando seu perfil...',
@@ -113,12 +137,36 @@ export const translations = {
         question: 'Do you already run regularly?',
         options: ['Up to 5km', 'Up to 10km', '11 to 20km', '21 to 30km', '+30km'],
       },
+      trainingContext: {
+        question: 'How do you train today?',
+        options: [
+          'On my own',
+          'With a running coaching group',
+          'With a personal coach',
+          'With a running club or crew',
+        ],
+        detailsLabel: 'Which coaching group? (optional)',
+        detailsPlaceholder: 'E.g. group name and city',
+      },
       raced: {
         question: 'Have you participated in any official race?',
       },
+      teste3kmIntro: {
+        question: 'Last step: the 3 km test',
+        hint: 'Your coach uses your 3 km time to set your level and build your plan. Without it, your plan stays pending.',
+        steps: [
+          'Cover 3 km at the best pace you can manage.',
+          'Running hard, mixing running and walking, or walking all count. What matters is finishing the 3 km.',
+        ],
+        healthNote: 'If you have an injury, pain, a health condition or have been inactive for a long time, talk to a doctor before doing the test at full effort.',
+        healthAck: 'I have read the notice and I am aware of my physical condition to take the test.',
+        doneCta: 'I already did the test',
+        laterCta: 'I will do it later',
+        laterHint: 'No problem. Once you do it, log your time under Training plan in the menu.',
+      },
       teste3km: {
-        question: 'What was your time on the 3km test?',
-        hint: "Run 3km at your strongest effort and enter the total time. It needs to be a recent test (a result from months ago won't do) — this is what generates your training plan. Without it, your plan stays pending until you complete the test.",
+        question: 'What was your time on the 3 km test?',
+        hint: 'Enter the total time of a recent test, done in the last few days.',
         skipLabel: "I haven't done the test yet",
       },
       days: {
@@ -143,7 +191,7 @@ export const translations = {
       next: 'Continue',
       back: 'Back',
       submit: 'Finish profile',
-      progress: 'Question {n} of 9',
+      progress: 'Question {n} of {total}',
     },
     states: {
       submitting: 'Saving your profile...',
