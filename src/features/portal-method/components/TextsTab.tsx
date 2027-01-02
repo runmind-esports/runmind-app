@@ -3,23 +3,23 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Loader2, Undo2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useSimular } from '../hooks/useMethod'
-import { GRUPO_LABELS, formatKm } from '../utils/format'
-import { findFieldError, textoCandidates } from '../utils/params'
-import type { EntradaSimulacao, MetodoResponse, Params, TextoSpec, Treino } from '../types/method.types'
+import { useSimulate } from '../hooks/useMethod'
+import { GROUP_LABELS, formatKm } from '../utils/format'
+import { findFieldError, textCandidates } from '../utils/params'
+import type { CalculatorInput, MethodResponse, Params, TextSpec, Workout } from '../types/method.types'
 
 interface TextsTabProps {
-  metodo: MetodoResponse
+  method: MethodResponse
   draft: Params
-  entrada: EntradaSimulacao
+  input: CalculatorInput
   fieldErrors: Record<string, string> | null
-  onChangeTexto: (chave: string, value: string) => void
+  onChangeText: (key: string, value: string) => void
 }
 
 const PLACEHOLDER = /\{([a-zA-Z0-9_]+)\}/g
 
-function unknownCampos(text: string, campos: string[]): string[] {
-  const allowed = new Set(campos)
+function unknownPlaceholders(text: string, placeholders: string[]): string[] {
+  const allowed = new Set(placeholders)
   const found = new Set<string>()
   for (const m of text.matchAll(PLACEHOLDER)) {
     if (!allowed.has(m[1])) found.add(m[1])
@@ -27,48 +27,48 @@ function unknownCampos(text: string, campos: string[]): string[] {
   return Array.from(found)
 }
 
-// Textos dos treinos — one template per workout text, with its allowed
-// {campos}. The live preview runs the simulator (Simulador tab's entrada)
-// with the current draft, so the trainer sees the rendered "como fazer".
-export function TextsTab({ metodo, draft, entrada, fieldErrors, onChangeTexto }: TextsTabProps) {
-  const { simular, resultado, isSimulating, errorMessage } = useSimular()
-  const textosKey = JSON.stringify(draft.textos)
+// Workout texts — one template per workout text, with its allowed
+// {placeholders}. The live preview runs the simulator (Simulator tab's
+// input) with the current draft, so the trainer sees the rendered how-to.
+export function TextsTab({ method, draft, input, fieldErrors, onChangeText }: TextsTabProps) {
+  const { simulate, result, isSimulating, errorMessage } = useSimulate()
+  const textsKey = JSON.stringify(draft.texts)
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      simular({ entrada, params: draft, comparar: false })
+      simulate({ input, params: draft, compare: false })
     }, 700)
     return () => clearTimeout(timer)
     // Re-run only when the templates (or the simulated profile) change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [textosKey, entrada])
+  }, [textsKey, input])
 
-  const previewTreinos = useMemo(() => {
-    if (!resultado) return []
-    const seen = new Map<string, { treino: Treino; semana: number }>()
-    for (const semana of resultado.semanas) {
-      for (const t of semana.treinos) {
-        const key = `${t.tipo}|${t.titulo}`
-        if (!seen.has(key)) seen.set(key, { treino: t, semana: semana.numero })
+  const previewWorkouts = useMemo(() => {
+    if (!result) return []
+    const seen = new Map<string, { workout: Workout; week: number }>()
+    for (const week of result.weeks) {
+      for (const w of week.workouts) {
+        const key = `${w.type}|${w.title}`
+        if (!seen.has(key)) seen.set(key, { workout: w, week: week.number })
       }
     }
     return Array.from(seen.values())
-  }, [resultado])
+  }, [result])
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="space-y-4">
-        {metodo.textos.length === 0 && (
+        {method.texts.length === 0 && (
           <p className="py-8 text-center text-sm text-foreground-muted">Nenhum modelo de texto no catálogo.</p>
         )}
-        {metodo.textos.map((spec) => (
+        {method.texts.map((spec) => (
           <TemplateEditor
-            key={spec.chave}
+            key={spec.key}
             spec={spec}
-            value={draft.textos?.[spec.chave] ?? ''}
-            published={metodo.publicada.params.textos?.[spec.chave] ?? ''}
-            serverError={findFieldError(fieldErrors, textoCandidates(spec.chave))}
-            onChange={(v) => onChangeTexto(spec.chave, v)}
+            value={draft.texts?.[spec.key] ?? ''}
+            published={method.published.params.texts?.[spec.key] ?? ''}
+            serverError={findFieldError(fieldErrors, textCandidates(spec.key))}
+            onChange={(v) => onChangeText(spec.key, v)}
           />
         ))}
       </div>
@@ -81,27 +81,27 @@ export function TextsTab({ metodo, draft, entrada, fieldErrors, onChangeTexto }:
           </div>
           <p className="mb-4 text-xs text-foreground-muted">
             Simulação com o perfil da aba Simulador
-            {resultado ? ` (${GRUPO_LABELS[resultado.perfil.grupo]})` : ''}. Um exemplo de cada treino do plano.
+            {result ? ` (${GROUP_LABELS[result.profile.group]})` : ''}. Um exemplo de cada treino do plano.
           </p>
           {errorMessage ? (
             <p className="text-xs text-red-400">{errorMessage}</p>
-          ) : !resultado ? (
+          ) : !result ? (
             <p className="text-xs text-foreground-muted">{isSimulating ? 'Gerando prévia...' : 'Sem prévia ainda.'}</p>
-          ) : previewTreinos.length === 0 ? (
+          ) : previewWorkouts.length === 0 ? (
             <p className="text-xs text-foreground-muted">A simulação não gerou treinos.</p>
           ) : (
             <ul className="space-y-3">
-              {previewTreinos.map(({ treino, semana }) => (
-                <li key={`${treino.tipo}-${treino.titulo}`} className="rounded-xl bg-background-tertiary/60 p-3">
+              {previewWorkouts.map(({ workout, week }) => (
+                <li key={`${workout.type}-${workout.title}`} className="rounded-xl bg-background-tertiary/60 p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className={cn('text-sm font-bold', treino.forte ? 'text-amber-400' : 'text-foreground')}>
-                      {treino.titulo}
+                    <p className={cn('text-sm font-bold', workout.hard ? 'text-amber-400' : 'text-foreground')}>
+                      {workout.title}
                     </p>
                     <span className="text-[11px] text-foreground-muted">
-                      sem. {semana} · {treino.minutos} min · {formatKm(treino.km)} km
+                      sem. {week} · {workout.minutes} min · {formatKm(workout.km)} km
                     </span>
                   </div>
-                  <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-foreground-muted">{treino.comoFazer}</p>
+                  <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-foreground-muted">{workout.howTo}</p>
                 </li>
               ))}
             </ul>
@@ -119,18 +119,18 @@ function TemplateEditor({
   serverError,
   onChange,
 }: {
-  spec: TextoSpec
+  spec: TextSpec
   value: string
   published: string
   serverError: string | null
   onChange: (value: string) => void
 }) {
   const ref = useRef<HTMLTextAreaElement>(null)
-  const unknown = unknownCampos(value, spec.campos)
+  const unknown = unknownPlaceholders(value, spec.placeholders)
   const differs = value !== published
 
-  const insertCampo = (campo: string) => {
-    const token = `{${campo}}`
+  const insertPlaceholder = (placeholder: string) => {
+    const token = `{${placeholder}}`
     const el = ref.current
     if (!el) {
       onChange(value + token)
@@ -149,13 +149,13 @@ function TemplateEditor({
   return (
     <div className={cn('rounded-2xl bg-background-secondary p-5', differs && 'ring-1 ring-accent/30')}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <label htmlFor={`texto-${spec.chave}`} className="text-sm font-bold text-foreground">
-          {spec.rotulo}
+        <label htmlFor={`text-${spec.key}`} className="text-sm font-bold text-foreground">
+          {spec.label}
         </label>
-        <span className="font-mono text-[11px] text-foreground-muted">{spec.chave}</span>
+        <span className="font-mono text-[11px] text-foreground-muted">{spec.key}</span>
       </div>
       <textarea
-        id={`texto-${spec.chave}`}
+        id={`text-${spec.key}`}
         ref={ref}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -166,15 +166,15 @@ function TemplateEditor({
         )}
       />
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {spec.campos.map((campo) => (
+        {spec.placeholders.map((placeholder) => (
           <button
-            key={campo}
+            key={placeholder}
             type="button"
-            onClick={() => insertCampo(campo)}
+            onClick={() => insertPlaceholder(placeholder)}
             title="Inserir no texto"
             className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-[11px] font-bold text-accent hover:bg-accent/20"
           >
-            {`{${campo}}`}
+            {`{${placeholder}}`}
           </button>
         ))}
       </div>

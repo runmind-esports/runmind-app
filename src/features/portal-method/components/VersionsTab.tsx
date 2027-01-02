@@ -1,15 +1,15 @@
 'use client'
 
 import { Shimmer } from '@/components/ui/shimmer'
-import { useVersoes } from '../hooks/useMethod'
+import { useVersions } from '../hooks/useMethod'
 import { formatDateTime } from '../utils/format'
 
 interface VersionsTabProps {
-  versaoPublicada: number
+  publishedVersion: number
 }
 
-export function VersionsTab({ versaoPublicada }: VersionsTabProps) {
-  const { versoes, isLoading, isError, errorMessage, refetch } = useVersoes()
+export function VersionsTab({ publishedVersion }: VersionsTabProps) {
+  const { versions, isLoading, isError, errorMessage, refetch } = useVersions()
 
   if (isLoading) {
     return (
@@ -36,11 +36,11 @@ export function VersionsTab({ versaoPublicada }: VersionsTabProps) {
     )
   }
 
-  if (versoes.length === 0) {
+  if (versions.length === 0) {
     return <p className="py-8 text-center text-sm text-foreground-muted">Nenhuma versão publicada ainda.</p>
   }
 
-  const sorted = [...versoes].sort((a, b) => b.versao - a.versao)
+  const sorted = [...versions].sort((a, b) => b.version - a.version)
 
   return (
     <div className="rounded-2xl bg-background-secondary p-5">
@@ -60,17 +60,17 @@ export function VersionsTab({ versaoPublicada }: VersionsTabProps) {
           </thead>
           <tbody>
             {sorted.map((v) => (
-              <tr key={v.versao} className="border-t border-border/40 align-top">
+              <tr key={v.version} className="border-t border-border/40 align-top">
                 <td className="py-3 pr-4 font-semibold text-foreground">
-                  v{v.versao}
-                  {v.versao === versaoPublicada && (
+                  v{v.version}
+                  {v.version === publishedVersion && (
                     <span className="ml-2 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-bold text-accent">atual</span>
                   )}
                 </td>
-                <td className="py-3 pr-4 text-foreground-muted">{v.nota || '—'}</td>
-                <td className="py-3 pr-4 text-foreground-muted">{v.autor || '—'}</td>
-                <td className="py-3 pr-4 whitespace-nowrap text-foreground-muted">{formatDateTime(v.publicadaEm)}</td>
-                <td className="py-3 text-right tabular-nums text-foreground">{v.planosAtivos}</td>
+                <td className="py-3 pr-4 text-foreground-muted">{v.note || '—'}</td>
+                <td className="py-3 pr-4 text-foreground-muted">{v.author || '—'}</td>
+                <td className="py-3 pr-4 whitespace-nowrap text-foreground-muted">{formatDateTime(v.publishedAt)}</td>
+                <td className="py-3 text-right tabular-nums text-foreground">{v.activePlans}</td>
               </tr>
             ))}
           </tbody>

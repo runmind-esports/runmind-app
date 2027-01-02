@@ -45,10 +45,10 @@ const trainerNavItems = [
     isActive: (pathname: string) => pathname === '/portal/trainer/triage',
   },
   {
-    href: '/portal/trainer/metodo',
+    href: '/portal/trainer/method',
     label: 'Método',
     icon: Calculator,
-    isActive: (pathname: string) => pathname.startsWith('/portal/trainer/metodo'),
+    isActive: (pathname: string) => pathname.startsWith('/portal/trainer/method'),
   },
 ] as const
 

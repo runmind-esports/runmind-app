@@ -4,21 +4,21 @@ import { useEffect, useState } from 'react'
 import { Check, Loader2 } from 'lucide-react'
 import { Shimmer } from '@/components/ui/shimmer'
 import { cn } from '@/lib/utils'
-import { usePendencias } from '../hooks/useMethod'
+import { usePendingQuestions } from '../hooks/useMethod'
 import { apiErrorMessage, formatDateTime } from '../utils/format'
-import type { ParamSpec, Pendencia } from '../types/method.types'
+import type { ParamSpec, PendingQuestion } from '../types/method.types'
 
-const MAX_RESPOSTA = 2000
+const MAX_ANSWER = 2000
 
 interface PendingTabProps {
   specs: ParamSpec[]
   onOpenParam: (key: string) => void
 }
 
-// Pendências P1–P15 — open questions for the trainer. Answering records
+// Pending questions P1–P15 — open questions for the trainer. Answering records
 // the answer only; params change through the draft + publish flow.
 export function PendingTab({ specs, onOpenParam }: PendingTabProps) {
-  const { pendencias, isLoading, isError, errorMessage, refetch, answer, answeringCodigo } = usePendencias()
+  const { pendingQuestions, isLoading, isError, errorMessage, refetch, answer, answeringCode } = usePendingQuestions()
   const specByKey = new Map(specs.map((s) => [s.key, s]))
 
   if (isLoading) {
@@ -46,25 +46,25 @@ export function PendingTab({ specs, onOpenParam }: PendingTabProps) {
     )
   }
 
-  if (pendencias.length === 0) {
+  if (pendingQuestions.length === 0) {
     return <p className="py-8 text-center text-sm text-foreground-muted">Nenhuma pendência registrada.</p>
   }
 
-  const respondidas = pendencias.filter((p) => p.resposta.trim() !== '').length
+  const answeredCount = pendingQuestions.filter((p) => p.answer.trim() !== '').length
 
   return (
     <div className="space-y-3">
       <p className="text-sm text-foreground-muted">
-        {respondidas} de {pendencias.length} respondidas. A resposta fica registrada aqui; para mudar os parâmetros,
+        {answeredCount} de {pendingQuestions.length} respondidas. A resposta fica registrada aqui; para mudar os parâmetros,
         edite o rascunho e publique.
       </p>
-      {pendencias.map((p) => (
-        <PendenciaCard
-          key={p.codigo}
-          pendencia={p}
+      {pendingQuestions.map((p) => (
+        <PendingQuestionCard
+          key={p.code}
+          pendingQuestion={p}
           specByKey={specByKey}
-          isSaving={answeringCodigo === p.codigo}
-          onSave={(resposta) => answer({ codigo: p.codigo, resposta })}
+          isSaving={answeringCode === p.code}
+          onSave={(text) => answer({ code: p.code, answer: text })}
           onOpenParam={onOpenParam}
         />
       ))}
@@ -72,29 +72,29 @@ export function PendingTab({ specs, onOpenParam }: PendingTabProps) {
   )
 }
 
-function PendenciaCard({
-  pendencia,
+function PendingQuestionCard({
+  pendingQuestion,
   specByKey,
   isSaving,
   onSave,
   onOpenParam,
 }: {
-  pendencia: Pendencia
+  pendingQuestion: PendingQuestion
   specByKey: Map<string, ParamSpec>
   isSaving: boolean
-  onSave: (resposta: string) => Promise<unknown>
+  onSave: (answer: string) => Promise<unknown>
   onOpenParam: (key: string) => void
 }) {
-  const [text, setText] = useState(pendencia.resposta)
+  const [text, setText] = useState(pendingQuestion.answer)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    setText(pendencia.resposta)
-  }, [pendencia.resposta])
+    setText(pendingQuestion.answer)
+  }, [pendingQuestion.answer])
 
-  const dirty = text !== pendencia.resposta
-  const answered = pendencia.resposta.trim() !== ''
+  const isDirty = text !== pendingQuestion.answer
+  const isAnswered = pendingQuestion.answer.trim() !== ''
 
   const handleSave = async () => {
     setError(null)
@@ -103,55 +103,55 @@ function PendenciaCard({
       await onSave(text.trim())
       setSaved(true)
     } catch (err) {
-      console.error('Error answering pendencia:', err)
+      console.error('Error answering pending question:', err)
       setError(apiErrorMessage(err, 'Erro ao salvar a resposta. Tente novamente.'))
     }
   }
 
   return (
-    <article id={`pendencia-${pendencia.codigo}`} className="rounded-2xl bg-background-secondary p-5">
+    <article id={`pending-question-${pendingQuestion.code}`} className="rounded-2xl bg-background-secondary p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
             'rounded-full px-2 py-0.5 text-[11px] font-bold',
-            answered ? 'bg-accent/10 text-accent' : 'bg-amber-500/15 text-amber-400'
+            isAnswered ? 'bg-accent/10 text-accent' : 'bg-amber-500/15 text-amber-400'
           )}
         >
-          {pendencia.codigo}
+          {pendingQuestion.code}
         </span>
-        <h3 className="font-display text-sm font-bold text-foreground">{pendencia.tema}</h3>
+        <h3 className="font-display text-sm font-bold text-foreground">{pendingQuestion.topic}</h3>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-foreground">{pendencia.pergunta}</p>
+      <p className="mt-2 text-sm leading-relaxed text-foreground">{pendingQuestion.question}</p>
       <div className="mt-3 rounded-xl bg-background-tertiary/60 px-3 py-2">
         <p className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">Regra provisória</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-foreground-muted">{pendencia.regraProvisoria || '—'}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-foreground-muted">{pendingQuestion.provisionalRule || '—'}</p>
       </div>
 
-      {pendencia.parametros.length > 0 && (
+      {pendingQuestion.relatedParams.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">Parâmetros:</span>
-          {pendencia.parametros.map((key) => (
+          {pendingQuestion.relatedParams.map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => onOpenParam(key)}
               className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-bold text-accent hover:bg-accent/20"
             >
-              {specByKey.get(key)?.rotulo ?? key}
+              {specByKey.get(key)?.label ?? key}
             </button>
           ))}
         </div>
       )}
 
       <div className="mt-4">
-        <label htmlFor={`resposta-${pendencia.codigo}`} className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
+        <label htmlFor={`answer-${pendingQuestion.code}`} className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
           Resposta do treinador
         </label>
         <textarea
-          id={`resposta-${pendencia.codigo}`}
+          id={`answer-${pendingQuestion.code}`}
           value={text}
-          maxLength={MAX_RESPOSTA}
+          maxLength={MAX_ANSWER}
           onChange={(e) => {
             setText(e.target.value)
             setSaved(false)
@@ -162,14 +162,14 @@ function PendenciaCard({
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11px] text-foreground-muted">
-            {pendencia.respondidoEm
-              ? `Respondida por ${pendencia.respondidoPor ?? '—'} em ${formatDateTime(pendencia.respondidoEm)}`
+            {pendingQuestion.answeredAt
+              ? `Respondida por ${pendingQuestion.answeredBy ?? '—'} em ${formatDateTime(pendingQuestion.answeredAt)}`
               : 'Ainda sem resposta'}
             {' · '}
-            {text.length}/{MAX_RESPOSTA}
+            {text.length}/{MAX_ANSWER}
           </p>
           <div className="flex items-center gap-2">
-            {saved && !dirty && (
+            {saved && !isDirty && (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-accent">
                 <Check className="h-3.5 w-3.5" /> Salva
               </span>
@@ -177,7 +177,7 @@ function PendenciaCard({
             <button
               type="button"
               onClick={handleSave}
-              disabled={!dirty || isSaving}
+              disabled={!isDirty || isSaving}
               className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-background transition-all hover:opacity-90 disabled:opacity-40"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

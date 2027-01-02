@@ -90,24 +90,24 @@ interface PublishModalProps {
   nextVersion: number
   isSubmitting: boolean
   errorMessage: string | null
-  onConfirm: (nota: string) => void
+  onConfirm: (note: string) => void
   onClose: () => void
 }
 
 export function PublishModal({ isOpen, nextVersion, isSubmitting, errorMessage, onConfirm, onClose }: PublishModalProps) {
-  const [nota, setNota] = useState('')
+  const [note, setNote] = useState('')
   const [touched, setTouched] = useState(false)
 
   useEffect(() => {
     if (isOpen) {
-      setNota('')
+      setNote('')
       setTouched(false)
     }
   }, [isOpen])
 
   if (!isOpen) return null
 
-  const trimmed = nota.trim()
+  const trimmed = note.trim()
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     setTouched(true)
@@ -126,13 +126,13 @@ export function PublishModal({ isOpen, nextVersion, isSubmitting, errorMessage, 
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="publish-nota" className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
+          <label htmlFor="publish-note" className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
             Nota da versão (obrigatória)
           </label>
           <textarea
-            id="publish-nota"
-            value={nota}
-            onChange={(e) => setNota(e.target.value)}
+            id="publish-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
             onBlur={() => setTouched(true)}
             rows={3}
             placeholder="Ex.: Respostas do Joelson de 05/01: P7 e P8"

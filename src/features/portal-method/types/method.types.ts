@@ -1,227 +1,263 @@
 // Types for the trainer's method calculator ("Calculadora do treinador").
-// Mirror runmid-api-calc/docs/calculadora-api.md exactly — that contract is
-// the source of truth; keep field names and unions in sync with it.
+// Mirror runmid-api-calc/docs/calculator-api.md and the Go DTOs in
+// runmid-api-calc/internal/calculator (adapters/dto.go, adapters/handler.go,
+// domain/params.go, domain/catalog.go) exactly; the Go code is the source
+// of truth.
 
-import type { Grupo, Perfil, Semana } from '@/shared/types/calculadora.types'
+import type {
+  CalculatorInput,
+  Group,
+  Profile,
+  Week,
+} from '@/shared/types/calculator.types'
 
 export type {
-  Grupo,
-  TipoTreino,
-  TipoSemana,
-  StatusPlano,
-  Ritmos,
-  TipoPlano,
-  Perfil,
-  Treino,
-  Decisao,
-  Semana,
-} from '@/shared/types/calculadora.types'
+  Group,
+  WorkoutType,
+  WeekType,
+  PlanStatus,
+  Pace,
+  PaceRange,
+  Paces,
+  RecommendedPlan,
+  RecommendedPlanType,
+  Profile,
+  Workout,
+  Decision,
+  Week,
+  CalculatorInput,
+} from '@/shared/types/calculator.types'
 
 // ---------------------------------------------------------------------------
 // Method params
 // ---------------------------------------------------------------------------
 
-export type Forte = 'limiar' | 'tiros_curtos' | 'tiros_longos'
-export type DistanciaTeto = '5' | '10' | '21' | '42'
+export type HardWorkout = 'threshold' | 'short_intervals' | 'long_intervals'
+export type CapDistance = '5' | '10' | '21' | '42'
 
-export interface FasesForte {
-  fase1: Forte
-  fase2: Forte
+export interface PerPhase {
+  phase1: HardWorkout
+  phase2: HardWorkout
 }
 
-export interface Escolhas {
-  forteUnicoIntermediario: Forte
-  forteUnicoAvancado: Forte
-  forteIniciante: Forte
-  primeiroDeDois: Forte
-  segundoDeDois4: FasesForte
-  segundoDeDois5: FasesForte
-  liberar21e42: boolean
-  semanaLeveComecandoDoZero: boolean
+export interface Choices {
+  singleHardIntermediate: HardWorkout
+  singleHardAdvanced: HardWorkout
+  beginnerHard: HardWorkout
+  firstOfTwo: HardWorkout
+  secondOfTwo4: PerPhase
+  secondOfTwo5: PerPhase
+  release21And42: boolean
+  deloadWhenStartingFromZero: boolean
   // "2/2" = 2 min running, 2 walking
-  corridaCaminhadaPadrao: string
+  runWalkDefault: string
   // by workout order in the week
-  corridaCaminhadaFase1: string[]
-  corridaCaminhadaFase2: string[]
+  runWalkPhase1: string[]
+  runWalkPhase2: string[]
 }
+
+export type TextKey =
+  | 'easy'
+  | 'strides'
+  | 'long_run'
+  | 'threshold_blocks'
+  | 'threshold_continuous'
+  | 'short_intervals'
+  | 'long_intervals'
+  | 'run_walk'
+
+// Weekly volume ceiling (min/week) per group and goal distance; the
+// beginner has no 21/42 km cell.
+export type VolumeCaps = Record<Group, Partial<Record<CapDistance, number>>>
 
 export interface Params {
-  // key -> value; % stored as fraction (0.7 = 70%)
-  valores: Record<string, number>
-  // iniciante has no 21/42
-  tetoVolume: Record<Grupo, Partial<Record<DistanciaTeto, number>>>
-  escolhas: Escolhas
-  // templates with {campos}
-  textos: Record<string, string>
+  // key -> value; percent stored as a fraction (0.7 = 70%)
+  values: Record<string, number>
+  volumeCaps: VolumeCaps
+  choices: Choices
+  // templates with {placeholders}
+  texts: Record<string, string>
 }
 
-export type UnidadeParam =
-  | 's/km'
-  | 'multiplicador'
-  | 'meses'
-  | 'km/semana'
-  | '%'
-  | 'por semana'
+export type ParamUnit =
+  | 'sec_per_km'
+  | 'multiplier'
+  | 'months'
+  | 'km_per_week'
+  | 'percent'
+  | 'per_week'
   | 'min'
-  | 'min/km'
-  | '0 a 10'
-  | 'dias'
-  | 'semana'
-  | 'repetições'
+  | 'min_per_km'
+  | 'scale_0_10'
+  | 'days'
+  | 'week'
+  | 'reps'
+  | 'count'
 
-export type SituacaoParam = 'definido' | 'pendente' | 'proposta' | 'metodo'
+export type ParamStatus = 'defined' | 'pending' | 'proposal' | 'method'
+
+export type SectionId =
+  | 'classification'
+  | 'paces'
+  | 'week'
+  | 'long_run'
+  | 'workouts'
+  | 'cycle'
+  | 'adjustments'
 
 export interface ParamSpec {
   key: string
-  secao: string
-  rotulo: string
-  unidade: UnidadeParam
-  padrao: number
-  minimo: number
-  maximo: number
-  inteiro: boolean
-  fonte: string
-  situacao: SituacaoParam
+  section: SectionId
+  label: string
+  unit: ParamUnit
+  default: number
+  min: number
+  max: number
+  integer: boolean
+  source: string
+  // domain.ParamSpec serializes its Status field as "situation"
+  situation: ParamStatus
   // "P7"
-  pendencia?: string
+  pendingQuestion?: string
 }
 
-export type TipoEscolha = 'forte' | 'booleano' | 'padrao_caminhada' | 'lista_caminhada'
+export type ChoiceType = 'hard' | 'boolean' | 'run_walk_default' | 'run_walk_list'
 
-export interface EscolhaSpec {
-  // path inside escolhas, e.g. "segundoDeDois5.fase1"
-  chave: string
-  rotulo: string
+export interface ChoiceOption {
+  value: string
+  label: string
+}
+
+export interface ChoiceSpec {
+  // path inside choices, e.g. "secondOfTwo5.phase1"
+  key: string
+  label: string
+  // domain.ChoiceSpec still serializes its description as "descricao"
   descricao: string
-  pendencia?: string
-  tipo: TipoEscolha
-  opcoes?: { valor: string; rotulo: string }[]
+  pendingQuestion?: string
+  type: ChoiceType
+  options?: ChoiceOption[]
 }
 
-export interface Secao {
-  id: string
-  rotulo: string
+export interface Section {
+  id: SectionId
+  label: string
 }
 
-export interface TextoSpec {
-  chave: string
-  rotulo: string
-  campos: string[]
+export interface TextSpec {
+  key: TextKey
+  label: string
+  placeholders: string[]
 }
 
-export interface Regra {
-  numero: number
-  situacao: string
-  decisao: string
+export interface Rule {
+  number: number
+  situation: string
+  decision: string
 }
 
-export interface VersaoPublicada {
-  versao: number
+export interface PublishedVersion {
+  version: number
   params: Params
-  nota: string
-  autor: string
-  publicadaEm: string
+  note: string
+  author: string
+  publishedAt?: string
+  updatedAt: string
 }
 
-export interface Rascunho {
+export interface Draft {
   params: Params
-  atualizadoEm: string
-  autor: string
+  updatedAt: string
+  author: string
 }
 
-export interface MetodoResponse {
-  publicada: VersaoPublicada
-  rascunho: Rascunho | null
+export interface MethodResponse {
+  published: PublishedVersion
+  draft: Draft | null
   specs: ParamSpec[]
-  secoes: Secao[]
-  textos: TextoSpec[]
-  escolhas: EscolhaSpec[]
-  regras: Regra[]
+  sections: Section[]
+  texts: TextSpec[]
+  choices: ChoiceSpec[]
+  rules: Rule[]
   // spreadsheet values of 31/12
-  padrao: Params
+  default: Params
 }
 
-export interface SaveRascunhoResponse {
-  rascunho: Rascunho
+export interface SaveDraftResponse {
+  draft: Draft
 }
 
-export interface PublicarResponse {
-  publicada: VersaoPublicada
+export interface PublishResponse {
+  published: PublishedVersion
 }
 
-export interface VersaoResumo {
-  versao: number
-  nota: string
-  autor: string
-  publicadaEm: string
-  planosAtivos: number
+export interface VersionSummary {
+  version: number
+  note: string
+  author: string
+  publishedAt: string | null
+  activePlans: number
 }
 
-export interface VersoesResponse {
-  versoes: VersaoResumo[]
+export interface VersionsResponse {
+  versions: VersionSummary[]
 }
 
 // ---------------------------------------------------------------------------
 // Simulator / examples
 // ---------------------------------------------------------------------------
 
-export type ObjetivoKm = 5 | 10 | 21 | 42
+export type GoalKm = 5 | 10 | 21 | 42
 
-export interface EntradaSimulacao {
-  teste3kmSegundos: number
-  caminhouNoTeste: boolean
-  volumeKmSemana: number
-  mesesCorrendo: number
-  diasDisponiveis: number
-  maiorCorrida30dMin: number | null
-  objetivoKm: ObjetivoKm
-  sexo: string
-  idade: number | null
-}
-
-export interface SimularRequest {
-  entrada: EntradaSimulacao
+export interface SimulateRequest {
+  input: CalculatorInput
   params?: Params
-  comparar?: boolean
+  compare: boolean
 }
 
-export interface SimularResponse {
-  perfil: Perfil
-  semanas: Semana[]
-  comparacao?: { versao: number; perfil: Perfil; semanas: Semana[] }
+export interface SimulatedPlan {
+  version?: number
+  profile: Profile
+  weeks: Week[]
 }
 
-export interface Exemplo {
-  nome: string
-  entrada: EntradaSimulacao
-  grupo: Grupo
-  atual: number[]
-  proposta: number[]
-  totalAtual: number
-  totalProposta: number
+export interface SimulateResponse {
+  profile: Profile
+  weeks: Week[]
+  comparison?: SimulatedPlan
 }
 
-export interface ExemplosResponse {
-  exemplos: Exemplo[]
+export interface Example {
+  name: string
+  input: CalculatorInput
+  group: Group
+  current: number[]
+  proposed: number[]
+  totalCurrent: number
+  totalProposed: number
+}
+
+export interface ExamplesResponse {
+  examples: Example[]
 }
 
 // ---------------------------------------------------------------------------
 // Pending questions (P1–P15)
 // ---------------------------------------------------------------------------
 
-export interface Pendencia {
-  codigo: string
-  tema: string
-  pergunta: string
-  regraProvisoria: string
-  resposta: string
-  respondidoEm: string | null
-  respondidoPor: string | null
-  parametros: string[]
+export interface PendingQuestion {
+  code: string
+  topic: string
+  question: string
+  provisionalRule: string
+  relatedParams: string[]
+  answer: string
+  answeredAt: string | null
+  answeredBy: string | null
 }
 
-export interface PendenciasResponse {
-  pendencias: Pendencia[]
+export interface PendingQuestionsResponse {
+  pendingQuestions: PendingQuestion[]
 }
 
 // Validation error body (400 VALIDATION_FAILED)

@@ -4,22 +4,22 @@ import { useEffect } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Shimmer } from '@/components/ui/shimmer'
-import { useExemplos } from '../hooks/useMethod'
-import { GRUPO_LABELS, formatNumber } from '../utils/format'
-import type { Exemplo, Params } from '../types/method.types'
+import { useExamples } from '../hooks/useMethod'
+import { GROUP_LABELS, formatNumber } from '../utils/format'
+import type { Example, Params } from '../types/method.types'
 
 interface ExamplesTabProps {
   draft: Params
 }
 
-// Exemplos — fixed example profiles, weekly volume "Hoje (publicada) ×
-// Proposta (rascunho)". Runs with the current draft, saved or not.
+// Examples — fixed example profiles, weekly volume "today (published) ×
+// proposed (draft)". Runs with the current draft, saved or not.
 export function ExamplesTab({ draft }: ExamplesTabProps) {
-  const { carregar, exemplos, isLoading, errorMessage } = useExemplos()
+  const { load, examples, isLoading, errorMessage } = useExamples()
 
   useEffect(() => {
-    carregar(draft)
-    // Load once when the tab opens; "Atualizar" reruns with later edits.
+    load(draft)
+    // Load once when the tab opens; the refresh button reruns with later edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -31,7 +31,7 @@ export function ExamplesTab({ draft }: ExamplesTabProps) {
         </p>
         <button
           type="button"
-          onClick={() => carregar(draft)}
+          onClick={() => load(draft)}
           disabled={isLoading}
           className="inline-flex items-center gap-1.5 rounded-full bg-background-tertiary px-4 py-2 text-xs font-bold text-foreground hover:bg-background-tertiary/80 disabled:opacity-50"
         >
@@ -45,7 +45,7 @@ export function ExamplesTab({ draft }: ExamplesTabProps) {
           <span>{errorMessage}</span>
           <button
             type="button"
-            onClick={() => carregar(draft)}
+            onClick={() => load(draft)}
             className="shrink-0 rounded-full bg-background-tertiary px-3 py-1.5 text-xs font-bold text-foreground"
           >
             Tentar novamente
@@ -53,7 +53,7 @@ export function ExamplesTab({ draft }: ExamplesTabProps) {
         </div>
       )}
 
-      {isLoading && !exemplos && (
+      {isLoading && !examples && (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Shimmer key={i} className="h-40 w-full rounded-2xl" />
@@ -61,14 +61,14 @@ export function ExamplesTab({ draft }: ExamplesTabProps) {
         </div>
       )}
 
-      {exemplos && exemplos.length === 0 && (
+      {examples && examples.length === 0 && (
         <p className="py-8 text-center text-sm text-foreground-muted">Nenhum exemplo disponível.</p>
       )}
 
-      {exemplos && (
+      {examples && (
         <div className={cn('grid gap-4 md:grid-cols-2', isLoading && 'opacity-60')}>
-          {exemplos.map((ex) => (
-            <ExemploTable key={ex.nome} exemplo={ex} />
+          {examples.map((ex) => (
+            <ExampleTable key={ex.name} example={ex} />
           ))}
         </div>
       )}
@@ -82,12 +82,12 @@ function delta(a: number, b: number): string {
   return `${d > 0 ? '+' : ''}${formatNumber(d, 0)}`
 }
 
-function ExemploTable({ exemplo }: { exemplo: Exemplo }) {
-  const weeks = Math.max(exemplo.atual.length, exemplo.proposta.length, 12)
+function ExampleTable({ example }: { example: Example }) {
+  const weeks = Math.max(example.current.length, example.proposed.length, 12)
   return (
     <section className="rounded-2xl bg-background-secondary p-5">
-      <p className="font-display text-sm font-bold text-foreground">{exemplo.nome}</p>
-      <p className="mb-3 text-xs text-foreground-muted">{GRUPO_LABELS[exemplo.grupo] ?? exemplo.grupo}</p>
+      <p className="font-display text-sm font-bold text-foreground">{example.name}</p>
+      <p className="mb-3 text-xs text-foreground-muted">{GROUP_LABELS[example.group] ?? example.group}</p>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
@@ -99,8 +99,8 @@ function ExemploTable({ exemplo }: { exemplo: Exemplo }) {
         </thead>
         <tbody className="tabular-nums">
           {Array.from({ length: weeks }).map((_, i) => {
-            const a = exemplo.atual[i]
-            const p = exemplo.proposta[i]
+            const a = example.current[i]
+            const p = example.proposed[i]
             const differs = a !== p
             return (
               <tr key={i} className={cn(differs && 'bg-accent/[0.06]')}>
@@ -119,9 +119,9 @@ function ExemploTable({ exemplo }: { exemplo: Exemplo }) {
         <tfoot>
           <tr className="border-t border-border/60 font-bold">
             <td className="pt-2 text-foreground">Total</td>
-            <td className="pt-2 text-right text-foreground-muted">{formatNumber(exemplo.totalAtual, 0)}</td>
-            <td className="pt-2 text-right text-foreground">{formatNumber(exemplo.totalProposta, 0)}</td>
-            <td className="pt-2 text-right text-[11px] text-foreground-muted">{delta(exemplo.totalAtual, exemplo.totalProposta)}</td>
+            <td className="pt-2 text-right text-foreground-muted">{formatNumber(example.totalCurrent, 0)}</td>
+            <td className="pt-2 text-right text-foreground">{formatNumber(example.totalProposed, 0)}</td>
+            <td className="pt-2 text-right text-[11px] text-foreground-muted">{delta(example.totalCurrent, example.totalProposed)}</td>
           </tr>
         </tfoot>
       </table>

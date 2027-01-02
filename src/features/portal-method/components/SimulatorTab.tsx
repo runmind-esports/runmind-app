@@ -3,30 +3,28 @@
 import { Fragment, useState } from 'react'
 import { ChevronDown, ChevronRight, Loader2, Play } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useSimular } from '../hooks/useMethod'
-import { GRUPO_LABELS, TIPO_SEMANA_LABELS, formatKm, formatNumber } from '../utils/format'
-import type { EntradaSimulacao, ObjetivoKm, Params, Perfil, Semana, Treino } from '../types/method.types'
+import { useSimulate } from '../hooks/useMethod'
+import { GROUP_LABELS, WEEK_TYPE_LABELS, formatKm, formatNumber } from '../utils/format'
+import type { CalculatorInput, GoalKm, Params, Profile, Week, Workout } from '../types/method.types'
 
 interface SimulatorTabProps {
   draft: Params
-  entrada: EntradaSimulacao
-  onChangeEntrada: (entrada: EntradaSimulacao) => void
+  input: CalculatorInput
+  onChangeInput: (input: CalculatorInput) => void
 }
 
-export const DEFAULT_ENTRADA: EntradaSimulacao = {
-  teste3kmSegundos: 990,
-  caminhouNoTeste: false,
-  volumeKmSemana: 20,
-  mesesCorrendo: 12,
-  diasDisponiveis: 4,
-  maiorCorrida30dMin: 60,
-  objetivoKm: 10,
-  sexo: '',
-  idade: null,
+export const DEFAULT_INPUT: CalculatorInput = {
+  test3kmSeconds: 990,
+  walkedInTest: false,
+  volumeKmWeek: 20,
+  monthsRunning: 12,
+  availableDays: 4,
+  longestRun30dMin: 60,
+  goalKm: 10,
 }
 
-const OBJETIVOS: ObjetivoKm[] = [5, 10, 21, 42]
-const DIAS = [2, 3, 4, 5, 6, 7]
+const GOALS: GoalKm[] = [5, 10, 21, 42]
+const DAYS = [2, 3, 4, 5, 6, 7]
 
 const inputCls =
   'w-full rounded-lg bg-background-tertiary px-3 py-2 text-sm text-foreground outline-none ring-1 ring-transparent focus:ring-accent'
@@ -38,21 +36,21 @@ function numOrNull(text: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-// Simulador — the spreadsheet's "Calculadora" tab: same inputs, runs the
+// Simulator — the spreadsheet's "Calculadora" tab: same inputs, runs the
 // current (unsaved) draft and the published version side by side.
-export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabProps) {
-  const { simular, resultado, isSimulating, errorMessage, fieldErrors } = useSimular()
-  const set = <K extends keyof EntradaSimulacao>(key: K, value: EntradaSimulacao[K]) =>
-    onChangeEntrada({ ...entrada, [key]: value })
+export function SimulatorTab({ draft, input, onChangeInput }: SimulatorTabProps) {
+  const { simulate, result, isSimulating, errorMessage, fieldErrors } = useSimulate()
+  const set = <K extends keyof CalculatorInput>(key: K, value: CalculatorInput[K]) =>
+    onChangeInput({ ...input, [key]: value })
 
-  const testMin = Math.floor(entrada.teste3kmSegundos / 60)
-  const testSec = entrada.teste3kmSegundos % 60
-  const entradaError = (campo: string) => fieldErrors?.[`entrada.${campo}`] ?? null
+  const testMin = Math.floor(input.test3kmSeconds / 60)
+  const testSec = input.test3kmSeconds % 60
+  const inputError = (field: keyof CalculatorInput) => fieldErrors?.[`input.${field}`] ?? null
   const paramsErrors = fieldErrors
     ? Object.entries(fieldErrors).filter(([k]) => k.startsWith('params.'))
     : []
 
-  const run = () => simular({ entrada, params: draft, comparar: true })
+  const run = () => simulate({ input, params: draft, compare: true })
 
   return (
     <div className="space-y-6">
@@ -72,7 +70,7 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
                 min={0}
                 aria-label="Minutos do teste de 3 km"
                 value={testMin}
-                onChange={(e) => set('teste3kmSegundos', Math.max(0, Number(e.target.value) || 0) * 60 + testSec)}
+                onChange={(e) => set('test3kmSeconds', Math.max(0, Number(e.target.value) || 0) * 60 + testSec)}
                 className={cn(inputCls, 'w-16 text-center')}
               />
               <span className="text-xs text-foreground-muted">min</span>
@@ -83,13 +81,13 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
                 aria-label="Segundos do teste de 3 km"
                 value={testSec}
                 onChange={(e) =>
-                  set('teste3kmSegundos', testMin * 60 + Math.min(59, Math.max(0, Number(e.target.value) || 0)))
+                  set('test3kmSeconds', testMin * 60 + Math.min(59, Math.max(0, Number(e.target.value) || 0)))
                 }
                 className={cn(inputCls, 'w-16 text-center')}
               />
               <span className="text-xs text-foreground-muted">s</span>
             </div>
-            <FieldError message={entradaError('teste3kmSegundos')} />
+            <FieldError message={inputError('test3kmSeconds')} />
           </div>
 
           <div className="space-y-1.5">
@@ -99,17 +97,17 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
                 <button
                   key={String(v)}
                   type="button"
-                  onClick={() => set('caminhouNoTeste', v)}
+                  onClick={() => set('walkedInTest', v)}
                   className={cn(
                     'flex-1 rounded-lg px-3 py-2 text-sm font-bold transition-colors',
-                    entrada.caminhouNoTeste === v ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted'
+                    input.walkedInTest === v ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted'
                   )}
                 >
                   {v ? 'Sim' : 'Não'}
                 </button>
               ))}
             </div>
-            <FieldError message={entradaError('caminhouNoTeste')} />
+            <FieldError message={inputError('walkedInTest')} />
           </div>
 
           <label className="space-y-1.5">
@@ -118,11 +116,11 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
               type="number"
               min={0}
               step="0.5"
-              value={entrada.volumeKmSemana}
-              onChange={(e) => set('volumeKmSemana', numOrNull(e.target.value) ?? 0)}
+              value={input.volumeKmWeek}
+              onChange={(e) => set('volumeKmWeek', numOrNull(e.target.value) ?? 0)}
               className={inputCls}
             />
-            <FieldError message={entradaError('volumeKmSemana')} />
+            <FieldError message={inputError('volumeKmWeek')} />
           </label>
 
           <label className="space-y-1.5">
@@ -130,31 +128,31 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
             <input
               type="number"
               min={0}
-              value={entrada.mesesCorrendo}
-              onChange={(e) => set('mesesCorrendo', numOrNull(e.target.value) ?? 0)}
+              value={input.monthsRunning}
+              onChange={(e) => set('monthsRunning', numOrNull(e.target.value) ?? 0)}
               className={inputCls}
             />
-            <FieldError message={entradaError('mesesCorrendo')} />
+            <FieldError message={inputError('monthsRunning')} />
           </label>
 
           <div className="space-y-1.5">
             <span className={labelCls}>Dias disponíveis</span>
             <div className="flex gap-1">
-              {DIAS.map((d) => (
+              {DAYS.map((d) => (
                 <button
                   key={d}
                   type="button"
-                  onClick={() => set('diasDisponiveis', d)}
+                  onClick={() => set('availableDays', d)}
                   className={cn(
                     'flex-1 rounded-lg py-2 text-sm font-bold transition-colors',
-                    entrada.diasDisponiveis === d ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted'
+                    input.availableDays === d ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted'
                   )}
                 >
                   {d}
                 </button>
               ))}
             </div>
-            <FieldError message={entradaError('diasDisponiveis')} />
+            <FieldError message={inputError('availableDays')} />
           </div>
 
           <label className="space-y-1.5">
@@ -163,42 +161,42 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
               type="number"
               min={0}
               placeholder="Opcional"
-              value={entrada.maiorCorrida30dMin ?? ''}
-              onChange={(e) => set('maiorCorrida30dMin', numOrNull(e.target.value))}
+              value={input.longestRun30dMin ?? ''}
+              onChange={(e) => set('longestRun30dMin', numOrNull(e.target.value) ?? undefined)}
               className={inputCls}
             />
-            <FieldError message={entradaError('maiorCorrida30dMin')} />
+            <FieldError message={inputError('longestRun30dMin')} />
           </label>
 
           <div className="space-y-1.5">
             <span className={labelCls}>Objetivo</span>
             <div className="flex gap-1">
-              {OBJETIVOS.map((o) => (
+              {GOALS.map((o) => (
                 <button
                   key={o}
                   type="button"
-                  onClick={() => set('objetivoKm', o)}
+                  onClick={() => set('goalKm', o)}
                   className={cn(
                     'flex-1 rounded-lg py-2 text-sm font-bold transition-colors',
-                    entrada.objetivoKm === o ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted'
+                    input.goalKm === o ? 'bg-accent text-background' : 'bg-background-tertiary text-foreground-muted'
                   )}
                 >
                   {o}
                 </button>
               ))}
             </div>
-            <FieldError message={entradaError('objetivoKm')} />
+            <FieldError message={inputError('goalKm')} />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1.5">
               <span className={labelCls}>Sexo</span>
-              <select value={entrada.sexo} onChange={(e) => set('sexo', e.target.value)} className={inputCls}>
+              <select value={input.sex ?? ''} onChange={(e) => set('sex', e.target.value || undefined)} className={inputCls}>
                 <option value="">—</option>
                 <option value="F">Feminino</option>
                 <option value="M">Masculino</option>
               </select>
-              <FieldError message={entradaError('sexo')} />
+              <FieldError message={inputError('sex')} />
             </label>
             <label className="space-y-1.5">
               <span className={labelCls}>Idade</span>
@@ -206,11 +204,11 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
                 type="number"
                 min={0}
                 placeholder="Opcional"
-                value={entrada.idade ?? ''}
-                onChange={(e) => set('idade', numOrNull(e.target.value))}
+                value={input.age ?? ''}
+                onChange={(e) => set('age', numOrNull(e.target.value) ?? undefined)}
                 className={inputCls}
               />
-              <FieldError message={entradaError('idade')} />
+              <FieldError message={inputError('age')} />
             </label>
           </div>
         </div>
@@ -238,23 +236,23 @@ export function SimulatorTab({ draft, entrada, onChangeEntrada }: SimulatorTabPr
         )}
       </form>
 
-      {isSimulating && !resultado && (
+      {isSimulating && !result && (
         <div className="flex justify-center py-10">
           <Loader2 className="h-6 w-6 animate-spin text-foreground-muted" />
         </div>
       )}
 
-      {!resultado && !isSimulating && !errorMessage && (
+      {!result && !isSimulating && !errorMessage && (
         <p className="py-6 text-center text-sm text-foreground-muted">Preencha os dados e clique em Simular.</p>
       )}
 
-      {resultado && (
+      {result && (
         <div className={cn('space-y-6 transition-opacity', isSimulating && 'opacity-60')}>
-          <PerfilCard perfil={resultado.perfil} comparado={resultado.comparacao?.perfil} versao={resultado.comparacao?.versao} />
+          <ProfileCard profile={result.profile} compared={result.comparison?.profile} version={result.comparison?.version} />
           <WeeksComparison
-            semanas={resultado.semanas}
-            publicadas={resultado.comparacao?.semanas ?? null}
-            versao={resultado.comparacao?.versao}
+            weeks={result.weeks}
+            publishedWeeks={result.comparison?.weeks ?? null}
+            version={result.comparison?.version}
           />
         </div>
       )}
@@ -277,22 +275,22 @@ function CompareValue({ value, other }: { value: string; other?: string }) {
   )
 }
 
-function PerfilCard({ perfil, comparado, versao }: { perfil: Perfil; comparado?: Perfil; versao?: number }) {
-  const r = perfil.ritmos
-  const c = comparado?.ritmos
+function ProfileCard({ profile, compared, version }: { profile: Profile; compared?: Profile; version?: number }) {
+  const r = profile.paces
+  const c = compared?.paces
   const rows: { label: string; value: string; other?: string }[] = [
-    { label: 'Grupo pelo teste', value: GRUPO_LABELS[perfil.grupoTeste], other: comparado && GRUPO_LABELS[comparado.grupoTeste] },
-    { label: 'Grupo pelo histórico', value: GRUPO_LABELS[perfil.grupoHistorico], other: comparado && GRUPO_LABELS[comparado.grupoHistorico] },
-    { label: 'Índice de condicionamento', value: formatNumber(perfil.indice), other: comparado && formatNumber(comparado.indice) },
-    { label: 'Máximo de sessões', value: String(perfil.maxSessoes), other: comparado && String(comparado.maxSessoes) },
-    { label: 'Teto de volume', value: `${formatNumber(perfil.tetoVolumeMin, 0)} min`, other: comparado && `${formatNumber(comparado.tetoVolumeMin, 0)} min` },
+    { label: 'Grupo pelo teste', value: GROUP_LABELS[profile.testGroup], other: compared && GROUP_LABELS[compared.testGroup] },
+    { label: 'Grupo pelo histórico', value: GROUP_LABELS[profile.historyGroup], other: compared && GROUP_LABELS[compared.historyGroup] },
+    { label: 'Índice de condicionamento', value: formatNumber(profile.index), other: compared && formatNumber(compared.index) },
+    { label: 'Máximo de sessões', value: String(profile.maxSessions), other: compared && String(compared.maxSessions) },
+    { label: 'Teto de volume', value: `${formatNumber(profile.volumeCapMin, 0)} min`, other: compared && `${formatNumber(compared.volumeCapMin, 0)} min` },
   ]
-  const ritmos: { label: string; value: string; other?: string }[] = [
-    { label: 'Teste', value: r.teste.texto, other: c?.teste.texto },
-    { label: 'Leve', value: r.leve.texto, other: c?.leve.texto },
-    { label: 'Limiar', value: r.limiar.texto, other: c?.limiar.texto },
-    { label: 'Tiros longos', value: r.tirosLongos.texto, other: c?.tirosLongos.texto },
-    { label: 'Supramáxima', value: r.supramaxima.texto, other: c?.supramaxima.texto },
+  const paces: { label: string; value: string; other?: string }[] = [
+    { label: 'Teste', value: r.test.text, other: c?.test.text },
+    { label: 'Leve', value: r.easy.text, other: c?.easy.text },
+    { label: 'Limiar', value: r.threshold.text, other: c?.threshold.text },
+    { label: 'Tiros longos', value: r.longIntervals.text, other: c?.longIntervals.text },
+    { label: 'Supramáxima', value: r.supramaximal.text, other: c?.supramaximal.text },
   ]
 
   return (
@@ -301,12 +299,12 @@ function PerfilCard({ perfil, comparado, versao }: { perfil: Perfil; comparado?:
         <div>
           <p className={labelCls}>Perfil</p>
           <p className="font-display text-xl font-bold text-foreground">
-            <CompareValue value={perfil.grupoRotulo} other={comparado?.grupoRotulo} />
+            <CompareValue value={profile.groupLabel} other={compared?.groupLabel} />
           </p>
         </div>
-        {versao !== undefined && (
+        {version !== undefined && (
           <p className="text-[11px] text-foreground-muted">
-            <span className="text-accent">Rascunho</span> · <span className="line-through">publicada v{versao}</span>
+            <span className="text-accent">Rascunho</span> · <span className="line-through">publicada v{version}</span>
           </p>
         )}
       </div>
@@ -323,7 +321,7 @@ function PerfilCard({ perfil, comparado, versao }: { perfil: Perfil; comparado?:
           ))}
         </dl>
         <dl className="space-y-2 text-sm">
-          {ritmos.map((row) => (
+          {paces.map((row) => (
             <div key={row.label} className="flex justify-between gap-3">
               <dt className="text-foreground-muted">Ritmo {row.label.toLowerCase()}</dt>
               <dd className="text-right tabular-nums">
@@ -331,44 +329,44 @@ function PerfilCard({ perfil, comparado, versao }: { perfil: Perfil; comparado?:
               </dd>
             </div>
           ))}
-          {r.porEsforco && <p className="text-xs text-amber-400">Caminhou no teste: treina por esforço.</p>}
+          {r.byEffort && <p className="text-xs text-amber-400">Caminhou no teste: treina por esforço.</p>}
         </dl>
       </div>
 
       <div className="mt-5 rounded-xl bg-background-tertiary/60 p-4">
         <p className={labelCls}>Plano indicado</p>
-        <p className="mt-1 text-sm leading-relaxed text-foreground">{perfil.plano.texto}</p>
-        {comparado && comparado.plano.texto !== perfil.plano.texto && (
+        <p className="mt-1 text-sm leading-relaxed text-foreground">{profile.plan.text}</p>
+        {compared && compared.plan.text !== profile.plan.text && (
           <p className="mt-2 text-xs leading-relaxed text-foreground-muted">
-            <span className="font-bold">Publicada:</span> {comparado.plano.texto}
+            <span className="font-bold">Publicada:</span> {compared.plan.text}
           </p>
         )}
         <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-foreground-muted">
-          {perfil.comecandoDoZero && <span className="rounded-full bg-background-tertiary px-2 py-0.5">Começando do zero</span>}
-          {perfil.corridaCaminhada && <span className="rounded-full bg-background-tertiary px-2 py-0.5">Corrida e caminhada</span>}
+          {profile.startingFromZero && <span className="rounded-full bg-background-tertiary px-2 py-0.5">Começando do zero</span>}
+          {profile.runWalk && <span className="rounded-full bg-background-tertiary px-2 py-0.5">Corrida e caminhada</span>}
         </div>
       </div>
     </section>
   )
 }
 
-type Metric = 'volumeMin' | 'km' | 'sessoes' | 'longaoMin' | 'treinosFortes'
+type Metric = 'volumeMin' | 'km' | 'sessions' | 'longRunMin' | 'hardWorkouts'
 const METRICS: { key: Metric; label: string; fmt: (n: number) => string }[] = [
   { key: 'volumeMin', label: 'Volume (min)', fmt: (n) => formatNumber(n, 0) },
   { key: 'km', label: 'km', fmt: formatKm },
-  { key: 'sessoes', label: 'Sessões', fmt: (n) => String(n) },
-  { key: 'longaoMin', label: 'Longão (min)', fmt: (n) => formatNumber(n, 0) },
-  { key: 'treinosFortes', label: 'Fortes', fmt: (n) => String(n) },
+  { key: 'sessions', label: 'Sessões', fmt: (n) => String(n) },
+  { key: 'longRunMin', label: 'Longão (min)', fmt: (n) => formatNumber(n, 0) },
+  { key: 'hardWorkouts', label: 'Fortes', fmt: (n) => String(n) },
 ]
 
 function WeeksComparison({
-  semanas,
-  publicadas,
-  versao,
+  weeks,
+  publishedWeeks,
+  version,
 }: {
-  semanas: Semana[]
-  publicadas: Semana[] | null
-  versao?: number
+  weeks: Week[]
+  publishedWeeks: Week[] | null
+  version?: number
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set())
   const toggle = (n: number) =>
@@ -379,19 +377,19 @@ function WeeksComparison({
       return next
     })
 
-  const byNumero = new Map((publicadas ?? []).map((s) => [s.numero, s]))
-  const numeros = Array.from(new Set([...semanas.map((s) => s.numero), ...(publicadas ?? []).map((s) => s.numero)])).sort(
-    (a, b) => a - b
-  )
-  const draftByNumero = new Map(semanas.map((s) => [s.numero, s]))
+  const publishedByNumber = new Map((publishedWeeks ?? []).map((w) => [w.number, w]))
+  const numbers = Array.from(
+    new Set([...weeks.map((w) => w.number), ...(publishedWeeks ?? []).map((w) => w.number)]),
+  ).sort((a, b) => a - b)
+  const draftByNumber = new Map(weeks.map((w) => [w.number, w]))
 
   return (
     <section className="rounded-2xl bg-background-secondary p-5">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-display text-sm font-bold text-foreground">Semanas</h3>
-        {publicadas && (
+        {publishedWeeks && (
           <p className="text-[11px] text-foreground-muted">
-            Cada célula: <span className="text-foreground">rascunho</span> · publicada v{versao}. Diferenças em destaque.
+            Cada célula: <span className="text-foreground">rascunho</span> · publicada v{version}. Diferenças em destaque.
           </p>
         )}
       </div>
@@ -409,11 +407,11 @@ function WeeksComparison({
             </tr>
           </thead>
           <tbody>
-            {numeros.map((n) => {
-              const d = draftByNumero.get(n)
-              const p = byNumero.get(n)
+            {numbers.map((n) => {
+              const d = draftByNumber.get(n)
+              const p = publishedByNumber.get(n)
               const isOpen = open.has(n)
-              const tipoDiffers = publicadas && d?.tipo !== p?.tipo
+              const typeDiffers = publishedWeeks && d?.type !== p?.type
               return (
                 <Fragment key={n}>
                   <tr
@@ -426,18 +424,18 @@ function WeeksComparison({
                         {n}
                       </span>
                     </td>
-                    <td className={cn('py-2.5 pr-3', tipoDiffers ? 'text-accent' : 'text-foreground-muted')}>
-                      {d ? d.rotulo || TIPO_SEMANA_LABELS[d.tipo] : '—'}
-                      {tipoDiffers && p && (
+                    <td className={cn('py-2.5 pr-3', typeDiffers ? 'text-accent' : 'text-foreground-muted')}>
+                      {d ? d.label || WEEK_TYPE_LABELS[d.type] : '—'}
+                      {typeDiffers && p && (
                         <span className="ml-1.5 text-[11px] text-foreground-muted line-through">
-                          {p.rotulo || TIPO_SEMANA_LABELS[p.tipo]}
+                          {p.label || WEEK_TYPE_LABELS[p.type]}
                         </span>
                       )}
                     </td>
                     {METRICS.map((m) => {
                       const dv = d?.[m.key]
                       const pv = p?.[m.key]
-                      const differs = publicadas !== null && dv !== pv
+                      const differs = publishedWeeks !== null && dv !== pv
                       return (
                         <td
                           key={m.key}
@@ -446,7 +444,7 @@ function WeeksComparison({
                           <span className={cn('font-semibold', differs ? 'text-accent' : 'text-foreground')}>
                             {dv === undefined ? '—' : m.fmt(dv)}
                           </span>
-                          {publicadas && (
+                          {publishedWeeks && (
                             <span className={cn('ml-1.5 text-[11px]', differs ? 'text-foreground-muted' : 'text-foreground-muted/50')}>
                               {pv === undefined ? '—' : m.fmt(pv)}
                             </span>
@@ -458,9 +456,11 @@ function WeeksComparison({
                   {isOpen && (
                     <tr>
                       <td colSpan={2 + METRICS.length} className="pb-4">
-                        <div className={cn('grid gap-3 pt-1', publicadas && 'md:grid-cols-2')}>
-                          <TreinosList titulo="Rascunho" treinos={d?.treinos ?? []} />
-                          {publicadas && <TreinosList titulo={`Publicada v${versao ?? ''}`} treinos={p?.treinos ?? []} muted />}
+                        <div className={cn('grid gap-3 pt-1', publishedWeeks && 'md:grid-cols-2')}>
+                          <WorkoutList title="Rascunho" workouts={d?.workouts ?? []} />
+                          {publishedWeeks && (
+                            <WorkoutList title={`Publicada v${version ?? ''}`} workouts={p?.workouts ?? []} muted />
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -475,27 +475,27 @@ function WeeksComparison({
   )
 }
 
-function TreinosList({ titulo, treinos, muted }: { titulo: string; treinos: Treino[]; muted?: boolean }) {
+function WorkoutList({ title, workouts, muted }: { title: string; workouts: Workout[]; muted?: boolean }) {
   return (
     <div className={cn('rounded-xl bg-background-tertiary/50 p-3', muted && 'opacity-80')}>
-      <p className={cn(labelCls, 'mb-2')}>{titulo}</p>
-      {treinos.length === 0 ? (
+      <p className={cn(labelCls, 'mb-2')}>{title}</p>
+      {workouts.length === 0 ? (
         <p className="text-xs text-foreground-muted">Sem treinos nesta semana.</p>
       ) : (
         <ul className="space-y-2.5">
-          {[...treinos]
-            .sort((a, b) => a.ordem - b.ordem)
-            .map((t) => (
-              <li key={`${t.ordem}-${t.tipo}`}>
+          {[...workouts]
+            .sort((a, b) => a.order - b.order)
+            .map((w) => (
+              <li key={`${w.order}-${w.type}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className={cn('text-sm font-bold', t.forte ? 'text-amber-400' : 'text-foreground')}>
-                    {t.ordem}. {t.titulo}
+                  <p className={cn('text-sm font-bold', w.hard ? 'text-amber-400' : 'text-foreground')}>
+                    {w.order}. {w.title}
                   </p>
                   <span className="shrink-0 text-[11px] tabular-nums text-foreground-muted">
-                    {t.minutos} min · {formatKm(t.km)} km
+                    {w.minutes} min · {formatKm(w.km)} km
                   </span>
                 </div>
-                <p className="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-foreground-muted">{t.comoFazer}</p>
+                <p className="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-foreground-muted">{w.howTo}</p>
               </li>
             ))}
         </ul>

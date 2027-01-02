@@ -3,60 +3,60 @@
 import { useEffect, useState } from 'react'
 import { Plus, Undo2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { PendenciaBadge } from './SituacaoBadge'
-import { TIPO_TREINO_LABELS } from '../utils/format'
-import { WALK_RUN_PATTERN, escolhaCandidates, findFieldError, getEscolha, sameValue } from '../utils/params'
-import type { EscolhaSpec, Forte, MetodoResponse, Params } from '../types/method.types'
+import { PendingQuestionBadge } from './StatusBadge'
+import { WORKOUT_TYPE_LABELS } from '../utils/format'
+import { RUN_WALK_PATTERN, choiceCandidates, findFieldError, getChoice, sameValue } from '../utils/params'
+import type { ChoiceOption, ChoiceSpec, MethodResponse, Params } from '../types/method.types'
 
-type EscolhaValue = string | boolean | string[] | undefined
+type ChoiceValue = string | boolean | string[] | undefined
 
-const FORTE_FALLBACK: { valor: Forte; rotulo: string }[] = [
-  { valor: 'limiar', rotulo: TIPO_TREINO_LABELS.limiar },
-  { valor: 'tiros_curtos', rotulo: TIPO_TREINO_LABELS.tiros_curtos },
-  { valor: 'tiros_longos', rotulo: TIPO_TREINO_LABELS.tiros_longos },
+const HARD_FALLBACK: ChoiceOption[] = [
+  { value: 'threshold', label: WORKOUT_TYPE_LABELS.threshold },
+  { value: 'short_intervals', label: WORKOUT_TYPE_LABELS.short_intervals },
+  { value: 'long_intervals', label: WORKOUT_TYPE_LABELS.long_intervals },
 ]
 
 interface ChoicesTabProps {
-  metodo: MetodoResponse
+  method: MethodResponse
   draft: Params
   fieldErrors: Record<string, string> | null
-  onChangeEscolha: (path: string, value: EscolhaValue) => void
+  onChangeChoice: (path: string, value: ChoiceValue) => void
 }
 
-// Escolhas de estrutura — rendered from the `escolhas` spec list.
-export function ChoicesTab({ metodo, draft, fieldErrors, onChangeEscolha }: ChoicesTabProps) {
-  if (metodo.escolhas.length === 0) {
+// Structural choices — rendered from the `choices` spec list.
+export function ChoicesTab({ method, draft, fieldErrors, onChangeChoice }: ChoicesTabProps) {
+  if (method.choices.length === 0) {
     return <p className="py-8 text-center text-sm text-foreground-muted">Nenhuma escolha de estrutura no catálogo.</p>
   }
 
   return (
     <div className="space-y-3">
-      {metodo.escolhas.map((spec) => {
-        const value = getEscolha(draft.escolhas, spec.chave)
-        const published = getEscolha(metodo.publicada.params.escolhas, spec.chave)
+      {method.choices.map((spec) => {
+        const value = getChoice(draft.choices, spec.key)
+        const published = getChoice(method.published.params.choices, spec.key)
         const differs = !sameValue(value, published)
-        const error = findFieldError(fieldErrors, escolhaCandidates(spec.chave))
+        const error = findFieldError(fieldErrors, choiceCandidates(spec.key))
         return (
           <div
-            key={spec.chave}
+            key={spec.key}
             className={cn('rounded-2xl bg-background-secondary p-5', differs && 'ring-1 ring-accent/30', error && 'ring-1 ring-red-500/50')}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-bold text-foreground">{spec.rotulo}</p>
-                  {spec.pendencia && <PendenciaBadge codigo={spec.pendencia} />}
+                  <p className="text-sm font-bold text-foreground">{spec.label}</p>
+                  {spec.pendingQuestion && <PendingQuestionBadge code={spec.pendingQuestion} />}
                 </div>
                 {spec.descricao && <p className="mt-1 text-xs leading-relaxed text-foreground-muted">{spec.descricao}</p>}
               </div>
               <div className="shrink-0">
-                <EscolhaInput spec={spec} value={value} onChange={(v) => onChangeEscolha(spec.chave, v)} />
+                <ChoiceInput spec={spec} value={value} onChange={(v) => onChangeChoice(spec.key, v)} />
               </div>
             </div>
             {differs && (
               <button
                 type="button"
-                onClick={() => onChangeEscolha(spec.chave, published)}
+                onClick={() => onChangeChoice(spec.key, published)}
                 className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-foreground-muted hover:text-foreground"
               >
                 <Undo2 className="h-3 w-3" />
@@ -71,33 +71,33 @@ export function ChoicesTab({ metodo, draft, fieldErrors, onChangeEscolha }: Choi
   )
 }
 
-function describe(spec: EscolhaSpec, value: EscolhaValue): string {
+function describe(spec: ChoiceSpec, value: ChoiceValue): string {
   if (typeof value === 'boolean') return value ? 'Sim' : 'Não'
   if (Array.isArray(value)) return value.length ? value.join(', ') : '—'
   if (typeof value === 'string') {
-    const opt = (spec.opcoes ?? FORTE_FALLBACK).find((o) => o.valor === value)
-    return opt?.rotulo ?? value
+    const opt = (spec.options ?? HARD_FALLBACK).find((o) => o.value === value)
+    return opt?.label ?? value
   }
   return '—'
 }
 
-function EscolhaInput({
+function ChoiceInput({
   spec,
   value,
   onChange,
 }: {
-  spec: EscolhaSpec
-  value: EscolhaValue
-  onChange: (value: EscolhaValue) => void
+  spec: ChoiceSpec
+  value: ChoiceValue
+  onChange: (value: ChoiceValue) => void
 }) {
-  if (spec.tipo === 'booleano') {
+  if (spec.type === 'boolean') {
     const on = value === true
     return (
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label={spec.rotulo}
+        aria-label={spec.label}
         onClick={() => onChange(!on)}
         className={cn('relative h-6 w-11 rounded-full transition-colors', on ? 'bg-accent' : 'bg-background-tertiary')}
       >
@@ -111,45 +111,45 @@ function EscolhaInput({
     )
   }
 
-  if (spec.tipo === 'forte') {
-    const options = spec.opcoes && spec.opcoes.length > 0 ? spec.opcoes : FORTE_FALLBACK
+  if (spec.type === 'hard') {
+    const options = spec.options && spec.options.length > 0 ? spec.options : HARD_FALLBACK
     return (
       <select
         value={typeof value === 'string' ? value : ''}
-        aria-label={spec.rotulo}
+        aria-label={spec.label}
         onChange={(e) => onChange(e.target.value)}
         className="rounded-lg bg-background-tertiary px-3 py-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-accent"
       >
         {typeof value !== 'string' && <option value="">Selecione</option>}
         {options.map((o) => (
-          <option key={o.valor} value={o.valor}>
-            {o.rotulo}
+          <option key={o.value} value={o.value}>
+            {o.label}
           </option>
         ))}
       </select>
     )
   }
 
-  if (spec.tipo === 'padrao_caminhada') {
+  if (spec.type === 'run_walk_default') {
     return (
-      <WalkRunInput
+      <RunWalkInput
         value={typeof value === 'string' ? value : ''}
-        ariaLabel={spec.rotulo}
+        ariaLabel={spec.label}
         onCommit={(v) => onChange(v)}
       />
     )
   }
 
-  // lista_caminhada: one pattern per workout order in the week
+  // run_walk_list: one pattern per workout order in the week
   const list = Array.isArray(value) ? value : []
   return (
     <div className="flex flex-col items-end gap-2">
       {list.map((item, i) => (
         <div key={i} className="flex items-center gap-2">
           <span className="text-[11px] font-bold text-foreground-muted">Treino {i + 1}</span>
-          <WalkRunInput
+          <RunWalkInput
             value={item}
-            ariaLabel={`${spec.rotulo}, treino ${i + 1}`}
+            ariaLabel={`${spec.label}, treino ${i + 1}`}
             onCommit={(v) => onChange(list.map((x, j) => (j === i ? v : x)))}
           />
           <button
@@ -174,8 +174,8 @@ function EscolhaInput({
   )
 }
 
-// "2/1" input: 2 min correndo / 1 min caminhando. Commits on blur when valid.
-function WalkRunInput({
+// "2/1" input: 2 min running / 1 min walking. Commits on blur when valid.
+function RunWalkInput({
   value,
   ariaLabel,
   onCommit,
@@ -194,7 +194,7 @@ function WalkRunInput({
 
   const commit = () => {
     const normalized = text.trim().replace(/\s+/g, '')
-    if (!WALK_RUN_PATTERN.test(normalized)) {
+    if (!RUN_WALK_PATTERN.test(normalized)) {
       setError(true)
       return
     }

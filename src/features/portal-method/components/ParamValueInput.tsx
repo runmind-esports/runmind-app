@@ -7,7 +7,7 @@ import type { ParamSpec } from '../types/method.types'
 
 interface ParamValueInputProps {
   value: number
-  spec: Pick<ParamSpec, 'unidade' | 'inteiro'>
+  spec: Pick<ParamSpec, 'unit' | 'integer'>
   hasError?: boolean
   ariaLabel: string
   onCommit: (value: number) => void
@@ -28,12 +28,12 @@ export function ParamValueInput({
   onParseError,
   className,
 }: ParamValueInputProps) {
-  const [text, setText] = useState(() => toDisplay(value, spec.unidade))
+  const [text, setText] = useState(() => toDisplay(value, spec.unit))
   const focusedRef = useRef(false)
 
   useEffect(() => {
-    if (!focusedRef.current) setText(toDisplay(value, spec.unidade))
-  }, [value, spec.unidade])
+    if (!focusedRef.current) setText(toDisplay(value, spec.unit))
+  }, [value, spec.unit])
 
   const commit = () => {
     const parsed = fromDisplay(text, spec)
@@ -43,14 +43,14 @@ export function ParamValueInput({
     }
     onParseError?.(null)
     if (parsed.value !== value) onCommit(parsed.value)
-    setText(toDisplay(parsed.value, spec.unidade))
+    setText(toDisplay(parsed.value, spec.unit))
   }
 
   return (
     <div className={cn('flex items-center gap-1.5', className)}>
       <input
         value={text}
-        inputMode={spec.unidade === 's/km' ? 'text' : 'decimal'}
+        inputMode={spec.unit === 'sec_per_km' ? 'text' : 'decimal'}
         aria-label={ariaLabel}
         aria-invalid={hasError || undefined}
         onFocus={() => {
@@ -72,7 +72,7 @@ export function ParamValueInput({
           hasError && 'ring-red-500/70'
         )}
       />
-      <span className="text-xs text-foreground-muted whitespace-nowrap">{unitLabel(spec.unidade)}</span>
+      <span className="text-xs text-foreground-muted whitespace-nowrap">{unitLabel(spec.unit)}</span>
     </div>
   )
 }

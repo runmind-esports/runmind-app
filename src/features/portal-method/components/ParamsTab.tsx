@@ -4,45 +4,49 @@ import { useEffect, useMemo, useState } from 'react'
 import { RotateCcw, Undo2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ParamValueInput } from './ParamValueInput'
-import { SituacaoBadge } from './SituacaoBadge'
+import { StatusBadge } from './StatusBadge'
 import { formatRange, toDisplay, unitLabel } from '../utils/format'
-import { findFieldError, valorCandidates } from '../utils/params'
-import type { MetodoResponse, Params, ParamSpec } from '../types/method.types'
+import { findFieldError, valueCandidates } from '../utils/params'
+import type { MethodResponse, Params, ParamSpec } from '../types/method.types'
 
 interface ParamsTabProps {
-  metodo: MetodoResponse
+  method: MethodResponse
   draft: Params
   fieldErrors: Record<string, string> | null
   focusKey: string | null
   onFocusHandled: () => void
-  onChangeValor: (key: string, value: number) => void
+  onChangeValue: (key: string, value: number) => void
 }
 
 export function paramValue(params: Params | undefined, spec: ParamSpec): number {
-  const v = params?.valores?.[spec.key]
-  return typeof v === 'number' ? v : spec.padrao
+  const v = params?.values?.[spec.key]
+  return typeof v === 'number' ? v : spec.default
 }
 
-// Parâmetros tab — every ParamSpec grouped by `secoes`, in catalog order.
-export function ParamsTab({ metodo, draft, fieldErrors, focusKey, onFocusHandled, onChangeValor }: ParamsTabProps) {
+// Parâmetros tab — every ParamSpec grouped by `sections`, in catalog order.
+export function ParamsTab({ method, draft, fieldErrors, focusKey, onFocusHandled, onChangeValue }: ParamsTabProps) {
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
 
   const grouped = useMemo(() => {
-    const bySecao = new Map<string, ParamSpec[]>()
-    for (const spec of metodo.specs) {
-      const list = bySecao.get(spec.secao) ?? []
+    const bySection = new Map<string, ParamSpec[]>()
+    for (const spec of method.specs) {
+      const list = bySection.get(spec.section) ?? []
       list.push(spec)
-      bySecao.set(spec.secao, list)
+      bySection.set(spec.section, list)
     }
-    const known = metodo.secoes.map((s) => ({ id: s.id, rotulo: s.rotulo, specs: bySecao.get(s.id) ?? [] }))
-    // Specs pointing at a section missing from `secoes` still show up.
-    const knownIds = new Set(metodo.secoes.map((s) => s.id))
-    const orphans = metodo.specs.filter((s) => !knownIds.has(s.secao))
-    if (orphans.length > 0) known.push({ id: '__outros', rotulo: 'Outros', specs: orphans })
+    const known: { id: string; label: string; specs: ParamSpec[] }[] = method.sections.map((s) => ({
+      id: s.id,
+      label: s.label,
+      specs: bySection.get(s.id) ?? [],
+    }))
+    // Specs pointing at a section missing from `sections` still show up.
+    const knownIds = new Set<string>(method.sections.map((s) => s.id))
+    const orphans = method.specs.filter((s) => !knownIds.has(s.section))
+    if (orphans.length > 0) known.push({ id: '__other', label: 'Outros', specs: orphans })
     return known.filter((g) => g.specs.length > 0)
-  }, [metodo.specs, metodo.secoes])
+  }, [method.specs, method.sections])
 
-  // Scroll to a param linked from a pendência card.
+  // Scroll to a param linked from a pending question card.
   useEffect(() => {
     if (!focusKey) return
     const el = document.getElementById(`param-${focusKey}`)
@@ -67,7 +71,7 @@ export function ParamsTab({ metodo, draft, fieldErrors, focusKey, onFocusHandled
     <div className="space-y-6">
       {grouped.map((g) => (
         <section key={g.id} className="rounded-2xl bg-background-secondary p-5">
-          <h3 className="mb-3 font-display text-sm font-bold text-foreground">{g.rotulo}</h3>
+          <h3 className="mb-3 font-display text-sm font-bold text-foreground">{g.label}</h3>
           <div className="hidden md:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_auto_minmax(0,1fr)] gap-4 px-2 pb-2 text-[11px] font-bold uppercase tracking-wide text-foreground-muted">
             <span>Parâmetro</span>
             <span>Valor</span>
@@ -80,11 +84,11 @@ export function ParamsTab({ metodo, draft, fieldErrors, focusKey, onFocusHandled
                 key={spec.key}
                 spec={spec}
                 draftValue={paramValue(draft, spec)}
-                publishedValue={paramValue(metodo.publicada.params, spec)}
-                defaultValue={paramValue(metodo.padrao, spec)}
-                serverError={findFieldError(fieldErrors, valorCandidates(spec.key))}
+                publishedValue={paramValue(method.published.params, spec)}
+                defaultValue={paramValue(method.default, spec)}
+                serverError={findFieldError(fieldErrors, valueCandidates(spec.key))}
                 highlighted={highlightKey === spec.key}
-                onChange={(v) => onChangeValor(spec.key, v)}
+                onChange={(v) => onChangeValue(spec.key, v)}
               />
             ))}
           </div>
@@ -121,7 +125,7 @@ function ParamRow({ spec, draftValue, publishedValue, defaultValue, serverError,
       )}
     >
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-foreground">{spec.rotulo}</p>
+        <p className="text-sm font-semibold text-foreground">{spec.label}</p>
         <p className="truncate font-mono text-[11px] text-foreground-muted" title={spec.key}>
           {spec.key}
         </p>
@@ -133,7 +137,7 @@ function ParamRow({ spec, draftValue, publishedValue, defaultValue, serverError,
             value={draftValue}
             spec={spec}
             hasError={Boolean(error)}
-            ariaLabel={spec.rotulo}
+            ariaLabel={spec.label}
             onCommit={onChange}
             onParseError={setParseError}
           />
@@ -148,7 +152,7 @@ function ParamRow({ spec, draftValue, publishedValue, defaultValue, serverError,
               className="inline-flex items-center gap-1 rounded-full bg-background-tertiary px-2 py-1 text-[11px] font-bold text-foreground-muted hover:text-foreground"
             >
               <Undo2 className="h-3 w-3" />
-              Publicada: {toDisplay(publishedValue, spec.unidade)}
+              Publicada: {toDisplay(publishedValue, spec.unit)}
             </button>
           )}
           {differsFromDefault && (
@@ -162,22 +166,22 @@ function ParamRow({ spec, draftValue, publishedValue, defaultValue, serverError,
               className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold text-foreground-muted hover:text-foreground"
             >
               <RotateCcw className="h-3 w-3" />
-              Padrão {toDisplay(defaultValue, spec.unidade)}
+              Padrão {toDisplay(defaultValue, spec.unit)}
             </button>
           )}
         </div>
         <p className="mt-1 text-[11px] text-foreground-muted">
-          Faixa: {formatRange(spec)} {unitLabel(spec.unidade)}
-          {spec.inteiro ? ' · inteiro' : ''}
+          Faixa: {formatRange(spec)} {unitLabel(spec.unit)}
+          {spec.integer ? ' · inteiro' : ''}
         </p>
         {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
       </div>
 
       <div>
-        <SituacaoBadge situacao={spec.situacao} pendencia={spec.pendencia} />
+        <StatusBadge status={spec.situation} pendingQuestion={spec.pendingQuestion} />
       </div>
 
-      <p className="text-xs leading-relaxed text-foreground-muted">{spec.fonte || '—'}</p>
+      <p className="text-xs leading-relaxed text-foreground-muted">{spec.source || '—'}</p>
     </div>
   )
 }

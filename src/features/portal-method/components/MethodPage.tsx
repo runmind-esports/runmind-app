@@ -6,40 +6,40 @@ import { Shimmer } from '@/components/ui/shimmer'
 import { cn } from '@/lib/utils'
 import { useMethod } from '../hooks/useMethod'
 import { formatDateTime } from '../utils/format'
-import { cloneParams, sameValue, setEscolha } from '../utils/params'
+import { cloneParams, sameValue, setChoice } from '../utils/params'
 import { ParamsTab } from './ParamsTab'
 import { VolumeCapTab } from './VolumeCapTab'
 import { ChoicesTab } from './ChoicesTab'
 import { TextsTab } from './TextsTab'
-import { DEFAULT_ENTRADA, SimulatorTab } from './SimulatorTab'
+import { DEFAULT_INPUT, SimulatorTab } from './SimulatorTab'
 import { ExamplesTab } from './ExamplesTab'
 import { PendingTab } from './PendingTab'
 import { WeekRulesPanel } from './WeekRulesPanel'
 import { VersionsTab } from './VersionsTab'
 import { DiscardDraftModal, PublishModal } from './DraftModals'
-import type { DistanciaTeto, EntradaSimulacao, Grupo, MetodoResponse, Params } from '../types/method.types'
+import type { CalculatorInput, CapDistance, Group, MethodResponse, Params } from '../types/method.types'
 
-type TabId = 'parametros' | 'teto' | 'escolhas' | 'textos' | 'simulador' | 'exemplos' | 'pendencias' | 'ajustes' | 'versoes'
+type TabId = 'params' | 'volumeCaps' | 'choices' | 'texts' | 'simulator' | 'examples' | 'pendingQuestions' | 'weekRules' | 'versions'
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: 'parametros', label: 'Parâmetros' },
-  { id: 'teto', label: 'Teto de volume' },
-  { id: 'escolhas', label: 'Escolhas de estrutura' },
-  { id: 'textos', label: 'Textos dos treinos' },
-  { id: 'simulador', label: 'Simulador' },
-  { id: 'exemplos', label: 'Exemplos' },
-  { id: 'pendencias', label: 'Pendências' },
-  { id: 'ajustes', label: 'Ajustes da semana' },
-  { id: 'versoes', label: 'Versões' },
+  { id: 'params', label: 'Parâmetros' },
+  { id: 'volumeCaps', label: 'Teto de volume' },
+  { id: 'choices', label: 'Escolhas de estrutura' },
+  { id: 'texts', label: 'Textos dos treinos' },
+  { id: 'simulator', label: 'Simulador' },
+  { id: 'examples', label: 'Exemplos' },
+  { id: 'pendingQuestions', label: 'Pendências' },
+  { id: 'weekRules', label: 'Ajustes da semana' },
+  { id: 'versions', label: 'Versões' },
 ]
 
 // Which tab a validation field belongs to, so the tab bar can flag it.
-function tabForField(field: string, metodo: MetodoResponse): TabId | null {
+function tabForField(field: string, method: MethodResponse): TabId | null {
   const f = field.replace(/^params\./, '')
-  if (f.startsWith('valores.') || metodo.specs.some((s) => s.key === f)) return 'parametros'
-  if (f.startsWith('tetoVolume')) return 'teto'
-  if (f.startsWith('escolhas.') || metodo.escolhas.some((e) => e.chave === f)) return 'escolhas'
-  if (f.startsWith('textos.') || metodo.textos.some((t) => t.chave === f)) return 'textos'
+  if (f.startsWith('values.') || method.specs.some((s) => s.key === f)) return 'params'
+  if (f.startsWith('volumeCaps')) return 'volumeCaps'
+  if (f.startsWith('choices.') || method.choices.some((c) => c.key === f)) return 'choices'
+  if (f.startsWith('texts.') || method.texts.some((t) => t.key === f)) return 'texts'
   return null
 }
 
@@ -49,26 +49,26 @@ function tabForField(field: string, metodo: MetodoResponse): TabId | null {
 // publish, and even then only new plans use the new version.
 export function MethodPage() {
   const m = useMethod()
-  const { metodo } = m
+  const { method } = m
   const [draft, setDraft] = useState<Params | null>(null)
-  const [tab, setTab] = useState<TabId>('parametros')
+  const [tab, setTab] = useState<TabId>('params')
   const [focusKey, setFocusKey] = useState<string | null>(null)
-  const [entrada, setEntrada] = useState<EntradaSimulacao>(DEFAULT_ENTRADA)
+  const [input, setInput] = useState<CalculatorInput>(DEFAULT_INPUT)
   const [discardOpen, setDiscardOpen] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const baseline = metodo ? metodo.rascunho?.params ?? metodo.publicada.params : null
+  const baseline = method ? method.draft?.params ?? method.published.params : null
 
   // Seed the local draft once the method loads.
   useEffect(() => {
-    if (metodo && draft === null) {
-      setDraft(cloneParams(metodo.rascunho?.params ?? metodo.publicada.params))
+    if (method && draft === null) {
+      setDraft(cloneParams(method.draft?.params ?? method.published.params))
     }
-  }, [metodo, draft])
+  }, [method, draft])
 
   const isDirty = Boolean(draft && baseline && !sameValue(draft, baseline))
-  const differsFromPublished = Boolean(draft && metodo && !sameValue(draft, metodo.publicada.params))
+  const differsFromPublished = Boolean(draft && method && !sameValue(draft, method.published.params))
 
   // Warn before leaving with unsaved edits.
   useEffect(() => {
@@ -90,17 +90,17 @@ export function MethodPage() {
   const fieldErrors = m.saveFieldErrors
   const tabsWithErrors = useMemo(() => {
     const set = new Set<TabId>()
-    if (!fieldErrors || !metodo) return set
+    if (!fieldErrors || !method) return set
     for (const key of Object.keys(fieldErrors)) {
-      const t = tabForField(key, metodo)
+      const t = tabForField(key, method)
       if (t) set.add(t)
     }
     return set
-  }, [fieldErrors, metodo])
+  }, [fieldErrors, method])
   const unplacedErrors = useMemo(() => {
-    if (!fieldErrors || !metodo) return []
-    return Object.entries(fieldErrors).filter(([key]) => tabForField(key, metodo) === null)
-  }, [fieldErrors, metodo])
+    if (!fieldErrors || !method) return []
+    return Object.entries(fieldErrors).filter(([key]) => tabForField(key, method) === null)
+  }, [fieldErrors, method])
 
   const update = useCallback((fn: (p: Params) => Params) => {
     setDraft((prev) => (prev ? fn(prev) : prev))
@@ -112,8 +112,8 @@ export function MethodPage() {
     if (!draft) return
     setNotice(null)
     try {
-      const { rascunho } = await m.saveDraft(draft)
-      setDraft(cloneParams(rascunho.params))
+      const saved = await m.saveDraft(draft)
+      setDraft(cloneParams(saved.draft.params))
       setNotice('Rascunho salvo.')
     } catch (err) {
       console.error('Error saving method draft:', err)
@@ -121,10 +121,10 @@ export function MethodPage() {
   }
 
   const handleDiscard = async () => {
-    if (!metodo) return
+    if (!method) return
     try {
-      if (metodo.rascunho) await m.discardDraft()
-      setDraft(cloneParams(metodo.publicada.params))
+      if (method.draft) await m.discardDraft()
+      setDraft(cloneParams(method.published.params))
       m.resetSave()
       setDiscardOpen(false)
       setNotice('Rascunho descartado.')
@@ -133,12 +133,12 @@ export function MethodPage() {
     }
   }
 
-  const handlePublish = async (nota: string) => {
+  const handlePublish = async (note: string) => {
     try {
-      const { publicada } = await m.publish(nota)
-      setDraft(cloneParams(publicada.params))
+      const { published } = await m.publish(note)
+      setDraft(cloneParams(published.params))
       setPublishOpen(false)
-      setNotice(`Versão ${publicada.versao} publicada.`)
+      setNotice(`Versão ${published.version} publicada.`)
     } catch (err) {
       console.error('Error publishing method:', err)
     }
@@ -154,7 +154,7 @@ export function MethodPage() {
     )
   }
 
-  if (m.isError || !metodo) {
+  if (m.isError || !method) {
     return (
       <div>
         <h1 className="mb-4 font-display text-xl font-bold text-foreground">Método</h1>
@@ -174,8 +174,8 @@ export function MethodPage() {
 
   if (!draft) return null
 
-  const canPublish = Boolean(metodo.rascunho) && !isDirty
-  const { publicada, rascunho } = metodo
+  const { published, draft: savedDraft } = method
+  const canPublish = Boolean(savedDraft) && !isDirty
 
   return (
     <div className="space-y-5">
@@ -191,22 +191,22 @@ export function MethodPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-0.5 text-xs text-foreground-muted">
             <p>
-              <span className="font-bold text-foreground">Publicada: v{publicada.versao}</span>
+              <span className="font-bold text-foreground">Publicada: v{published.version}</span>
               {' · '}
-              {publicada.autor || '—'} · {formatDateTime(publicada.publicadaEm)}
-              {publicada.nota ? ` · “${publicada.nota}”` : ''}
+              {published.author || '—'} · {formatDateTime(published.publishedAt ?? published.updatedAt)}
+              {published.note ? ` · “${published.note}”` : ''}
             </p>
             <p>
-              {rascunho ? (
+              {savedDraft ? (
                 <>
-                  <span className="font-bold text-sky-400">Rascunho salvo</span> por {rascunho.autor || '—'} em{' '}
-                  {formatDateTime(rascunho.atualizadoEm)}
+                  <span className="font-bold text-sky-400">Rascunho salvo</span> por {savedDraft.author || '—'} em{' '}
+                  {formatDateTime(savedDraft.updatedAt)}
                 </>
               ) : (
                 'Sem rascunho salvo'
               )}
               {isDirty && <span className="ml-2 font-bold text-amber-400">· Alterações não salvas</span>}
-              {!isDirty && !differsFromPublished && rascunho && <span className="ml-2">· igual à publicada</span>}
+              {!isDirty && !differsFromPublished && savedDraft && <span className="ml-2">· igual à publicada</span>}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -216,7 +216,7 @@ export function MethodPage() {
                 m.resetDiscard()
                 setDiscardOpen(true)
               }}
-              disabled={!rascunho && !isDirty}
+              disabled={!savedDraft && !isDirty}
               className="inline-flex items-center gap-1.5 rounded-full bg-background-tertiary px-4 py-2 text-xs font-bold text-foreground-muted transition-colors hover:text-red-400 disabled:opacity-40"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -238,7 +238,7 @@ export function MethodPage() {
                 setPublishOpen(true)
               }}
               disabled={!canPublish}
-              title={isDirty ? 'Salve o rascunho antes de publicar' : !rascunho ? 'Não há rascunho para publicar' : undefined}
+              title={isDirty ? 'Salve o rascunho antes de publicar' : !savedDraft ? 'Não há rascunho para publicar' : undefined}
               className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-background transition-all hover:opacity-90 disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5" />
@@ -293,67 +293,67 @@ export function MethodPage() {
       </div>
 
       <div role="tabpanel">
-        {tab === 'parametros' && (
+        {tab === 'params' && (
           <ParamsTab
-            metodo={metodo}
+            method={method}
             draft={draft}
             fieldErrors={fieldErrors}
             focusKey={focusKey}
             onFocusHandled={handleFocusHandled}
-            onChangeValor={(key, value) => update((p) => ({ ...p, valores: { ...p.valores, [key]: value } }))}
+            onChangeValue={(key, value) => update((p) => ({ ...p, values: { ...p.values, [key]: value } }))}
           />
         )}
-        {tab === 'teto' && (
+        {tab === 'volumeCaps' && (
           <VolumeCapTab
-            metodo={metodo}
+            method={method}
             draft={draft}
             fieldErrors={fieldErrors}
-            onChangeTeto={(grupo: Grupo, dist: DistanciaTeto, value: number) =>
+            onChangeCap={(group: Group, distance: CapDistance, value: number) =>
               update((p) => ({
                 ...p,
-                tetoVolume: { ...p.tetoVolume, [grupo]: { ...p.tetoVolume?.[grupo], [dist]: value } },
+                volumeCaps: { ...p.volumeCaps, [group]: { ...p.volumeCaps?.[group], [distance]: value } },
               }))
             }
           />
         )}
-        {tab === 'escolhas' && (
+        {tab === 'choices' && (
           <ChoicesTab
-            metodo={metodo}
+            method={method}
             draft={draft}
             fieldErrors={fieldErrors}
-            onChangeEscolha={(path, value) => update((p) => ({ ...p, escolhas: setEscolha(p.escolhas, path, value) }))}
+            onChangeChoice={(path, value) => update((p) => ({ ...p, choices: setChoice(p.choices, path, value) }))}
           />
         )}
-        {tab === 'textos' && (
+        {tab === 'texts' && (
           <TextsTab
-            metodo={metodo}
+            method={method}
             draft={draft}
-            entrada={entrada}
+            input={input}
             fieldErrors={fieldErrors}
-            onChangeTexto={(chave, value) => update((p) => ({ ...p, textos: { ...p.textos, [chave]: value } }))}
+            onChangeText={(key, value) => update((p) => ({ ...p, texts: { ...p.texts, [key]: value } }))}
           />
         )}
         {/* Kept mounted so the last simulation survives tab switches. */}
-        <div className={cn(tab !== 'simulador' && 'hidden')}>
-          <SimulatorTab draft={draft} entrada={entrada} onChangeEntrada={setEntrada} />
+        <div className={cn(tab !== 'simulator' && 'hidden')}>
+          <SimulatorTab draft={draft} input={input} onChangeInput={setInput} />
         </div>
-        {tab === 'exemplos' && <ExamplesTab draft={draft} />}
-        {tab === 'pendencias' && (
+        {tab === 'examples' && <ExamplesTab draft={draft} />}
+        {tab === 'pendingQuestions' && (
           <PendingTab
-            specs={metodo.specs}
+            specs={method.specs}
             onOpenParam={(key) => {
-              setTab('parametros')
+              setTab('params')
               setFocusKey(key)
             }}
           />
         )}
-        {tab === 'ajustes' && <WeekRulesPanel regras={metodo.regras} />}
-        {tab === 'versoes' && <VersionsTab versaoPublicada={publicada.versao} />}
+        {tab === 'weekRules' && <WeekRulesPanel rules={method.rules} />}
+        {tab === 'versions' && <VersionsTab publishedVersion={published.version} />}
       </div>
 
       <DiscardDraftModal
         isOpen={discardOpen}
-        hasSavedDraft={Boolean(rascunho)}
+        hasSavedDraft={Boolean(savedDraft)}
         isSubmitting={m.isDiscarding}
         errorMessage={m.discardError}
         onConfirm={handleDiscard}
@@ -361,7 +361,7 @@ export function MethodPage() {
       />
       <PublishModal
         isOpen={publishOpen}
-        nextVersion={publicada.versao + 1}
+        nextVersion={published.version + 1}
         isSubmitting={m.isPublishing}
         errorMessage={m.publishError}
         onConfirm={handlePublish}
