@@ -52,6 +52,13 @@ export const translations = {
         question: 'Quantos dias por semana voce pode treinar?',
         options: ['2 dias', '3 dias', '4 dias', '5 ou mais dias'],
       },
+      availableDays: {
+        question: 'Em quais dias da semana você está livre para correr?',
+        hint: 'Deixe marcados todos os dias em que dá para correr. A gente escolhe os melhores, bem espaçados ao longo da semana.',
+        dayNames: ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'],
+        count: '{free} dias livres · vamos usar {runs} deles nos seus treinos',
+        min: 'Selecione pelo menos 3 dias para continuar',
+      },
       planStart: {
         question: 'Quando você quer começar seu plano?',
         hint: 'Escolha a melhor data para começar. Dá para mudar depois.',
@@ -153,6 +160,13 @@ export const translations = {
       days: {
         question: 'How many days per week can you train?',
         options: ['2 days', '3 days', '4 days', '5+ days'],
+      },
+      availableDays: {
+        question: 'Which days of the week are you free to run?',
+        hint: "Keep every day you can run checked. We'll pick the best ones, well spread over the week.",
+        dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        count: '{free} free days · we will use {runs} of them for your runs',
+        min: 'Select at least 3 days to continue',
       },
       planStart: {
         question: 'When do you want to start your plan?',

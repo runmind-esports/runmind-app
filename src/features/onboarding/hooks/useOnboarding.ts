@@ -8,6 +8,7 @@ import type { SaveProfileRequest } from '../types/onboarding.types'
 import { GOAL_TO_DISTANCIA } from '../utils/goalToDistancia'
 import { MINUTES_UNKNOWN } from '../components/MinutesInput'
 import { PLAN_START_NOW } from '../components/PlanStartInput'
+import { MIN_AVAILABLE_DAYS, WEEKDAYS, pickTrainingDays, runsPerWeek, sortWeekdays } from '../utils/trainingDays'
 // Deep import (not the my-group barrel): my-group already imports from
 // onboarding, so going through its index.ts would create a cycle.
 import { planApi } from '@/features/my-group/services/planApi'
@@ -26,6 +27,7 @@ const QUESTION_KEYS = [
   'running',
   'raced',
   'days',
+  'availableDays',
   'planStart',
   'otherActivities',
   'injury',
@@ -96,13 +98,12 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
   const teste3kmSegundos = typeof answers.teste3km === 'number' && answers.teste3km > 0 ? answers.teste3km : 0
   const distanciaObjetivo = GOAL_TO_DISTANCIA[answers.goal as string] ?? ''
 
-  const daysMap: Record<string, string[]> = {
-    '2days': ['tuesday', 'thursday'],
-    '3days': ['monday', 'wednesday', 'friday'],
-    '4days': ['monday', 'tuesday', 'thursday', 'saturday'],
-    '5plus': ['monday', 'tuesday', 'wednesday', 'thursday', 'saturday'],
-  }
-  const preferredDays = daysMap[answers.days as string] ?? []
+  // Free days: all seven until the runner unticks some (the step starts
+  // with every day on). The training days are picked inside them.
+  const availableDays = Array.isArray(answers.availableDays)
+    ? sortWeekdays(answers.availableDays as string[])
+    : [...WEEKDAYS]
+  const preferredDays = pickTrainingDays(availableDays, runsPerWeek(answers.days))
 
   const otherActivitiesArr = Array.isArray(answers.otherActivities) ? (answers.otherActivities as string[]) : []
   const otherActivities = otherActivitiesArr.reduce<Record<string, boolean>>((acc, key) => {
@@ -127,6 +128,7 @@ function mapAnswersToRequest(answers: Answers): SaveProfileRequest {
     teste3kmSegundos,
     distanciaObjetivo,
     preferredDays,
+    availableDays,
     otherActivities,
     injuriesHistory,
     hasRacedBefore: answers.raced as boolean,
@@ -167,6 +169,11 @@ export function useOnboarding() {
       // Multi-select, both optional: zero selections is a valid answer
       // ("nenhuma" / "conecto depois"). planStart defaults to "Agora".
       return true
+    }
+
+    if (questionKey === 'availableDays') {
+      const days = Array.isArray(answer) ? answer : WEEKDAYS
+      return days.length >= MIN_AVAILABLE_DAYS
     }
 
     if (answer === null || answer === undefined) return false

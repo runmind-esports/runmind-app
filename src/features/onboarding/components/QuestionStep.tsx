@@ -9,6 +9,8 @@ import { TextareaInput } from './TextareaInput'
 import { TimeInput } from './TimeInput'
 import { MinutesInput, MINUTES_UNKNOWN } from './MinutesInput'
 import { PlanStartInput } from './PlanStartInput'
+import { AvailableDaysInput } from './AvailableDaysInput'
+import { runsPerWeek, WEEKDAYS } from '../utils/trainingDays'
 import {
   GoalIcon,
   FitnessIcon,
@@ -24,7 +26,7 @@ import { cn } from '@/lib/utils'
 
 interface QuestionConfig {
   key: string
-  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'minutes-input' | 'plan-start' | 'multi-select' | 'yes-no-with-details' | 'integrations'
+  type: 'single-select' | 'scale' | 'yes-no' | 'yes-no-conditional' | 'time-input' | 'minutes-input' | 'available-days' | 'plan-start' | 'multi-select' | 'yes-no-with-details' | 'integrations'
   optionKeys?: string[]
 }
 
@@ -34,6 +36,7 @@ export const QUESTIONS: QuestionConfig[] = [
   { key: 'running', type: 'yes-no-conditional', optionKeys: ['upTo5', 'upTo10', '11to20', '21to30', 'over30'] },
   { key: 'raced', type: 'yes-no' },
   { key: 'days', type: 'single-select', optionKeys: ['2days', '3days', '4days', '5plus'] },
+  { key: 'availableDays', type: 'available-days' },
   { key: 'planStart', type: 'plan-start' },
   { key: 'otherActivities', type: 'multi-select', optionKeys: ['cycling', 'swimming', 'gym', 'functional', 'yogaPilates', 'walking', 'trail', 'capoeira', 'soccer', 'other'] },
   { key: 'injury', type: 'yes-no-with-details' },
@@ -56,6 +59,7 @@ const QUESTION_ICONS: Record<string, React.ComponentType<{ className?: string; s
   raced: RacedIcon,
   teste3km: Test3kmIcon,
   days: DaysIcon,
+  availableDays: DaysIcon,
   planStart: DaysIcon,
   otherActivities: ActivitiesIcon,
   injury: InjuryIcon,
@@ -78,6 +82,8 @@ export interface QuestionStepProps {
   // multi-select
   multiValue?: string[]
   onMultiChange?: (values: string[]) => void
+  // available-days: the "Quantos dias por semana" answer
+  daysPerWeek?: string | null
   // yes-no-with-details
   detailsValue?: string
   onDetailsChange?: (value: string) => void
@@ -93,6 +99,7 @@ export function QuestionStep({
   onConditionalChange,
   multiValue,
   onMultiChange,
+  daysPerWeek,
   detailsValue,
   onDetailsChange,
 }: QuestionStepProps) {
@@ -212,6 +219,17 @@ export function QuestionStep({
             onUnknown={() => onChange(config.key, MINUTES_UNKNOWN)}
             unknownLabel={questionData.skipLabel as string}
             minutesLabel={t.options.minutes}
+          />
+        )}
+
+        {config.type === 'available-days' && 'dayNames' in questionData && (
+          <AvailableDaysInput
+            value={multiValue ?? [...WEEKDAYS]}
+            onChange={(days) => onMultiChange?.(days)}
+            runsPerWeek={runsPerWeek(daysPerWeek)}
+            dayNames={questionData.dayNames as string[]}
+            countLabel={questionData.count as string}
+            minLabel={questionData.min as string}
           />
         )}
 

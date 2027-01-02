@@ -14,6 +14,8 @@ export interface SaveProfileRequest {
   // Chosen plan start (YYYY-MM-DD, local date). Omitted for "Agora": the
   // calculator starts the plan on the next Monday.
   planStartDate?: string
+  // The free weekdays (preferredDays are picked inside them).
+  availableDays?: string[]
   longRunDay?: string
   injuriesHistory?: Record<string, unknown>
   goals: string[]

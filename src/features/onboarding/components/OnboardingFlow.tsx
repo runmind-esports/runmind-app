@@ -157,8 +157,19 @@ export function OnboardingFlow() {
                 onChange={setAnswer}
                 conditionalValue={currentQuestionKey === 'running' ? (answers.weeklyKm as string | null) : undefined}
                 onConditionalChange={currentQuestionKey === 'running' ? (v) => setAnswer('weeklyKm', v) : undefined}
-                multiValue={currentQuestionKey === 'otherActivities' ? ((answers.otherActivities as string[] | undefined) ?? []) : undefined}
-                onMultiChange={currentQuestionKey === 'otherActivities' ? (v) => setAnswer('otherActivities', v) : undefined}
+                multiValue={
+                  currentQuestionKey === 'otherActivities'
+                    ? ((answers.otherActivities as string[] | undefined) ?? [])
+                    : currentQuestionKey === 'availableDays'
+                      ? (answers.availableDays as string[] | undefined)
+                      : undefined
+                }
+                onMultiChange={
+                  currentQuestionKey === 'otherActivities' || currentQuestionKey === 'availableDays'
+                    ? (v) => setAnswer(currentQuestionKey, v)
+                    : undefined
+                }
+                daysPerWeek={currentQuestionKey === 'availableDays' ? (answers.days as string | null) : undefined}
                 detailsValue={currentQuestionKey === 'injury' ? ((answers.injuryDetails as string | undefined) ?? '') : undefined}
                 onDetailsChange={currentQuestionKey === 'injury' ? (v) => setAnswer('injuryDetails', v) : undefined}
               />
