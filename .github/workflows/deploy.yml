@@ -2,7 +2,8 @@ name: Deploy to Cloud Run
 
 on:
   push:
-    branches: [main]
+    # main -> production (runmind-app); dev -> staging (runmind-app-staging)
+    branches: [main, dev]
     paths-ignore:
       - '.planning/**'
       - '*.md'
@@ -11,8 +12,8 @@ on:
 env:
   PROJECT_ID: runmind-483617
   REGION: us-central1
-  SERVICE: runmind-app
-  IMAGE: gcr.io/runmind-483617/runmind-app
+  SERVICE: ${{ github.ref_name == 'dev' && 'runmind-app-staging' || 'runmind-app' }}
+  IMAGE: ${{ github.ref_name == 'dev' && 'gcr.io/runmind-483617/runmind-app-staging' || 'gcr.io/runmind-483617/runmind-app' }}
 
 jobs:
   build-and-deploy:
@@ -51,6 +52,25 @@ jobs:
       - name: Configure Docker for GCR
         run: gcloud auth configure-docker --quiet
 
+      # NEXT_PUBLIC_* are baked from .env.production at build time (the
+      # Dockerfile declares no ARGs). On dev, point the build at the staging
+      # services; .env*.local is dockerignored, so the file itself is rewritten
+      # in the runner's checkout only.
+      - name: Use staging URLs (dev only)
+        if: github.ref_name == 'dev'
+        run: |
+          set -eu
+          sed -i \
+            -e 's#https://api\.runmind\.com\.br#https://api-staging.runmind.com.br#g' \
+            -e 's#https://chat\.runmind\.com\.br#https://chat-staging.runmind.com.br#g' \
+            -e 's#https://backoffice\.runmind\.com\.br#https://backoffice-staging.runmind.com.br#g' \
+            .env.production
+          if grep -E 'https://(api|chat|backoffice)\.runmind\.com\.br' .env.production; then
+            echo "::error::.env.production still points at production hosts"
+            exit 1
+          fi
+          grep '^NEXT_PUBLIC_' .env.production
+
       - name: Build Docker image
         run: |
           docker build --platform linux/amd64 \
@@ -70,6 +90,7 @@ jobs:
           docker push ${{ env.IMAGE }}:latest
 
       - name: Deploy to Cloud Run
+        if: github.ref_name == 'main'
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           service: ${{ env.SERVICE }}
@@ -81,6 +102,7 @@ jobs:
       # service has APPLE_TEAM_ID and ANDROID_CERT_SHA256_PROD set; a 404 here
       # means those runtime variables are missing or malformed.
       - name: Smoke /.well-known (200 + JSON)
+        if: github.ref_name == 'main'
         env:
           SMOKE_HOST: runmind.com.br
         run: |
@@ -109,3 +131,30 @@ jobs:
             fi
           done
           exit "$fail"
+
+      # Staging: same image flow, separate service. The service was created
+      # once with --min-instances 0, allow-unauthenticated and no well-known
+      # variables (AASA/assetlinks are served only on runmind.com.br anyway).
+      - name: Deploy to Cloud Run (staging)
+        id: deploy-staging
+        if: github.ref_name == 'dev'
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Smoke staging home (200)
+        if: github.ref_name == 'dev'
+        env:
+          STAGING_URL: ${{ steps.deploy-staging.outputs.url }}
+        run: |
+          set -eu
+          for attempt in 1 2 3 4 5; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$STAGING_URL/" || echo 000)
+            if [ "$code" = "200" ]; then echo "ok - $STAGING_URL/"; exit 0; fi
+            echo "attempt $attempt: $STAGING_URL/ -> $code"
+            sleep 10
+          done
+          echo "::error::$STAGING_URL/ did not answer 200"
+          exit 1
