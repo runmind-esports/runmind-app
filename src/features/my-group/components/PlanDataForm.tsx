@@ -139,7 +139,7 @@ export function PlanDataForm({ missing, onSaved }: PlanDataFormProps) {
       )}
 
       <div className="space-y-2">
-        <p className="text-sm font-bold text-foreground">Você walkedInTest durante o teste de 3 km?</p>
+        <p className="text-sm font-bold text-foreground">Você caminhou durante o teste de 3 km?</p>
         <div className="flex gap-2">
           <Choice selected={walkedInTest === true} onClick={() => setWalkedInTest(true)}>
             Sim
@@ -213,7 +213,7 @@ export function PlanDataForm({ missing, onSaved }: PlanDataFormProps) {
 
       {needsMonths && (
         <label className="block space-y-2">
-          <span className="text-sm font-bold text-foreground">Há quantos months você corre?</span>
+          <span className="text-sm font-bold text-foreground">Há quantos meses você corre?</span>
           <input
             type="number"
             inputMode="numeric"
