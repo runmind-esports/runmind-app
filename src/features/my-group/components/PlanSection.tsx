@@ -66,6 +66,7 @@ export function PlanSection({ plan, groupWeek, distance }: PlanSectionProps) {
   const canCheckin = Boolean(plan.checkin?.pending) || checkinOpen
 
   const week = plan.status === 'suspended' ? undefined : groupWeek ?? calculatorWeek(plan)
+  const planWeek = week ? plan.weeks?.find((w) => w.number === week.numero) : undefined
   const groupLabel = plan.profile ? plan.profile.groupLabel || GROUP_LABELS[plan.profile.group] : undefined
 
   return (
@@ -79,6 +80,7 @@ export function PlanSection({ plan, groupWeek, distance }: PlanSectionProps) {
           distance={distance}
           totalWeeks={plan.totalWeeks}
           startsOn={plan.currentWeek === 0 ? plan.start : undefined}
+          plannedKm={planWeek?.km}
         />
       )}
 

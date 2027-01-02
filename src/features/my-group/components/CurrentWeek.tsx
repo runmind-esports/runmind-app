@@ -39,6 +39,8 @@ interface CurrentWeekProps {
   totalWeeks?: number
   // Set before the plan starts: "Seu plano começa na segunda, 04/01."
   startsOn?: string
+  // The week's km from the calculator (the days carry rounded values).
+  plannedKm?: number
 }
 
 // The current week only, like the app's Plan tab (G6): a header card with
@@ -46,7 +48,7 @@ interface CurrentWeekProps {
 // the 7 days as a trail. A click opens the day (G7), with "Pular" and
 // "Senti dor / lesão". The plan is decided week by week, so later weeks
 // are never shown.
-export function CurrentWeek({ semana, groupLabel, distance, totalWeeks, startsOn }: CurrentWeekProps) {
+export function CurrentWeek({ semana, groupLabel, distance, totalWeeks, startsOn, plannedKm }: CurrentWeekProps) {
   const days = deriveDays(semana.dias)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [retestOpen, setRetestOpen] = useState(false)
@@ -61,6 +63,7 @@ export function CurrentWeek({ semana, groupLabel, distance, totalWeeks, startsOn
         distance={distance}
         totalWeeks={totalWeeks}
         startsOn={startsOn}
+        plannedKm={plannedKm}
         onOpen={setOpenIndex}
         onRetest={() => setRetestOpen(true)}
       />
@@ -86,6 +89,7 @@ function WeekHeader({
   distance,
   totalWeeks,
   startsOn,
+  plannedKm,
   onOpen,
   onRetest,
 }: {
@@ -95,6 +99,7 @@ function WeekHeader({
   distance?: string
   totalWeeks?: number
   startsOn?: string
+  plannedKm?: number
   onOpen: (index: number) => void
   onRetest: () => void
 }) {
@@ -102,7 +107,7 @@ function WeekHeader({
   const workouts = days.filter((v) => v.dia.tipo !== 'descanso')
   const done = workouts.filter((v) => v.status === 'concluido')
   const sum = (vs: DayView[]) => vs.reduce((t, v) => t + (kmValue(v.dia.km) ?? 0), 0)
-  const kmPlanned = sum(workouts)
+  const kmPlanned = plannedKm ?? sum(workouts)
   const kmDone = sum(done)
   const progress = workouts.length === 0 ? 0 : done.length / workouts.length
   const chips = [groupLabel, distance, totalWeeks ? `Semana ${semana.numero} de ${totalWeeks}` : undefined].filter(
