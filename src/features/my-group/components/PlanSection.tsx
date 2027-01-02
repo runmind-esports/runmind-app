@@ -6,7 +6,7 @@ import { AlertTriangle, ChevronLeft, ChevronRight, ClipboardCheck, Flag, Info, S
 import { cn } from '@/lib/utils'
 import { CheckinCard } from './CheckinCard'
 import { PlanDataForm } from './PlanDataForm'
-import { formatDayMonth, formatKm, GROUP_LABELS } from '../utils/plan'
+import { formatDayMonth, formatKm, formatWorkoutDay, GROUP_LABELS } from '../utils/plan'
 import type { PlanResponse, Profile, Week, Workout } from '../types/plan.types'
 
 interface PlanSectionProps {
@@ -221,7 +221,10 @@ function PlanWeekView({ weeks, currentWeek }: { weeks: Week[]; currentWeek: numb
 
   const week = sorted[index]
   if (!week) return null
-  const workouts = [...week.workouts].sort((a, b) => a.order - b.order)
+  // In calendar order when the plan has dates, else in the method's order.
+  const workouts = [...week.workouts].sort((a, b) =>
+    a.date && b.date ? a.date.localeCompare(b.date) : a.order - b.order
+  )
 
   return (
     <div className="rounded-2xl bg-background-secondary p-5">
@@ -308,7 +311,9 @@ function WorkoutItem({ workout }: { workout: Workout }) {
     >
       <div className="flex items-start justify-between gap-3">
         <p className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
-          <span className="text-[11px] font-bold text-foreground-muted">{workout.order}.</span>
+          <span className="text-[11px] font-bold text-foreground-muted">
+            {formatWorkoutDay(workout.day, workout.date) || `${workout.order}.`}
+          </span>
           {workout.title}
           {workout.hard && (
             <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-500">

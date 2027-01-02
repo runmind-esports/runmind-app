@@ -56,3 +56,20 @@ export function isMissing(missing: string[] | null | undefined, field: MissingFi
   if (!missing) return false
   return MISSING_ALIASES[field].some((alias) => missing.includes(alias))
 }
+
+const WEEKDAY_SHORT: Record<string, string> = {
+  monday: 'Seg',
+  tuesday: 'Ter',
+  wednesday: 'Qua',
+  thursday: 'Qui',
+  friday: 'Sex',
+  saturday: 'Sáb',
+  sunday: 'Dom',
+}
+
+// "Ter, 05/01" for a workout's day and date; '' when the plan has no days.
+export function formatWorkoutDay(day?: string, date?: string): string {
+  const name = day ? WEEKDAY_SHORT[day] : undefined
+  if (!name) return ''
+  return date ? `${name}, ${formatDayMonth(date)}` : name
+}

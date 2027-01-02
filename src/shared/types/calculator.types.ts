@@ -85,6 +85,9 @@ export interface Workout {
   km: number
   howTo: string
   hard: boolean
+  // Only in the runner's plan: weekday (monday…sunday) and YYYY-MM-DD.
+  day?: string
+  date?: string
 }
 
 export interface Decision {

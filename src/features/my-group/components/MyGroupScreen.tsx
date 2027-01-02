@@ -150,6 +150,9 @@ export function MyGroupScreen() {
   // the 3 km test — is collected by PlanSection's own form instead of the
   // legacy MissingTeste3km flow, so the runner never sees two prompts.
   const hasPlan = planQuery.plan !== null
+  // The calculator's plan replaces the old group calendar: with weeks to
+  // show, the group block below is hidden.
+  const hasIndividualPlan = (planQuery.plan?.weeks?.length ?? 0) > 0
 
   if (justClassified) {
     return <AhaMomentScreen returnTo="/group" />
@@ -202,7 +205,7 @@ export function MyGroupScreen() {
 
               {planQuery.plan && <PlanSection plan={planQuery.plan} />}
 
-              {!myGroup ? (
+              {hasIndividualPlan ? null : !myGroup ? (
                 !hasPlan && <MissingTeste3km onClassified={() => setJustClassified(true)} />
               ) : (
                 <div className="space-y-5">
