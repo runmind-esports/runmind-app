@@ -13,7 +13,6 @@ import { PLAN_START_NOW } from '../components/PlanStartInput'
 import { planApi } from '@/features/my-group/services/planApi'
 import type { PlanDataRequest } from '@/features/my-group/types/plan.types'
 import { useStrava } from '@/features/strava/hooks/useStrava'
-import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 
 // teste3km is deliberately near the end: it's the one answer that actually
 // gates plan generation (ClassifyUseCase needs it), so it should be a final
@@ -151,7 +150,6 @@ export function useOnboarding() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [showSuccess, setShowSuccess] = useState(false)
   const strava = useStrava()
-  const garmin = useGarmin()
 
   const questionKeys = useMemo(() => activeQuestionKeys(answers), [answers])
   const totalQuestions = questionKeys.length
@@ -231,10 +229,6 @@ export function useOnboarding() {
         strava.connect()
         return
       }
-      if (selectedIntegrations.includes('garmin') && !garmin.isConnected) {
-        garmin.connect()
-        return
-      }
 
       // teste3km is the only question that actually gates
       // plan generation (ClassifyUseCase needs a real time to resolve a
@@ -251,7 +245,7 @@ export function useOnboarding() {
     }
     setDirection('forward')
     setCurrentStep((prev) => Math.min(prev + 1, totalQuestions))
-  }, [answers, currentStep, garmin, router, strava, submitProfile, totalQuestions])
+  }, [answers, currentStep, router, strava, submitProfile, totalQuestions])
 
   const goBack = useCallback(() => {
     if (currentStep === 0) return

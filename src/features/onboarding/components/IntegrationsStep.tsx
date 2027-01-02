@@ -3,8 +3,9 @@
 import { Link2, Check } from 'lucide-react'
 import { getTranslations } from '../i18n/translations'
 import { useStrava } from '@/features/strava/hooks/useStrava'
-import { useGarmin } from '@/features/garmin/hooks/useGarmin'
 
+// Garmin isn't offered here either: the Garmin developer program hasn't
+// approved the app yet.
 // Google Health isn't in this picker: Google hasn't approved the app's
 // verification yet, so it can't be offered in production (it's still
 // fine in Settings behind GOOGLE_INTEGRATION_ENABLED once that clears —
@@ -19,17 +20,6 @@ function StravaIcon() {
     </svg>
   )
 }
-function GarminIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#FFFFFF"
-        d="M12 3.2 L21.4 20.3 Q21.8 21 21 21 L3 21 Q2.2 21 2.6 20.3 L11.2 3.2 Q11.6 2.5 12 3.2 Z"
-      />
-    </svg>
-  )
-}
-
 interface IntegrationsStepProps {
   questionIndex: number
   stepNumber?: number
@@ -41,11 +31,9 @@ interface IntegrationsStepProps {
 export function IntegrationsStep({ questionIndex, stepNumber, totalSteps, value, onChange }: IntegrationsStepProps) {
   const t = getTranslations()
   const strava = useStrava()
-  const garmin = useGarmin()
 
   const options = [
     { key: 'strava', name: 'Strava', tile: '#FC4C02', desc: 'Sincronize suas corridas, rotas e histórico', icon: <StravaIcon />, isConnected: strava.isConnected },
-    { key: 'garmin', name: 'Garmin', tile: '#007CC3', desc: 'Atividades, sono e VO2max do seu relógio', icon: <GarminIcon />, isConnected: garmin.isConnected },
   ]
 
   function toggle(key: string) {
