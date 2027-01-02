@@ -5,10 +5,20 @@ import { LAUNCH_AT } from '@/features/waitlist/launch'
 // localhost, a future preview deploy) keeps full functionality for testing.
 const PRODUCTION_HOSTS = ['runmind.com.br', 'www.runmind.com.br']
 
+// GATED_HOSTS (comma-separated, read at request time) adds hosts that behave
+// like production, e.g. staging.runmind.com.br rehearsing the launch.
+function gatedHosts(): string[] {
+  const extra = (process.env.GATED_HOSTS || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean)
+  return [...PRODUCTION_HOSTS, ...extra]
+}
+
 export function isProductionHost(host: string | null): boolean {
   if (!host) return false
   const hostname = host.split(':')[0].toLowerCase()
-  return PRODUCTION_HOSTS.includes(hostname)
+  return gatedHosts().includes(hostname)
 }
 
 // Login on the production domain opens by itself at the launch moment (the

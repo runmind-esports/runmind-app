@@ -67,6 +67,11 @@ jobs:
             -e 's#https://chat\.runmind\.com\.br#https://runmind-chat-agent-staging-uzaoi7uxnq-uc.a.run.app#g' \
             -e 's#https://backoffice\.runmind\.com\.br#https://runmind-backoffice-staging-uzaoi7uxnq-uc.a.run.app#g' \
             .env.production
+          # Launch rehearsal: vars.STAGING_LAUNCH_AT moves the launch moment
+          # of the staging build only (see src/features/waitlist/launch.ts).
+          if [ -n "${{ vars.STAGING_LAUNCH_AT }}" ]; then
+            printf '\nNEXT_PUBLIC_LAUNCH_AT=%s\n' "${{ vars.STAGING_LAUNCH_AT }}" >> .env.production
+          fi
           if grep -E 'https://(api|chat|backoffice)\.runmind\.com\.br' .env.production; then
             echo "::error::.env.production still points at production hosts"
             exit 1
