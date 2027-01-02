@@ -49,12 +49,15 @@ export function ParamsTab({ metodo, draft, fieldErrors, focusKey, onFocusHandled
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' })
       setHighlightKey(focusKey)
-      const timer = setTimeout(() => setHighlightKey(null), 2400)
-      onFocusHandled()
-      return () => clearTimeout(timer)
     }
     onFocusHandled()
   }, [focusKey, onFocusHandled])
+
+  useEffect(() => {
+    if (!highlightKey) return
+    const timer = setTimeout(() => setHighlightKey(null), 2400)
+    return () => clearTimeout(timer)
+  }, [highlightKey])
 
   if (grouped.length === 0) {
     return <p className="py-8 text-center text-sm text-foreground-muted">Nenhum parâmetro no catálogo.</p>

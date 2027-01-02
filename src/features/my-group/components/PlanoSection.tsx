@@ -32,7 +32,9 @@ export function PlanoSection({ plano }: PlanoSectionProps) {
     )
   }
 
-  const canCheckin = plano.status === 'ativo' || Boolean(plano.checkin?.pendente)
+  // checkinOpen keeps the card (and its result) on screen even when the
+  // refetch after submitting flips the status, e.g. to suspenso on triage.
+  const canCheckin = plano.status === 'ativo' || Boolean(plano.checkin?.pendente) || checkinOpen
 
   return (
     <div className="space-y-5">
