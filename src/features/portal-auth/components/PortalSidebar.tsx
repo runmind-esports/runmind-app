@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Tag, Users, UserPlus, LogOut, LayoutDashboard, FolderKanban, ListTodo, ShieldAlert, CalendarDays } from 'lucide-react'
+import { Tag, Users, UserPlus, LogOut, LayoutDashboard, FolderKanban, ListTodo, ShieldAlert, CalendarDays, Calculator } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { usePortalAuth } from '../hooks/usePortalAuth'
 
@@ -14,7 +14,7 @@ const adminNavItems = [
   { href: '/portal/events', label: 'Eventos', icon: CalendarDays, isActive: (pathname: string) => pathname === '/portal/events' },
 ] as const
 
-// Trainer-role nav — FR1/AC1.1.1: 4 items replacing TrainerPortal's old
+// Trainer-role nav — FR1/AC1.1.1: items replacing TrainerPortal's old
 // internal tabs. "Dashboard" is the overview + exceptions counter;
 // "Grupos" is the sortable headcount table (GroupsListPage) — the two
 // used to both land on the same grid, which made them look redundant.
@@ -43,6 +43,12 @@ const trainerNavItems = [
     label: 'Triagem de Segurança',
     icon: ShieldAlert,
     isActive: (pathname: string) => pathname === '/portal/trainer/triage',
+  },
+  {
+    href: '/portal/trainer/metodo',
+    label: 'Método',
+    icon: Calculator,
+    isActive: (pathname: string) => pathname.startsWith('/portal/trainer/metodo'),
   },
 ] as const
 
