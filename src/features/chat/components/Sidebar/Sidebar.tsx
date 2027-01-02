@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { MessageSquare, CalendarDays, Flag, Settings, X } from 'lucide-react'
+import { MessageSquare, CalendarDays, Settings, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { SidebarContent } from './SidebarContent'
@@ -96,13 +96,8 @@ export function Sidebar({
       icon: <CalendarDays className="h-5 w-5" />,
       isActive: pathname === '/group',
     },
-    {
-      id: 'events',
-      label: 'Eventos',
-      href: '/events',
-      icon: <Flag className="h-5 w-5" />,
-      isActive: pathname === '/events',
-    },
+    // Eventos hidden until the events search is built (the /events page
+    // still exists).
   ]
 
   return (
