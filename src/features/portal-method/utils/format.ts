@@ -113,10 +113,8 @@ export const GROUP_LABELS: Record<Group, string> = {
   advanced: 'Avançado',
 }
 
-// The Go deload constant is serialized as "easy"; the doc says "deload".
 export const WEEK_TYPE_LABELS: Record<WeekType, string> = {
   progressive: 'Progressiva',
-  easy: 'Leve',
   deload: 'Leve',
   same_load: 'Mesma carga',
   final_taper: 'Redução final',

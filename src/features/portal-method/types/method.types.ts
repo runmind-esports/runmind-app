@@ -115,8 +115,7 @@ export interface ParamSpec {
   max: number
   integer: boolean
   source: string
-  // domain.ParamSpec serializes its Status field as "situation"
-  situation: ParamStatus
+  status: ParamStatus
   // "P7"
   pendingQuestion?: string
 }
@@ -132,8 +131,7 @@ export interface ChoiceSpec {
   // path inside choices, e.g. "secondOfTwo5.phase1"
   key: string
   label: string
-  // domain.ChoiceSpec still serializes its description as "descricao"
-  descricao: string
+  description: string
   pendingQuestion?: string
   type: ChoiceType
   options?: ChoiceOption[]

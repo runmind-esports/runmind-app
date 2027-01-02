@@ -15,12 +15,8 @@ export type WorkoutType =
   | 'long_intervals'
   | 'run_walk'
 
-// The Go constant for the deload week is serialized as "easy"
-// (domain/week.go: WeekDeload WeekType = "easy"); the doc says "deload".
-// Accept both so the UI does not break when either side is aligned.
 export type WeekType =
   | 'progressive'
-  | 'easy'
   | 'deload'
   | 'same_load'
   | 'final_taper'

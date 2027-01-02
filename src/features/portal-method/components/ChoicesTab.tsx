@@ -47,7 +47,7 @@ export function ChoicesTab({ method, draft, fieldErrors, onChangeChoice }: Choic
                   <p className="text-sm font-bold text-foreground">{spec.label}</p>
                   {spec.pendingQuestion && <PendingQuestionBadge code={spec.pendingQuestion} />}
                 </div>
-                {spec.descricao && <p className="mt-1 text-xs leading-relaxed text-foreground-muted">{spec.descricao}</p>}
+                {spec.description && <p className="mt-1 text-xs leading-relaxed text-foreground-muted">{spec.description}</p>}
               </div>
               <div className="shrink-0">
                 <ChoiceInput spec={spec} value={value} onChange={(v) => onChangeChoice(spec.key, v)} />

@@ -178,7 +178,7 @@ function ParamRow({ spec, draftValue, publishedValue, defaultValue, serverError,
       </div>
 
       <div>
-        <StatusBadge status={spec.situation} pendingQuestion={spec.pendingQuestion} />
+        <StatusBadge status={spec.status} pendingQuestion={spec.pendingQuestion} />
       </div>
 
       <p className="text-xs leading-relaxed text-foreground-muted">{spec.source || '—'}</p>
